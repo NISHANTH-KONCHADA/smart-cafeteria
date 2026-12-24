@@ -1,19 +1,19 @@
 /// Home screen — the primary dashboard after successful login.
 ///
-/// Displays a glassmorphic header with the student/faculty profile,
-/// a live canteen occupancy card with real-time crowd data from the
+/// Displays a clean header with the student/faculty profile, a live
+/// canteen occupancy card with real-time crowd data from the
 /// [WebSocketService], and quick-action cards for slot booking and
 /// menu browsing. Hosts a bottom navigation bar that switches between
 /// the home feed, order history, and profile tabs.
 ///
 /// Polls the backend queue status every 60 seconds as a WebSocket fallback.
-import 'dart:ui';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_widgets.dart';
 import 'profile_screen.dart';
 import 'history_screen.dart';
-import 'login_screen.dart';
 import 'menu_screen.dart';
 import 'slot_selection_screen.dart';
 import '../services/api_service.dart';
@@ -28,22 +28,11 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int currentIndex = 0;
-  
-  // Colors from design
-  static const Color primaryColor = Color(0xFF800000);
-  static const Color backgroundLight = Color(0xFFF8F5F5);
-  static const Color warningColor = Color(0xFFEAB308); // yellow-500
-  static const Color warningText = Color(0xFFCA8A04); // yellow-600
-
-  // Placeholder user data
-  final String userName = "Nishanth";
-  final String userBranch = "B.Tech CSE • Year 3";
-  final String userProfileImage = "https://lh3.googleusercontent.com/aida-public/AB6AXuDsQvsDQzeti3boGQviLVOLWqMQXb1nVIN0HlUHS9ujrGZ0W323nTs9X0T9MijH7xv9GmvcOQCKwFyFs5jZY_dZPwjA56ezciOFCghQCgIA_AYQTvAVeKHfIK28VCVI7atXUIwFcqjByJpJs-bgEe6kbmlJaPXdarFLY84CVekdEEuWvV8-gcjy7sh3bTg9PU9Fk32MO15bi8omnWR06nqHR1RgtFIHBkGCSsXLer5sZNQRei_C8LlQW7SAbpGbqmAqLjjjLDV0JcXg";
 
   // State variables for Home header
   String studentName = "Nishanth";
   String studentCourse = "B.Tech CSE - 3rd Year"; // Default
-  String profileImage = "https://lh3.googleusercontent.com/aida-public/AB6AXuDyRto1n-IWcSwqPo5sH4yIoQCvKiNJ0uiJSnmMy_WCYdWTJGf2-jy3XiNXxV-5MXeISIsTMfm5AC_1JXBS6cX4sSLBJ76IvB7c8dxfKXlnfaPUbKxBY0UedZS387P5vg0dqM7BhwdseIUTzFXSr1kjw8X5tea7mxt6gTCq9EEOdRRMnnHkqA3L_xxyvvnFu-qaxclh0cfDbRjC-HcHSgr3llyIO0hCV2hpJGdcfHCRWXuxI9x3JrMWLHH6knPGQRJSFyfHwUxnhuyN";
+  String profileImage = "";
   String userRole = "student";
 
   // Real-time Queue Status
@@ -58,7 +47,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _loadUserData();
     _fetchQueueStatus();
-    
+
     // Connect to WebSocket and listen for updates
     webSocketService.connect();
     _wsSubscription = webSocketService.messages.listen((message) {
@@ -92,7 +81,7 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     } catch (e) {
       if (mounted) setState(() => _isQueueLoading = false);
-      print("Error fetching queue status: $e");
+      debugPrint("Error fetching queue status: $e");
     }
   }
 
@@ -101,7 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       studentName = prefs.getString('student_name') ?? "Nishanth";
       userRole = prefs.getString('user_role') ?? "student";
-      
+
       if (userRole == "faculty") {
         studentCourse = "Faculty Member | Amrita Vishwa Vidyapeetham";
       } else {
@@ -109,8 +98,8 @@ class _HomeScreenState extends State<HomeScreen> {
         String batch = prefs.getString('student_batch') ?? "2021 - 2025 (3rd Year)";
         studentCourse = "$course | $batch";
       }
-      
-      profileImage = prefs.getString('profile_image') ?? profileImage;
+
+      profileImage = prefs.getString('profile_image') ?? "";
     });
   }
 
@@ -125,93 +114,92 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  String _greeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  int get _queueCount => (_queueStatus?['total_in_queue'] as num?)?.toInt() ?? 0;
+  String get _waitTime => (_queueStatus?['estimated_wait_minutes'] ?? '0').toString();
+
+  (String label, Color color) get _crowdStatus {
+    final count = _queueCount;
+    if (count < 50) return ('Quiet', AppColors.success);
+    if (count < 150) return ('Moderate', AppColors.warning);
+    if (count < 220) return ('Busy', AppColors.warning);
+    return ('Near full', AppColors.error);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      extendBody: true, // For floating bottom nav
-      body: Container(
-        decoration: const BoxDecoration(
-          color: backgroundLight,
-          // image: DecorationImage(
-          //   image: NetworkImage("https://www.transparenttextures.com/patterns/cubes.png"),
-          //   opacity: 0.05,
-          //   fit: BoxFit.cover,
-          // ),
+      body: IndexedStack(
+        index: currentIndex,
+        children: [
+          _buildHomeContent(),
+          const HistoryScreen(),
+          const ProfileScreen(),
+        ],
+      ),
+      bottomNavigationBar: Container(
+        margin: const EdgeInsets.fromLTRB(
+            AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadii.xl),
+          border: Border.all(color: AppColors.border),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.06),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
-        child: Stack(
-          children: [
-            // Background Gradients (Consistent across tabs)
-            Positioned(
-              top: -100,
-              right: -100,
-              child: Container(
-                width: 300,
-                height: 300,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: primaryColor.withOpacity(0.08),
-                  boxShadow: [BoxShadow(color: primaryColor.withOpacity(0.08), blurRadius: 100)]
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: -100,
-              left: -100,
-              child: Container(
-                width: 300,
-                height: 300,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: primaryColor.withOpacity(0.05),
-                  boxShadow: [BoxShadow(color: primaryColor.withOpacity(0.05), blurRadius: 100)]
-                ),
-              ),
-            ),
-
-            // Main Content Switcher
-            IndexedStack(
-              index: currentIndex,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                // 0: Home Content
-                _buildHomeContent(),
-                
-                // 1: History Screen
-                const HistoryScreen(),
-                
-                // 2: Profile Screen
-                const ProfileScreen(),
+                _buildNavItem(Icons.home_outlined, Icons.home, 'Home', 0),
+                _buildNavItem(Icons.receipt_long_outlined, Icons.receipt_long,
+                    'Orders', 1),
+                _buildNavItem(Icons.person_outline, Icons.person, 'Profile', 2),
               ],
             ),
-            
-            // Floating Bottom Navigation
-            Positioned(
-              bottom: 24,
-              left: 20,
-              right: 20,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(32),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.9),
-                      borderRadius: BorderRadius.circular(32),
-                      border: Border.all(color: Colors.white.withOpacity(0.6)),
-                      boxShadow: [
-                        BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 20, offset: const Offset(0, 10)),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        _buildNavItem(Icons.home_filled, "Home", currentIndex == 0, 0),
-                        _buildNavItem(Icons.receipt_long_outlined, "Orders", currentIndex == 1, 1),
-                        _buildNavItem(Icons.person_outline, "Profile", currentIndex == 2, 2),
-                      ],
-                    ),
-                  ),
-                ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavItem(
+      IconData icon, IconData activeIcon, String label, int index) {
+    final isActive = currentIndex == index;
+    return GestureDetector(
+      onTap: () => _onBottomNavTapped(index),
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              isActive ? activeIcon : icon,
+              color: isActive ? AppColors.primary : AppColors.textMuted,
+              size: 24,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                color: isActive ? AppColors.primary : AppColors.textMuted,
               ),
             ),
           ],
@@ -221,429 +209,291 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildHomeContent() {
-    return CustomScrollView(
-      slivers: [
-        // Glassmorphism Header
-        SliverAppBar(
-          expandedHeight: 100,
-          floating: true,
-          pinned: true,
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          flexibleSpace: ClipRRect(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-              child: Container(
-                color: Colors.white.withOpacity(0.6),
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                alignment: Alignment.bottomCenter,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Row(
+    return RefreshIndicator(
+      onRefresh: _fetchQueueStatus,
+      color: AppColors.primary,
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          // Header
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md, AppSpacing.lg, AppSpacing.md, 0),
+              child: Row(
+                children: [
+                  _buildAvatar(),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Stack(
-                          children: [
-                            Container(
-                              width: 48,
-                              height: 48,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(color: primaryColor, width: 2),
-                                image: DecorationImage(
-                                  image: NetworkImage(profileImage),
-                                  fit: BoxFit.cover,
-                                  onError: (obj, stack) {}, 
-                                ),
-                              ),
-                            ),
-                            Positioned(
-                              bottom: 0,
-                              right: 0,
-                              child: Container(
-                                width: 12,
-                                height: 12,
-                                decoration: BoxDecoration(
-                                  color: Colors.green,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: Colors.white, width: 2),
-                                ),
-                              ),
-                            ),
-                          ],
+                        Text(
+                          '$_greeting, ${studentName.split(' ').first}',
+                          style: AppTextStyles.heading,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(width: 12),
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              "Good Afternoon, $studentName",
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF181010),
-                                height: 1.2,
-                              ),
-                            ),
-                            Text(
-                              studentCourse,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                                color: primaryColor.withOpacity(0.7),
-                              ),
-                            ),
-                          ],
-                        ),
+                        Text(studentCourse,
+                            style: AppTextStyles.caption,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis),
                       ],
                     ),
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.5),
-                        shape: BoxShape.circle,
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // Live occupancy card
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md, AppSpacing.md, AppSpacing.md, 0),
+              child: _buildOccupancyCard(),
+            ),
+          ),
+
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
+
+          // Quick actions
+          const SliverToBoxAdapter(
+            child: SectionHeader('Quick Actions'),
+          ),
+          SliverPadding(
+            padding:
+                const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            sliver: SliverGrid(
+              gridDelegate:
+                  const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: AppSpacing.md,
+                mainAxisSpacing: AppSpacing.md,
+                childAspectRatio: 1.15,
+              ),
+              delegate: SliverChildListDelegate([
+                _buildActionCard(
+                  icon: Icons.confirmation_number_outlined,
+                  title: 'Choose Slot',
+                  subtitle: 'Reserve your spot',
+                  onTap: () async {
+                    final result = await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const SlotSelectionScreen()),
+                    );
+
+                    if (result != null && result is Map) {
+                      // Slot Selected, Go to Menu
+                      if (context.mounted) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => MenuScreen(
+                              slotId: result['slot']['id'],
+                              slotName:
+                                  "${result['slot']['start_time']} - ${result['slot']['end_time']}",
+                              slotStartTime:
+                                  result['slot_start_time'] as String?,
+                              date: result['date'],
+                              numberOfPeople: result['number_of_people'],
+                            ),
+                          ),
+                        );
+                      }
+                    }
+                  },
+                ),
+                _buildActionCard(
+                  icon: Icons.restaurant_menu_outlined,
+                  title: 'View Menu',
+                  subtitle: "Today's specials",
+                  onTap: () {
+                    Navigator.push(context,
+                        MaterialPageRoute(builder: (_) => const MenuScreen()));
+                  },
+                ),
+              ]),
+            ),
+          ),
+
+          const SliverToBoxAdapter(child: SizedBox(height: 120)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAvatar() {
+    return CircleAvatar(
+      radius: 26,
+      backgroundColor: AppColors.primarySoft,
+      backgroundImage:
+          profileImage.isNotEmpty ? NetworkImage(profileImage) : null,
+      child: profileImage.isEmpty
+          ? Text(
+              studentName.isNotEmpty ? studentName[0].toUpperCase() : 'S',
+              style: AppTextStyles.heading
+                  .copyWith(color: AppColors.primary),
+            )
+          : null,
+    );
+  }
+
+  Widget _buildOccupancyCard() {
+    final (label, color) = _crowdStatus;
+    final progress = (_queueCount / 250.0).clamp(0.0, 1.0);
+
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Canteen Occupancy', style: AppTextStyles.heading),
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: color,
+                          shape: BoxShape.circle,
+                        ),
                       ),
-                      child: IconButton(
-                        icon: const Icon(Icons.notifications_outlined, color: Color(0xFF181010), size: 24),
-                        onPressed: () {},
+                      const SizedBox(width: AppSpacing.xs),
+                      Text(label, style: AppTextStyles.caption.copyWith(
+                        color: color,
+                        fontWeight: FontWeight.w600,
+                      )),
+                    ],
+                  ),
+                ],
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm, vertical: 4),
+                decoration: BoxDecoration(
+                  color: _isQueueLoading
+                      ? AppColors.surfaceAlt
+                      : AppColors.successSoft,
+                  borderRadius: BorderRadius.circular(AppRadii.pill),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (_isQueueLoading)
+                      const SizedBox(
+                        width: 10,
+                        height: 10,
+                        child: CircularProgressIndicator(strokeWidth: 1.5),
+                      )
+                    else
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: const BoxDecoration(
+                          color: AppColors.success,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    const SizedBox(width: 4),
+                    Text(
+                      _isQueueLoading ? 'Syncing' : 'Live',
+                      style: AppTextStyles.caption.copyWith(
+                        color: AppColors.success,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 10,
+                        letterSpacing: 0.8,
                       ),
                     ),
                   ],
                 ),
               ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '$_queueCount',
+                style: AppTextStyles.display.copyWith(fontSize: 30),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text('people in queue', style: AppTextStyles.caption),
+              ),
+              const Spacer(),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text('~$_waitTime min wait',
+                    style: AppTextStyles.caption),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadii.pill),
+            child: LinearProgressIndicator(
+              value: progress == 0 ? 0.02 : progress,
+              minHeight: 6,
+              backgroundColor: AppColors.primarySoft,
+              valueColor:
+                  const AlwaysStoppedAnimation<Color>(AppColors.primary),
             ),
           ),
-        ),
-
-        // Live Crowd Status Card
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
-          sliver: SliverToBoxAdapter(
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.6),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.white.withOpacity(0.3)),
-                boxShadow: [
-                  BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))
-                ],
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              const Icon(Icons.schedule,
+                  size: 12, color: AppColors.textMuted),
+              const SizedBox(width: 4),
+              Text(
+                'Updated ${DateTime.now().difference(_lastUpdate).inMinutes} min ago',
+                style: AppTextStyles.caption,
               ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  "Canteen Occupancy",
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF181010),
-                                    letterSpacing: -0.5,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Row(
-                                  children: [
-                                    Icon(Icons.circle, size: 8, color: (() {
-                                      final count = _queueStatus?['total_in_queue'] ?? 0;
-                                      if (count < 50) return Colors.green;
-                                      if (count < 150) return warningColor;
-                                      return Colors.red;
-                                    })()),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      (() {
-                                        final count = _queueStatus?['total_in_queue'] ?? 0;
-                                        if (count < 50) return "Quiet";
-                                        if (count < 150) return "Moderate Crowd";
-                                        if (count < 220) return "Busy";
-                                        return "Near Full Capacity";
-                                      })(),
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600,
-                                        color: (() {
-                                          final count = _queueStatus?['total_in_queue'] ?? 0;
-                                          if (count < 50) return Colors.green.shade700;
-                                          if (count < 150) return warningText;
-                                          return Colors.red.shade700;
-                                        })(),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: primaryColor,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: const Text(
-                                "LIVE",
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 1.0,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 24),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              "${_queueStatus?['total_in_queue'] ?? '0'} People",
-                              style: const TextStyle(
-                                fontSize: 26,
-                                fontWeight: FontWeight.w900,
-                                color: primaryColor,
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 4),
-                              child: Text(
-                                "~${_queueStatus?['estimated_wait_minutes'] ?? '0'} min wait time",
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: Color(0xFF8D5E5E),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        // Progress Bar
-                        Container(
-                          height: 12,
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            color: primaryColor.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: FractionallySizedBox(
-                            alignment: Alignment.centerLeft,
-                            widthFactor: (() {
-                              final count = _queueStatus?['total_in_queue'] ?? 0;
-                              // Assume capacity of 250 for progress bar
-                              double factor = count / 250.0;
-                              return factor.clamp(0.05, 1.0);
-                            })(),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: primaryColor,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            const Icon(Icons.schedule, size: 14, color: Colors.grey),
-                            const SizedBox(width: 4),
-                            Text(
-                              "Updated ${DateTime.now().difference(_lastUpdate).inMinutes} minutes ago",
-                              style: const TextStyle(fontSize: 10, color: Colors.grey),
-                            ),
-                            if (_isQueueLoading) ...[
-                              const SizedBox(width: 8),
-                              const SizedBox(
-                                width: 10,
-                                height: 10,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            ],
           ),
-        ),
-
-        const SliverToBoxAdapter(child: SizedBox(height: 24)),
-
-        // Quick Actions Title
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.only(left: 20, bottom: 16),
-            child: Text(
-              "Quick Actions",
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF181010),
-              ),
-            ),
-          ),
-        ),
-
-        // Quick Actions Grid
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          sliver: SliverGrid(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 16,
-              mainAxisSpacing: 16,
-              childAspectRatio: 1.1,
-            ),
-            delegate: SliverChildListDelegate([
-              _buildActionCard(
-                icon: Icons.confirmation_number_outlined,
-                title: "Choose Slot",
-                subtitle: "Reserve your spot",
-                onTap: () async {
-                   final result = await Navigator.push(
-                     context, 
-                     MaterialPageRoute(builder: (_) => const SlotSelectionScreen())
-                   );
-                   
-                   if (result != null && result is Map) {
-                     // Slot Selected, Go to Menu
-                     if (context.mounted) {
-                       Navigator.push(
-                         context,
-                         MaterialPageRoute(
-                           builder: (_) => MenuScreen(
-                             slotId: result['slot']['id'],
-                             slotName: "${result['slot']['start_time']} - ${result['slot']['end_time']}",
-                             slotStartTime: result['slot_start_time'] as String?,
-                             date: result['date'],
-                             numberOfPeople: result['number_of_people'],
-                           )
-                         )
-                       );
-                     }
-                   }
-                },
-              ),
-              _buildActionCard(
-                icon: Icons.restaurant_menu_outlined,
-                title: "View Menu",
-                subtitle: "Today's specials",
-                onTap: () {
-                   Navigator.push(context, MaterialPageRoute(builder: (_) => const MenuScreen()));
-                },
-              ),
-            ]),
-          ),
-        ),
-
-        const SliverToBoxAdapter(child: SizedBox(height: 160)), // Bottom padding for nav
-      ],
-    );
-  }
-
-  Widget _buildActionCard({required IconData icon, required String title, required String subtitle, required VoidCallback onTap}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.6),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withOpacity(0.3)),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: primaryColor.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(icon, color: primaryColor, size: 28),
-                  ),
-                  const Spacer(),
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF181010),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: primaryColor.withOpacity(0.6),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
+        ],
       ),
     );
   }
 
-  Widget _buildNavItem(IconData icon, String label, bool isActive, int index) {
-    return GestureDetector(
-      onTap: () => _onBottomNavTapped(index),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-           color: isActive ? primaryColor.withOpacity(0.1) : Colors.transparent,
-           borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              color: isActive ? primaryColor : Colors.grey,
-              size: 24,
+  Widget _buildActionCard({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: AppColors.primarySoft,
+              borderRadius: BorderRadius.circular(AppRadii.md),
             ),
-            if (isActive) ...[
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: primaryColor,
-                ),
-              ),
-            ]
-          ],
-        ),
+            child: Icon(icon, color: AppColors.primary, size: 24),
+          ),
+          const Spacer(),
+          Text(title, style: AppTextStyles.heading),
+          const SizedBox(height: 2),
+          Text(subtitle, style: AppTextStyles.caption),
+        ],
       ),
     );
   }
