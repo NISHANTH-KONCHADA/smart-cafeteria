@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import '../theme/app_theme.dart';
+import '../widgets/app_widgets.dart';
 import '../services/api_service.dart';
 
 class EditProfileScreen extends StatefulWidget {
@@ -22,7 +24,7 @@ class EditProfileScreen extends StatefulWidget {
   final String currentRegNo;
 
   const EditProfileScreen({
-    super.key, 
+    super.key,
     required this.currentName,
     required this.currentPhone,
     required this.currentCourse,
@@ -41,11 +43,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   late TextEditingController _phoneController;
   late TextEditingController _courseController;
   late TextEditingController _batchController;
-  
+
   String? _pickedImagePath;
   XFile? _lastPickedFile; // NEW: To store the actual file for upload
   final ImagePicker _picker = ImagePicker();
-  
+
   bool _isLoading = false;
   String userRole = "student";
 
@@ -59,7 +61,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _batchController = TextEditingController(text: widget.currentBatch);
     _pickedImagePath = widget.currentImage;
   }
-  
+
   Future<void> _loadUserRole() async {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
@@ -103,7 +105,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           finalUrl = await ApiService.uploadProfileImage(_lastPickedFile);
         }
       } catch (e) {
-        print("Upload failed: $e");
+        debugPrint("Upload failed: $e");
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text("Failed to upload image: $e")),
@@ -127,7 +129,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         profileImage: finalUrl,
       );
     } catch (e) {
-      print("Failed to sync profile: $e");
+      debugPrint("Failed to sync profile: $e");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text("Failed to save to database: $e")),
@@ -141,13 +143,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Profile updated successfully!")),
       );
-      Navigator.pop(context, true); 
+      Navigator.pop(context, true);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    ImageProvider backgroundImage;
+    ImageProvider? backgroundImage;
     if (_pickedImagePath != null && _pickedImagePath!.isNotEmpty) {
        // Check if it's a network URL or a local file path
        if (_pickedImagePath!.startsWith('http') || _pickedImagePath!.startsWith('https')) {
@@ -159,143 +161,114 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
            backgroundImage = FileImage(File(_pickedImagePath!));
          }
        }
-    } else {
-      backgroundImage = const NetworkImage("https://via.placeholder.com/150");
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF1F2937)),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Text(
-          "Edit Profile",
-          style: TextStyle(color: Color(0xFF1F2937), fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text("Edit Profile")),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            // Profile Picture Picker
-            Center(
-              child: GestureDetector(
-                onTap: _pickImage,
-                child: Stack(
-                  children: [
-                     Container(
-                      width: 120,
-                      height: 120,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.grey.shade200),
-                        image: DecorationImage(
-                          image: backgroundImage,
-                          fit: BoxFit.cover,
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Profile Picture Picker
+                Center(
+                  child: GestureDetector(
+                    onTap: _pickImage,
+                    child: Stack(
+                      children: [
+                         CircleAvatar(
+                          radius: 56,
+                          backgroundColor: AppColors.primarySoft,
+                          backgroundImage: backgroundImage,
+                          child: _pickedImagePath == null || _pickedImagePath!.isEmpty
+                              ? Text(
+                                  widget.currentName.isNotEmpty
+                                      ? widget.currentName[0].toUpperCase()
+                                      : 'S',
+                                  style: AppTextStyles.display.copyWith(
+                                      color: AppColors.primary, fontSize: 40),
+                                )
+                              : null,
                         ),
-                      ),
-                    ),
-                    Positioned(
-                      bottom: 0,
-                      right: 0,
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF800000),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2),
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                  color: AppColors.surface, width: 2),
+                            ),
+                            child: const Icon(Icons.camera_alt_outlined,
+                                color: AppColors.textOnPrimary, size: 18),
+                          ),
                         ),
-                        child: const Icon(Icons.camera_alt, color: Colors.white, size: 20),
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              "Tap to change profile picture",
-              style: TextStyle(color: Colors.grey, fontSize: 12),
-            ),
-            const SizedBox(height: 24),
-
-            // Form Fields
-            _buildTextField("Full Name", _nameController, Icons.person_outline),
-            const SizedBox(height: 20),
-            _buildTextField("Phone Number", _phoneController, Icons.phone_outlined, keyboardType: TextInputType.phone),
-            const SizedBox(height: 20),
-            _buildTextField(userRole == "faculty" ? "Department / Org" : "Course / Branch", _courseController, Icons.school_outlined),
-            const SizedBox(height: 20),
-            _buildTextField(userRole == "faculty" ? "Designation" : "Batch / Year", _batchController, Icons.calendar_today_outlined),
-            const SizedBox(height: 20),
-            
-            // Read-only fields (Dynamic)
-            _buildReadOnlyField("Email Address", widget.currentEmail, Icons.email_outlined),
-            const SizedBox(height: 20),
-            _buildReadOnlyField("Register Number", widget.currentRegNo, Icons.badge_outlined),
-
-
-            const SizedBox(height: 40),
-
-            // Save Button
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton(
-                onPressed: _isLoading ? null : _saveProfile,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF800000),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  elevation: 2,
+                const SizedBox(height: AppSpacing.sm),
+                Center(
+                  child: Text(
+                    "Tap to change profile picture",
+                    style: AppTextStyles.caption,
+                  ),
                 ),
-                child: _isLoading 
-                    ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                    : const Text("Save Changes", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              ),
+                const SizedBox(height: AppSpacing.lg),
+
+                // Form Fields
+                AppTextField(
+                    label: "Full Name",
+                    controller: _nameController,
+                    prefixIcon: Icons.person_outline),
+                const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                    label: "Phone Number",
+                    controller: _phoneController,
+                    prefixIcon: Icons.phone_outlined,
+                    keyboardType: TextInputType.phone),
+                const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                    label: userRole == "faculty"
+                        ? "Department / Org"
+                        : "Course / Branch",
+                    controller: _courseController,
+                    prefixIcon: Icons.school_outlined),
+                const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                    label: userRole == "faculty"
+                        ? "Designation"
+                        : "Batch / Year",
+                    controller: _batchController,
+                    prefixIcon: Icons.calendar_today_outlined),
+                const SizedBox(height: AppSpacing.md),
+
+                // Read-only fields
+                _buildReadOnlyField(
+                    "Email Address", widget.currentEmail, Icons.email_outlined),
+                const SizedBox(height: AppSpacing.md),
+                _buildReadOnlyField(
+                    "Register Number", widget.currentRegNo, Icons.badge_outlined),
+
+                const SizedBox(height: AppSpacing.xl),
+
+                // Save Button
+                AppButton(
+                  label: 'Save Changes',
+                  icon: Icons.check,
+                  isLoading: _isLoading,
+                  onPressed: _isLoading ? null : _saveProfile,
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
-    );
-  }
-
-  Widget _buildTextField(String label, TextEditingController controller, IconData icon, {TextInputType? keyboardType}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF374151), fontSize: 14)),
-        const SizedBox(height: 8),
-        TextFormField(
-          controller: controller,
-          keyboardType: keyboardType,
-          decoration: InputDecoration(
-            hintText: "Enter $label",
-            prefixIcon: Icon(icon, color: Colors.grey[400], size: 20),
-            filled: true,
-            fillColor: const Color(0xFFF9FAFB),
-            border: OutlineInputBorder( // No border usually
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide.none,
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.grey[200]!),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFF800000)),
-            ),
-            contentPadding: const EdgeInsets.symmetric(vertical: 16),
-          ),
-          style: const TextStyle(fontWeight: FontWeight.w500),
-        ),
-      ],
     );
   }
 
@@ -303,20 +276,24 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF9CA3AF), fontSize: 14)),
-        const SizedBox(height: 8),
+        Text(label, style: AppTextStyles.label),
+        const SizedBox(height: AppSpacing.xs),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+          padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md, vertical: AppSpacing.sm + 4),
           decoration: BoxDecoration(
-            color: const Color(0xFFF3F4F6),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.transparent),
+            color: AppColors.surfaceAlt,
+            borderRadius: BorderRadius.circular(AppRadii.md),
           ),
           child: Row(
             children: [
-              Icon(icon, color: Colors.grey[400], size: 20),
-              const SizedBox(width: 12),
-              Expanded(child: Text(value, style: const TextStyle(color: Color(0xFF6B7280), fontWeight: FontWeight.w500))),
+              Icon(icon, color: AppColors.textMuted, size: 20),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(value,
+                    style: AppTextStyles.body.copyWith(
+                        color: AppColors.textSecondary)),
+              ),
             ],
           ),
         ),

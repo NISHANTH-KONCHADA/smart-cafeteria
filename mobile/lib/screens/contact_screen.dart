@@ -3,6 +3,8 @@
 /// Provides a form with a message field. Auto-fills name and email from
 /// the logged-in student's session. Submits to `POST /auth/contact`.
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_widgets.dart';
 import '../services/api_service.dart';
 
 /// Screen allowing students to submit support queries to the cafeteria team.
@@ -42,20 +44,7 @@ class _ContactScreenState extends State<ContactScreen> {
       if (mounted) {
         setState(() => _isSubmitting = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                const Icon(Icons.error_outline, color: Colors.white),
-                const SizedBox(width: 12),
-                Expanded(child: Text("Failed to submit: $e", style: const TextStyle(color: Colors.white))),
-              ],
-            ),
-            backgroundColor: const Color(0xFF800000),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            margin: const EdgeInsets.all(16),
-            duration: const Duration(seconds: 4),
-          ),
+          SnackBar(content: Text("Failed to submit: $e")),
         );
       }
     }
@@ -64,16 +53,15 @@ class _ContactScreenState extends State<ContactScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F5F5),
-      appBar: AppBar(
-        title: const Text("Get in Touch", style: TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: const Color(0xFF800000),
-        foregroundColor: Colors.white,
-        elevation: 0,
-      ),
+      appBar: AppBar(title: const Text("Get in Touch")),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: _submitted ? _buildSuccessView() : _buildFormView(),
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: _submitted ? _buildSuccessView() : _buildFormView(),
+          ),
+        ),
       ),
     );
   }
@@ -83,37 +71,33 @@ class _ContactScreenState extends State<ContactScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const SizedBox(height: 60),
+          const SizedBox(height: AppSpacing.xxl),
           Container(
-            width: 100,
-            height: 100,
-            decoration: BoxDecoration(
-              color: const Color(0xFF800000).withOpacity(0.1),
+            width: 88,
+            height: 88,
+            decoration: const BoxDecoration(
+              color: AppColors.successSoft,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.check_circle, color: Color(0xFF800000), size: 60),
+            child: const Icon(Icons.check_circle,
+                color: AppColors.success, size: 44),
           ),
-          const SizedBox(height: 24),
-          const Text(
+          const SizedBox(height: AppSpacing.lg),
+          Text(
             "Query Submitted!",
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF1F2937)),
+            style: AppTextStyles.title,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             "We'll get back to you soon.\nThank you for reaching out!",
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 14, color: Colors.grey[600], height: 1.5),
+            style: AppTextStyles.body,
           ),
-          const SizedBox(height: 32),
-          ElevatedButton(
+          const SizedBox(height: AppSpacing.xl),
+          AppButton(
+            label: 'Go Back',
+            expand: false,
             onPressed: () => Navigator.pop(context),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF800000),
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            child: const Text("Go Back", style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -124,73 +108,43 @@ class _ContactScreenState extends State<ContactScreen> {
     return Form(
       key: _formKey,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Header illustration
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF800000), Color(0xFF4A0000)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(20),
-            ),
+          // Header card
+          AppCard(
+            padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
               children: [
-                const Icon(Icons.support_agent, color: Colors.white, size: 48),
-                const SizedBox(height: 12),
-                const Text(
-                  "How can we help?",
-                  style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primarySoft,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.support_agent_outlined,
+                      color: AppColors.primary, size: 28),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.md),
+                Text("How can we help?", style: AppTextStyles.title),
+                const SizedBox(height: AppSpacing.xs),
                 Text(
                   "Have a question or feedback? Drop us a message and we'll respond as soon as possible.",
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 13, height: 1.4),
+                  style: AppTextStyles.body,
                 ),
               ],
             ),
           ),
 
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.lg),
 
           // Message field
-          const Text(
-            "YOUR MESSAGE",
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF800000),
-              letterSpacing: 1,
-            ),
-          ),
-          const SizedBox(height: 8),
-          TextFormField(
+          AppTextField(
+            label: 'Your Message',
+            hint: "Describe your issue, feedback, or question...",
             controller: _messageController,
             maxLines: 6,
-            decoration: InputDecoration(
-              hintText: "Describe your issue, feedback, or question...",
-              hintStyle: TextStyle(color: Colors.grey[400], fontSize: 14),
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: const Color(0xFF800000).withOpacity(0.1)),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: const Color(0xFF800000).withOpacity(0.1)),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: Color(0xFF800000), width: 2),
-              ),
-              contentPadding: const EdgeInsets.all(16),
-            ),
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
                 return "Please enter your message";
@@ -202,33 +156,13 @@ class _ContactScreenState extends State<ContactScreen> {
             },
           ),
 
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.lg),
 
-          // Submit button
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _isSubmitting ? null : _submitQuery,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF800000),
-                foregroundColor: Colors.white,
-                disabledBackgroundColor: const Color(0xFF800000).withOpacity(0.5),
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                elevation: 4,
-                shadowColor: const Color(0xFF800000).withOpacity(0.3),
-              ),
-              child: _isSubmitting
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                    )
-                  : const Text(
-                      "Submit Query",
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                    ),
-            ),
+          AppButton(
+            label: 'Submit Query',
+            icon: Icons.send_outlined,
+            isLoading: _isSubmitting,
+            onPressed: _isSubmitting ? null : _submitQuery,
           ),
         ],
       ),
