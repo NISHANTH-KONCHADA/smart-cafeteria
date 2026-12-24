@@ -8,6 +8,8 @@
 ///
 /// Navigates to [CartScreen] when the user proceeds to checkout.
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_widgets.dart';
 import '../services/api_service.dart';
 import 'cart_screen.dart';
 
@@ -66,7 +68,7 @@ class _MenuScreenState extends State<MenuScreen> {
         });
       }
     } catch (e) {
-      print(e);
+      debugPrint('$e');
       if (mounted && !silent) setState(() => isLoading = false);
     }
   }
@@ -157,152 +159,103 @@ class _MenuScreenState extends State<MenuScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text(
-          "Amrita Canteen",
-          style: TextStyle(
-            color: Color(0xFF800000), // Primary Maroon
-            fontWeight: FontWeight.bold,
-            fontSize: 20,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: Colors.white,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Color(0xFF181010)),
+        title: const Text('Amrita Canteen'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.search, color: Color(0xFF800000)),
-            onPressed: () {}, // Search Search
+            icon: const Icon(Icons.shopping_cart_outlined),
+            onPressed: _cartCount > 0 ? _openCart : null,
           ),
         ],
       ),
       body: Column(
         children: [
           // Categories
-          Container(
-            height: 60,
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: ListView.builder(
+          SizedBox(
+            height: 52,
+            child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               itemCount: categories.length,
+              separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
               itemBuilder: (context, index) {
                 final category = categories[index];
                 final isSelected = category == selectedCategory;
-                return GestureDetector(
-                  onTap: () {
+                return ChoiceChip(
+                  label: Text(category),
+                  selected: isSelected,
+                  onSelected: (_) {
                     setState(() {
                       selectedCategory = category;
                       _filterItems();
                     });
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.only(right: 12),
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: isSelected ? const Color(0xFF800000) : const Color(0xFFF8F5F5), // Maroon vs Light Grey/Pink
-                      borderRadius: BorderRadius.circular(20),
-                      border: isSelected 
-                          ? null 
-                          : Border.all(color: const Color(0xFFE5E7EB)), // Soft border for unselected
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      category,
-                      style: TextStyle(
-                        color: isSelected ? Colors.white : const Color(0xFF800000),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                      ),
-                    ),
                   ),
                 );
               },
             ),
           ),
-          
+          const SizedBox(height: AppSpacing.sm),
+
           Expanded(
             child: isLoading
-                ? const Center(child: CircularProgressIndicator(color: Color(0xFF800000)))
+                ? const Center(
+                    child: CircularProgressIndicator(color: AppColors.primary))
                 : filteredItems.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.fastfood_outlined, size: 48, color: Colors.grey[300]),
-                            const SizedBox(height: 16),
-                            Text("No items in $selectedCategory", style: TextStyle(color: Colors.grey[500])),
-                          ],
-                        ),
+                    ? const EmptyState(
+                        icon: Icons.restaurant_outlined,
+                        title: 'Nothing here yet',
+                        message: 'No items in this category right now.',
                       )
-                    : GridView.builder(
-                        padding: const EdgeInsets.all(16),
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          childAspectRatio: 0.65, // Increased height for safe layout
-                          crossAxisSpacing: 16,
-                          mainAxisSpacing: 16,
+                    : RefreshIndicator(
+                        color: AppColors.primary,
+                        onRefresh: _fetchMenu,
+                        child: GridView.builder(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            childAspectRatio: 0.68,
+                            crossAxisSpacing: AppSpacing.md,
+                            mainAxisSpacing: AppSpacing.md,
+                          ),
+                          itemCount: filteredItems.length,
+                          itemBuilder: (context, index) {
+                            final item = filteredItems[index];
+                            return _buildItemCard(item);
+                          },
                         ),
-                        itemCount: filteredItems.length,
-                        itemBuilder: (context, index) {
-                          final item = filteredItems[index];
-                          return _buildItemCard(item);
-                        },
                       ),
           ),
         ],
       ),
       floatingActionButton: (!isViewOnly && cart.isNotEmpty)
-          ? FloatingActionButton(
-              onPressed: () {
-                // Navigate to Cart
-                 List<dynamic> cartItems = [];
-                 cart.forEach((id, qty) {
-                   final item = allMenuItems.firstWhere((element) => element['id'] == id);
-                   cartItems.add({...item, 'qty': qty});
-                 });
-                 Navigator.push(context, MaterialPageRoute(builder: (_) => CartScreen(
-                   slotId: widget.slotId!, 
-                   date: widget.date!, 
-                   cartItems: cartItems,
-                   numberOfPeople: widget.numberOfPeople!
-                 )));
-              },
-              backgroundColor: const Color(0xFF800000),
-              child: Stack(
-                alignment: Alignment.center,
-                clipBehavior: Clip.none,
-                children: [
-                  const Icon(Icons.shopping_cart_outlined, color: Colors.white),
-                  if (_cartCount > 0)
-                    Positioned(
-                      top: -8,
-                      right: -8,
-                      child: Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: const BoxDecoration(
-                          color: Colors.orange, // Badge color
-                          shape: BoxShape.circle,
-                        ),
-                        constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-                        child: Text(
-                          "$_cartCount",
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                ],
+          ? FloatingActionButton.extended(
+              onPressed: _openCart,
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.textOnPrimary,
+              icon: Badge(
+                label: Text('$_cartCount'),
+                backgroundColor: AppColors.textOnPrimary,
+                textColor: AppColors.primary,
+                child: const Icon(Icons.shopping_cart_outlined),
               ),
+              label: const Text('View Cart'),
             )
           : null,
     );
+  }
+
+  void _openCart() {
+    List<dynamic> cartItems = [];
+    cart.forEach((id, qty) {
+      final item = allMenuItems.firstWhere((element) => element['id'] == id);
+      cartItems.add({...item, 'qty': qty});
+    });
+    Navigator.push(context, MaterialPageRoute(builder: (_) => CartScreen(
+      slotId: widget.slotId!,
+      date: widget.date!,
+      cartItems: cartItems,
+      numberOfPeople: widget.numberOfPeople!
+    )));
   }
 
   Widget _buildItemCard(dynamic item) {
@@ -310,162 +263,160 @@ class _MenuScreenState extends State<MenuScreen> {
     final qty = cart[item['id']] ?? 0;
     final isAvailable = (item['quantity'] ?? 0) > 0;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white, // white
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Image Section
-          Expanded(
-            flex: 3,
-            child: Stack(
-              children: [
-                ClipRRect(
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                  child: Image.network(
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Image Section
+            Expanded(
+              flex: 3,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.network(
                     _getImageUrl(item['name']),
-                    width: double.infinity,
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) => Container(
-                      color: Colors.grey[200],
+                      color: AppColors.surfaceAlt,
                       alignment: Alignment.center,
-                      child: const Icon(Icons.restaurant, color: Colors.grey),
+                      child: const Icon(Icons.restaurant,
+                          color: AppColors.textMuted),
                     ),
                   ),
-                ),
-                if (!isAvailable)
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.6),
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                    ),
-                    alignment: Alignment.center,
-                    child: const Text(
-                      "SOLD OUT",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          
-          // Info Section
-          Expanded(
-            flex: 2,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item['name'],
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15,
-                          color: Color(0xFF1F2937),
+                  if (!isAvailable)
+                    Container(
+                      color: Colors.black.withOpacity(0.55),
+                      alignment: Alignment.center,
+                      child: const Text(
+                        "SOLD OUT",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 11,
+                          letterSpacing: 1.2,
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        "₹$price",
-                        style: const TextStyle(
-                          color: Color(0xFF800000), // Maroon Price
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ],
-                  ),
-                  
-                  // Add Button
-                  if (!isViewOnly && isAvailable)
-                    Align(
-                      alignment: Alignment.bottomRight,
-                      child: qty == 0 
-                        ? InkWell(
-                            onTap: () {
-                              setState(() {
-                                cart[item['id']] = 1;
-                              });
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.all(6), // Small circle button
-                              decoration: const BoxDecoration(
-                                color: Color(0xFF800000),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(Icons.add, color: Colors.white, size: 20),
-                            ),
-                          )
-                        : Container(
-                            height: 30,
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF800000),
-                              borderRadius: BorderRadius.circular(15),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                IconButton(
-                                  icon: const Icon(Icons.remove, size: 14, color: Colors.white),
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(minWidth: 24, minHeight: 30),
-                                  onPressed: () {
-                                    setState(() {
-                                      if (qty == 1) {
-                                        cart.remove(item['id']);
-                                      } else {
-                                        cart[item['id']] = qty - 1;
-                                      }
-                                    });
-                                  },
-                                ),
-                                Text(
-                                  "$qty",
-                                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
-                                ),
-                                IconButton(
-                                  icon: const Icon(Icons.add, size: 14, color: Colors.white),
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(minWidth: 24, minHeight: 30),
-                                  onPressed: () {
-                                    if (qty < (item['quantity'] ?? 0)) {
-                                      setState(() {
-                                        cart[item['id']] = qty + 1;
-                                      });
-                                    }
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
                     ),
                 ],
               ),
             ),
-          ),
-        ],
+
+            // Info Section
+            Expanded(
+              flex: 2,
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item['name'],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.bodyStrong,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '₹$price',
+                          style: AppTextStyles.heading.copyWith(
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    // Add Button
+                    if (!isViewOnly && isAvailable)
+                      Align(
+                        alignment: Alignment.bottomRight,
+                        child: qty == 0
+                            ? InkWell(
+                                onTap: () {
+                                  setState(() {
+                                    cart[item['id']] = 1;
+                                  });
+                                },
+                                borderRadius:
+                                    BorderRadius.circular(AppRadii.pill),
+                                child: Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.primary,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(Icons.add,
+                                      color: AppColors.textOnPrimary,
+                                      size: 18),
+                                ),
+                              )
+                            : Container(
+                                height: 32,
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 4),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary,
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadii.pill),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    IconButton(
+                                      icon: const Icon(Icons.remove,
+                                          size: 16,
+                                          color: AppColors.textOnPrimary),
+                                      padding: EdgeInsets.zero,
+                                      constraints: const BoxConstraints(
+                                          minWidth: 28, minHeight: 32),
+                                      onPressed: () {
+                                        setState(() {
+                                          if (qty == 1) {
+                                            cart.remove(item['id']);
+                                          } else {
+                                            cart[item['id']] = qty - 1;
+                                          }
+                                        });
+                                      },
+                                    ),
+                                    Text(
+                                      "$qty",
+                                      style: const TextStyle(
+                                          color: AppColors.textOnPrimary,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.add,
+                                          size: 16,
+                                          color: AppColors.textOnPrimary),
+                                      padding: EdgeInsets.zero,
+                                      constraints: const BoxConstraints(
+                                          minWidth: 28, minHeight: 32),
+                                      onPressed: () {
+                                        if (qty < (item['quantity'] ?? 0)) {
+                                          setState(() {
+                                            cart[item['id']] = qty + 1;
+                                          });
+                                        }
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
