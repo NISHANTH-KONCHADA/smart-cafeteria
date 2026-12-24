@@ -34,15 +34,24 @@ SLOT_MAP = {
 }
 
 def _load_models():
+    """Load pickled ML models, tolerating version mismatches.
+
+    Pickles are version-sensitive — a model trained under a different
+    scikit-learn release can fail to unpickle. Analytics degrades
+    gracefully instead of crashing the whole app on startup.
+    """
     global _demand_mdl, _wait_mdl, _slot_avgs, _item_index
-    dp = MODELS_DIR / "demand_model.pkl"
-    wp = MODELS_DIR / "wait_model.pkl"
-    sp = MODELS_DIR / "slot_avg_wait.pkl"
-    ip = MODELS_DIR / "item_index.pkl"
-    if dp.exists(): _demand_mdl  = joblib.load(dp)
-    if wp.exists(): _wait_mdl    = joblib.load(wp)
-    if sp.exists(): _slot_avgs   = joblib.load(sp)
-    if ip.exists(): _item_index  = joblib.load(ip)
+    for attr, path in (
+        ("_demand_mdl", MODELS_DIR / "demand_model.pkl"),
+        ("_wait_mdl", MODELS_DIR / "wait_model.pkl"),
+        ("_slot_avgs", MODELS_DIR / "slot_avg_wait.pkl"),
+        ("_item_index", MODELS_DIR / "item_index.pkl"),
+    ):
+        if path.exists():
+            try:
+                globals()[attr] = joblib.load(path)
+            except Exception as e:
+                print(f"[analytics] Could not load {path.name}: {e}")
 
 _load_models()
 
