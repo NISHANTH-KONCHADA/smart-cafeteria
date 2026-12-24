@@ -1,0 +1,2100 @@
+{
+  "version": "2.8",
+  "children": [
+    {
+      "type": "frame",
+      "id": "migUh",
+      "x": 0,
+      "y": 0,
+      "name": "Main Canvas",
+      "width": 2200,
+      "height": 2600,
+      "fill": "#ffffff",
+      "layout": "none",
+      "children": [
+        {
+          "type": "text",
+          "id": "XE8Dk",
+          "x": 100,
+          "y": 50,
+          "name": "title",
+          "fill": "#1f2937",
+          "content": "Smart Cafeteria Demand Forecasting and Token-Based Queue Optimization System",
+          "fontFamily": "Inter",
+          "fontSize": 48,
+          "fontWeight": "bold"
+        },
+        {
+          "type": "rectangle",
+          "cornerRadius": 16,
+          "id": "lU6KY",
+          "x": 100,
+          "y": 150,
+          "name": "t1Bg",
+          "fill": "#eff6ff",
+          "width": 1300,
+          "height": 400,
+          "stroke": {
+            "thickness": 2,
+            "fill": "#bfdbfe"
+          }
+        },
+        {
+          "type": "rectangle",
+          "cornerRadius": [
+            8,
+            8,
+            0,
+            0
+          ],
+          "id": "2d1UA",
+          "x": 100,
+          "y": 120,
+          "name": "t1TitleBg",
+          "fill": "#3b82f6",
+          "width": 260,
+          "height": 40
+        },
+        {
+          "type": "text",
+          "id": "HmDGg",
+          "x": 120,
+          "y": 130,
+          "fill": "#ffffff",
+          "content": "1. PRESENTATION TIER",
+          "fontFamily": "Inter",
+          "fontSize": 18,
+          "fontWeight": "bold"
+        },
+        {
+          "type": "rectangle",
+          "cornerRadius": 16,
+          "id": "zWpx8",
+          "x": 100,
+          "y": 650,
+          "name": "t2Bg",
+          "fill": "#f0fdf4",
+          "width": 1300,
+          "height": 350,
+          "stroke": {
+            "thickness": 2,
+            "fill": "#bbf7d0"
+          }
+        },
+        {
+          "type": "rectangle",
+          "cornerRadius": [
+            8,
+            8,
+            0,
+            0
+          ],
+          "id": "jdOQZ",
+          "x": 100,
+          "y": 620,
+          "name": "t2TitleBg",
+          "fill": "#22c55e",
+          "width": 260,
+          "height": 40
+        },
+        {
+          "type": "text",
+          "id": "5oGAP",
+          "x": 120,
+          "y": 630,
+          "fill": "#ffffff",
+          "content": "2. APPLICATION TIER",
+          "fontFamily": "Inter",
+          "fontSize": 18,
+          "fontWeight": "bold"
+        },
+        {
+          "type": "rectangle",
+          "cornerRadius": 16,
+          "id": "zL9tU",
+          "x": 100,
+          "y": 1100,
+          "name": "t3Bg",
+          "fill": "#f0fdfa",
+          "width": 1300,
+          "height": 400,
+          "stroke": {
+            "thickness": 2,
+            "fill": "#a7f3d0"
+          }
+        },
+        {
+          "type": "rectangle",
+          "cornerRadius": [
+            8,
+            8,
+            0,
+            0
+          ],
+          "id": "olu4T",
+          "x": 100,
+          "y": 1070,
+          "name": "t3TitleBg",
+          "fill": "#10b981",
+          "width": 260,
+          "height": 40
+        },
+        {
+          "type": "text",
+          "id": "AquyY",
+          "x": 120,
+          "y": 1080,
+          "fill": "#ffffff",
+          "content": "3. SERVICE TIER",
+          "fontFamily": "Inter",
+          "fontSize": 18,
+          "fontWeight": "bold"
+        },
+        {
+          "type": "rectangle",
+          "cornerRadius": 16,
+          "id": "WHjvQ",
+          "x": 100,
+          "y": 1600,
+          "name": "t4Bg",
+          "fill": "#fff7ed",
+          "width": 1300,
+          "height": 400,
+          "stroke": {
+            "thickness": 2,
+            "fill": "#fed7aa"
+          }
+        },
+        {
+          "type": "rectangle",
+          "cornerRadius": [
+            8,
+            8,
+            0,
+            0
+          ],
+          "id": "738K6",
+          "x": 100,
+          "y": 1570,
+          "name": "t4TitleBg",
+          "fill": "#f97316",
+          "width": 260,
+          "height": 40
+        },
+        {
+          "type": "text",
+          "id": "N7Ga7",
+          "x": 120,
+          "y": 1580,
+          "fill": "#ffffff",
+          "content": "4. DATA TIER",
+          "fontFamily": "Inter",
+          "fontSize": 18,
+          "fontWeight": "bold"
+        },
+        {
+          "type": "rectangle",
+          "cornerRadius": 16,
+          "id": "QeDxP",
+          "x": 1450,
+          "y": 650,
+          "name": "mlBg",
+          "fill": "#faf5ff",
+          "width": 550,
+          "height": 600,
+          "stroke": {
+            "thickness": 2,
+            "fill": "#e9d5ff"
+          }
+        },
+        {
+          "type": "rectangle",
+          "cornerRadius": [
+            8,
+            8,
+            0,
+            0
+          ],
+          "id": "B4vUD",
+          "x": 1450,
+          "y": 620,
+          "name": "mlTitleBg",
+          "fill": "#a855f7",
+          "width": 260,
+          "height": 40
+        },
+        {
+          "type": "text",
+          "id": "MUuqn",
+          "x": 1470,
+          "y": 630,
+          "fill": "#ffffff",
+          "content": "MACHINE LEARNING LAYER",
+          "fontFamily": "Inter",
+          "fontSize": 18,
+          "fontWeight": "bold"
+        },
+        {
+          "type": "rectangle",
+          "cornerRadius": 16,
+          "id": "pWLmM",
+          "x": 1450,
+          "y": 1300,
+          "name": "extBg",
+          "fill": "#fdf2f8",
+          "width": 550,
+          "height": 431,
+          "stroke": {
+            "thickness": 2,
+            "fill": "#fbcfe8"
+          }
+        },
+        {
+          "type": "rectangle",
+          "cornerRadius": [
+            8,
+            8,
+            0,
+            0
+          ],
+          "id": "v5q13",
+          "x": 1450,
+          "y": 1270,
+          "name": "extTitleBg",
+          "fill": "#ec4899",
+          "width": 260,
+          "height": 40
+        },
+        {
+          "type": "text",
+          "id": "KT29z",
+          "x": 1470,
+          "y": 1280,
+          "fill": "#ffffff",
+          "content": "EXTERNAL SERVICES",
+          "fontFamily": "Inter",
+          "fontSize": 18,
+          "fontWeight": "bold"
+        },
+        {
+          "type": "rectangle",
+          "cornerRadius": 16,
+          "id": "2INMd",
+          "x": 100,
+          "y": 2100,
+          "name": "infBg",
+          "fill": "#f3f4f6",
+          "width": 1900,
+          "height": 350,
+          "stroke": {
+            "thickness": 2,
+            "fill": "#e5e7eb"
+          }
+        },
+        {
+          "type": "rectangle",
+          "cornerRadius": [
+            8,
+            8,
+            0,
+            0
+          ],
+          "id": "U3L6V",
+          "x": 100,
+          "y": 2070,
+          "name": "infTitleBg",
+          "fill": "#6b7280",
+          "width": 260,
+          "height": 40
+        },
+        {
+          "type": "text",
+          "id": "sn8lI",
+          "x": 120,
+          "y": 2080,
+          "fill": "#ffffff",
+          "content": "INFRASTRUCTURE",
+          "fontFamily": "Inter",
+          "fontSize": 18,
+          "fontWeight": "bold"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "nQ8ms",
+      "x": 150,
+      "y": 220,
+      "name": "studentApp",
+      "width": 350,
+      "height": 350,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#60a5fa"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "layout": "vertical",
+      "gap": 16,
+      "padding": 24,
+      "children": [
+        {
+          "type": "frame",
+          "id": "9JrPa",
+          "name": "sHeader",
+          "gap": 12,
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "icon_font",
+              "id": "c6Xg3",
+              "width": 32,
+              "height": 32,
+              "iconFontName": "smartphone",
+              "iconFontFamily": "lucide",
+              "fill": "#2563eb"
+            },
+            {
+              "type": "text",
+              "id": "Gml5g",
+              "fill": "#1e3a8a",
+              "content": "Student Mobile App",
+              "fontFamily": "Inter",
+              "fontSize": 20,
+              "fontWeight": "bold"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "980mo",
+          "name": "studentList",
+          "layout": "vertical",
+          "gap": 8,
+          "children": [
+            {
+              "type": "text",
+              "id": "J4SCd",
+              "fill": "#3b82f6",
+              "content": "• Login/Signup (Firebase)",
+              "fontFamily": "Inter",
+              "fontSize": 16,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "XV1Gw",
+              "fill": "#3b82f6",
+              "content": "• Menu Viewing & Categories",
+              "fontFamily": "Inter",
+              "fontSize": 16,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "a9aJw",
+              "fill": "#3b82f6",
+              "content": "• Time Slot Selection",
+              "fontFamily": "Inter",
+              "fontSize": 16,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "nb38Z",
+              "fill": "#3b82f6",
+              "content": "• Add to Cart & Checkout",
+              "fontFamily": "Inter",
+              "fontSize": 16,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "crzDS",
+              "fill": "#3b82f6",
+              "content": "• Online Payment (Razorpay)",
+              "fontFamily": "Inter",
+              "fontSize": 16,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "OhG1F",
+              "fill": "#3b82f6",
+              "content": "• Token QR Code Generation",
+              "fontFamily": "Inter",
+              "fontSize": 16,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "DsULR",
+              "fill": "#3b82f6",
+              "content": "• Live Queue Tracking",
+              "fontFamily": "Inter",
+              "fontSize": 16,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "ANAez",
+              "fill": "#3b82f6",
+              "content": "• Order History & Ratings",
+              "fontFamily": "Inter",
+              "fontSize": 16,
+              "fontWeight": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "pA5jW",
+      "x": 550,
+      "y": 220,
+      "name": "adminApp",
+      "width": 350,
+      "height": 320,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#60a5fa"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "layout": "vertical",
+      "gap": 16,
+      "padding": 24,
+      "children": [
+        {
+          "type": "frame",
+          "id": "nsvCB",
+          "name": "aHeader",
+          "gap": 12,
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "icon_font",
+              "id": "GlHG5",
+              "width": 32,
+              "height": 32,
+              "iconFontName": "monitor",
+              "iconFontFamily": "lucide",
+              "fill": "#2563eb"
+            },
+            {
+              "type": "text",
+              "id": "pwq5a",
+              "fill": "#1e3a8a",
+              "content": "Admin Web Dashboard",
+              "fontFamily": "Inter",
+              "fontSize": 20,
+              "fontWeight": "bold"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "JbcII",
+          "name": "adminList",
+          "layout": "vertical",
+          "gap": 8,
+          "children": [
+            {
+              "type": "text",
+              "id": "94mZ3",
+              "fill": "#3b82f6",
+              "content": "• Manage Menu Items",
+              "fontFamily": "Inter",
+              "fontSize": 16,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "oJS0Y",
+              "fill": "#3b82f6",
+              "content": "• Manage Time Slots & Limits",
+              "fontFamily": "Inter",
+              "fontSize": 16,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "h4lCy",
+              "fill": "#3b82f6",
+              "content": "• Monitor Live Queues",
+              "fontFamily": "Inter",
+              "fontSize": 16,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "CUDNU",
+              "fill": "#3b82f6",
+              "content": "• Demand Forecast View",
+              "fontFamily": "Inter",
+              "fontSize": 16,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "puAkA",
+              "fill": "#3b82f6",
+              "content": "• Inventory Insights",
+              "fontFamily": "Inter",
+              "fontSize": 16,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "TJdnX",
+              "fill": "#3b82f6",
+              "content": "• Walk-In Order POS",
+              "fontFamily": "Inter",
+              "fontSize": 16,
+              "fontWeight": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "ywkdD",
+      "x": 950,
+      "y": 220,
+      "name": "staffApp",
+      "width": 350,
+      "height": 260,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#60a5fa"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "layout": "vertical",
+      "gap": 16,
+      "padding": 24,
+      "children": [
+        {
+          "type": "frame",
+          "id": "VLlYC",
+          "name": "stHeader",
+          "gap": 12,
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "icon_font",
+              "id": "Wm80R",
+              "width": 32,
+              "height": 32,
+              "iconFontName": "briefcase",
+              "iconFontFamily": "lucide",
+              "fill": "#2563eb"
+            },
+            {
+              "type": "text",
+              "id": "3GTts",
+              "fill": "#1e3a8a",
+              "content": "Staff Terminal",
+              "fontFamily": "Inter",
+              "fontSize": 20,
+              "fontWeight": "bold"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "fhwSq",
+          "name": "staffList",
+          "layout": "vertical",
+          "gap": 8,
+          "children": [
+            {
+              "type": "text",
+              "id": "2CZnN",
+              "fill": "#3b82f6",
+              "content": "• View Active & Upcoming Orders",
+              "fontFamily": "Inter",
+              "fontSize": 16,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "K3Mil",
+              "fill": "#3b82f6",
+              "content": "• Scan Student QR Tokens",
+              "fontFamily": "Inter",
+              "fontSize": 16,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "uOCXR",
+              "fill": "#3b82f6",
+              "content": "• Mark Order as Prepared",
+              "fontFamily": "Inter",
+              "fontSize": 16,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "yuoNU",
+              "fill": "#3b82f6",
+              "content": "• Mark Token as Served",
+              "fontFamily": "Inter",
+              "fontSize": 16,
+              "fontWeight": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "CsvMX",
+      "x": 150,
+      "y": 700,
+      "name": "gateway",
+      "width": 1200,
+      "height": 80,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 3,
+        "fill": "#22c55e"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "gap": 16,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+        {
+          "type": "icon_font",
+          "id": "eQO0v",
+          "width": 32,
+          "height": 32,
+          "iconFontName": "arrow-down-up",
+          "iconFontFamily": "lucide",
+          "fill": "#16a34a"
+        },
+        {
+          "type": "text",
+          "id": "OrJMz",
+          "fill": "#14532d",
+          "content": "REST API Gateway (Node.js / FastAPI)",
+          "fontFamily": "Inter",
+          "fontSize": 24,
+          "fontWeight": "bold"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "VIft4",
+      "x": 150,
+      "y": 820,
+      "name": "authSvc",
+      "width": 220,
+      "height": 140,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#4ade80"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "layout": "vertical",
+      "gap": 12,
+      "padding": 16,
+      "alignItems": "center",
+      "children": [
+        {
+          "type": "icon_font",
+          "id": "47JMO",
+          "width": 40,
+          "height": 40,
+          "iconFontName": "shield-check",
+          "iconFontFamily": "lucide",
+          "fill": "#16a34a"
+        },
+        {
+          "type": "text",
+          "id": "lBUZj",
+          "fill": "#14532d",
+          "content": "Auth Service\n(JWT-based)",
+          "textAlign": "center",
+          "fontFamily": "Inter",
+          "fontSize": 16,
+          "fontWeight": "bold"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "aU19R",
+      "x": 400,
+      "y": 820,
+      "name": "orderSvc",
+      "width": 220,
+      "height": 140,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#4ade80"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "layout": "vertical",
+      "gap": 12,
+      "padding": 16,
+      "alignItems": "center",
+      "children": [
+        {
+          "type": "icon_font",
+          "id": "cTQAO",
+          "width": 40,
+          "height": 40,
+          "iconFontName": "shopping-cart",
+          "iconFontFamily": "lucide",
+          "fill": "#16a34a"
+        },
+        {
+          "type": "text",
+          "id": "NXRF3",
+          "fill": "#14532d",
+          "content": "Order Management\nService",
+          "textAlign": "center",
+          "fontFamily": "Inter",
+          "fontSize": 16,
+          "fontWeight": "bold"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "ON374",
+      "x": 650,
+      "y": 820,
+      "name": "slotSvc",
+      "width": 220,
+      "height": 140,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#4ade80"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "layout": "vertical",
+      "gap": 12,
+      "padding": 16,
+      "alignItems": "center",
+      "children": [
+        {
+          "type": "icon_font",
+          "id": "oxlqF",
+          "width": 40,
+          "height": 40,
+          "iconFontName": "clock",
+          "iconFontFamily": "lucide",
+          "fill": "#16a34a"
+        },
+        {
+          "type": "text",
+          "id": "sHQPx",
+          "fill": "#14532d",
+          "content": "Slot Management\nService",
+          "textAlign": "center",
+          "fontFamily": "Inter",
+          "fontSize": 16,
+          "fontWeight": "bold"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "qVbqe",
+      "x": 900,
+      "y": 820,
+      "name": "tokenSvc",
+      "width": 200,
+      "height": 140,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#4ade80"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "layout": "vertical",
+      "gap": 12,
+      "padding": 16,
+      "alignItems": "center",
+      "children": [
+        {
+          "type": "icon_font",
+          "id": "T8gpY",
+          "width": 40,
+          "height": 40,
+          "iconFontName": "ticket",
+          "iconFontFamily": "lucide",
+          "fill": "#16a34a"
+        },
+        {
+          "type": "text",
+          "id": "1pU1u",
+          "fill": "#14532d",
+          "content": "Token Generation\nEngine",
+          "textAlign": "center",
+          "fontFamily": "Inter",
+          "fontSize": 16,
+          "fontWeight": "bold"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "5qJ8f",
+      "x": 1130,
+      "y": 820,
+      "name": "queueSvc",
+      "width": 200,
+      "height": 140,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#4ade80"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "layout": "vertical",
+      "gap": 12,
+      "padding": 16,
+      "alignItems": "center",
+      "children": [
+        {
+          "type": "icon_font",
+          "id": "E5fJQ",
+          "width": 40,
+          "height": 40,
+          "iconFontName": "bar-chart-2",
+          "iconFontFamily": "lucide",
+          "fill": "#16a34a"
+        },
+        {
+          "type": "text",
+          "id": "SOEAN",
+          "fill": "#14532d",
+          "content": "Queue Optimization\nModule",
+          "textAlign": "center",
+          "fontFamily": "Inter",
+          "fontSize": 16,
+          "fontWeight": "bold"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "1D1dU",
+      "x": 200,
+      "y": 1180,
+      "name": "paySvc",
+      "width": 220,
+      "height": 140,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#34d399"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "layout": "vertical",
+      "gap": 12,
+      "padding": 16,
+      "alignItems": "center",
+      "children": [
+        {
+          "type": "icon_font",
+          "id": "jyNu3",
+          "width": 40,
+          "height": 40,
+          "iconFontName": "credit-card",
+          "iconFontFamily": "lucide",
+          "fill": "#059669"
+        },
+        {
+          "type": "text",
+          "id": "NZsYQ",
+          "fill": "#064e3b",
+          "content": "Payment Gateway\nIntegration",
+          "textAlign": "center",
+          "fontFamily": "Inter",
+          "fontSize": 16,
+          "fontWeight": "bold"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "8pnPL",
+      "x": 480,
+      "y": 1180,
+      "name": "notifSvc",
+      "width": 220,
+      "height": 140,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#34d399"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "layout": "vertical",
+      "gap": 12,
+      "padding": 16,
+      "alignItems": "center",
+      "children": [
+        {
+          "type": "icon_font",
+          "id": "rHUwa",
+          "width": 40,
+          "height": 40,
+          "iconFontName": "bell",
+          "iconFontFamily": "lucide",
+          "fill": "#059669"
+        },
+        {
+          "type": "text",
+          "id": "P4vLz",
+          "fill": "#064e3b",
+          "content": "Notification Service\n(Firebase Push)",
+          "textAlign": "center",
+          "fontFamily": "Inter",
+          "fontSize": 16,
+          "fontWeight": "bold"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "H5vwn",
+      "x": 760,
+      "y": 1180,
+      "name": "mqSvc",
+      "width": 240,
+      "height": 140,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#34d399"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "layout": "vertical",
+      "gap": 12,
+      "padding": 16,
+      "alignItems": "center",
+      "children": [
+        {
+          "type": "icon_font",
+          "id": "NHRPy",
+          "width": 40,
+          "height": 40,
+          "iconFontName": "layers",
+          "iconFontFamily": "lucide",
+          "fill": "#059669"
+        },
+        {
+          "type": "text",
+          "id": "K8oLm",
+          "fill": "#064e3b",
+          "content": "Event Message Queue\n(Kafka / RabbitMQ)",
+          "textAlign": "center",
+          "fontFamily": "Inter",
+          "fontSize": 16,
+          "fontWeight": "bold"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "fOpOz",
+      "x": 1060,
+      "y": 1180,
+      "name": "logSvc",
+      "width": 220,
+      "height": 140,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#34d399"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "layout": "vertical",
+      "gap": 12,
+      "padding": 16,
+      "alignItems": "center",
+      "children": [
+        {
+          "type": "icon_font",
+          "id": "dlkUw",
+          "width": 40,
+          "height": 40,
+          "iconFontName": "activity",
+          "iconFontFamily": "lucide",
+          "fill": "#059669"
+        },
+        {
+          "type": "text",
+          "id": "1i4fX",
+          "fill": "#064e3b",
+          "content": "Logging & Monitoring\n(Prometheus)",
+          "textAlign": "center",
+          "fontFamily": "Inter",
+          "fontSize": 16,
+          "fontWeight": "bold"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "YrDcZ",
+      "x": 1500,
+      "y": 720,
+      "name": "mlModel",
+      "width": 450,
+      "height": 480,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#c084fc"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "layout": "vertical",
+      "gap": 16,
+      "padding": 24,
+      "children": [
+        {
+          "type": "frame",
+          "id": "MTLgh",
+          "name": "mlHdr",
+          "gap": 12,
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "icon_font",
+              "id": "mmTIV",
+              "width": 40,
+              "height": 40,
+              "iconFontName": "brain",
+              "iconFontFamily": "lucide",
+              "fill": "#9333ea"
+            },
+            {
+              "type": "text",
+              "id": "5JMqH",
+              "fill": "#581c87",
+              "content": "Demand Forecasting Model",
+              "fontFamily": "Inter",
+              "fontSize": 22,
+              "fontWeight": "bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "iMTM6",
+          "fill": "#7e22ce",
+          "content": "⚡ ML Inference Server",
+          "fontFamily": "Inter",
+          "fontSize": 16,
+          "fontWeight": "bold"
+        },
+        {
+          "type": "frame",
+          "id": "K5JWn",
+          "name": "mlDetails",
+          "fill": "#faf5ff",
+          "cornerRadius": 8,
+          "layout": "vertical",
+          "gap": 24,
+          "padding": 16,
+          "children": [
+            {
+              "type": "frame",
+              "id": "Qy9de",
+              "name": "col1",
+              "layout": "vertical",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "l0tVp",
+                  "fill": "#6b21a8",
+                  "content": "📥 Input Data:",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "bold"
+                },
+                {
+                  "type": "text",
+                  "id": "m5EQO",
+                  "fill": "#7e22ce",
+                  "content": "• Historical Orders\n• Time Slots\n• Menu Items\n• Peak Hours",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "3TVnD",
+              "name": "col2",
+              "layout": "vertical",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "ZH7St",
+                  "fill": "#6b21a8",
+                  "content": "⚙️ Model Type:",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "bold"
+                },
+                {
+                  "type": "text",
+                  "id": "Tre9F",
+                  "fill": "#7e22ce",
+                  "content": "Regression / Time Series (ARIMA / LSTM)",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "2ad2t",
+              "name": "col3",
+              "layout": "vertical",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "rFsoS",
+                  "fill": "#6b21a8",
+                  "content": "📤 Output Forecast:",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "bold"
+                },
+                {
+                  "type": "text",
+                  "id": "oPSMa",
+                  "fill": "#7e22ce",
+                  "content": "• Predicted Demand per Item\n• Recommended Prep Quantity",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "HigNE",
+      "x": 150,
+      "y": 1650,
+      "name": "dbNode",
+      "width": 450,
+      "height": 320,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#fb923c"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "layout": "vertical",
+      "gap": 16,
+      "padding": 24,
+      "children": [
+        {
+          "type": "frame",
+          "id": "rtGeP",
+          "name": "dbHdr",
+          "gap": 12,
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "icon_font",
+              "id": "zkAWX",
+              "width": 40,
+              "height": 40,
+              "iconFontName": "database",
+              "iconFontFamily": "lucide",
+              "fill": "#ea580c"
+            },
+            {
+              "type": "text",
+              "id": "5OISR",
+              "fill": "#9a3412",
+              "content": "Relational Database\n(MySQL / PostgreSQL)",
+              "fontFamily": "Inter",
+              "fontSize": 20,
+              "fontWeight": "bold"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "JjNw9",
+          "name": "dbList",
+          "layout": "vertical",
+          "gap": 8,
+          "children": [
+            {
+              "type": "text",
+              "id": "VSsDh",
+              "fill": "#c2410c",
+              "content": "Tables: Users, Orders, Order_Items,\nMenu, Slots, Payments, Tokens",
+              "fontFamily": "Inter",
+              "fontSize": 16,
+              "fontWeight": "normal"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "K4poe",
+          "fill": "#ea580c",
+          "content": "Primary Data Store for all transactional\nand historical records.",
+          "fontFamily": "Inter",
+          "fontSize": 14,
+          "fontWeight": "normal"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "X0WWR",
+      "x": 650,
+      "y": 1650,
+      "name": "redisNode",
+      "width": 300,
+      "height": 320,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#fb923c"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "layout": "vertical",
+      "gap": 16,
+      "padding": 24,
+      "children": [
+        {
+          "type": "frame",
+          "id": "CSLyf",
+          "name": "redHdr",
+          "gap": 12,
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "icon_font",
+              "id": "ulcfi",
+              "width": 40,
+              "height": 40,
+              "iconFontName": "zap",
+              "iconFontFamily": "lucide",
+              "fill": "#ea580c"
+            },
+            {
+              "type": "text",
+              "id": "zxATL",
+              "fill": "#9a3412",
+              "content": "Redis Cache\n(In-Memory)",
+              "fontFamily": "Inter",
+              "fontSize": 20,
+              "fontWeight": "bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "SoIdg",
+          "fill": "#c2410c",
+          "content": "• Live Queue Counter\n• Session Management\n• Token rate-limiting",
+          "fontFamily": "Inter",
+          "fontSize": 16,
+          "fontWeight": "normal"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "bNqMQ",
+      "x": 1033,
+      "y": 1650,
+      "name": "storageNode",
+      "width": 300,
+      "height": 320,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#fb923c"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "layout": "vertical",
+      "gap": 16,
+      "padding": 24,
+      "children": [
+        {
+          "type": "frame",
+          "id": "FIKnO",
+          "name": "stgHdr",
+          "gap": 12,
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "icon_font",
+              "id": "VW0N2",
+              "width": 40,
+              "height": 40,
+              "iconFontName": "cloud",
+              "iconFontFamily": "lucide",
+              "fill": "#ea580c"
+            },
+            {
+              "type": "text",
+              "id": "CF0VA",
+              "fill": "#9a3412",
+              "content": "Cloud Storage\n(S3 / Blob)",
+              "fontFamily": "Inter",
+              "fontSize": 20,
+              "fontWeight": "bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "phklb",
+          "fill": "#c2410c",
+          "content": "• Application Logs\n• Daily Backups\n• Static Assets (Menu images)",
+          "fontFamily": "Inter",
+          "fontSize": 16,
+          "fontWeight": "normal"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "vzvW1",
+      "x": 1500,
+      "y": 1360,
+      "name": "ext1",
+      "width": 450,
+      "height": 100,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#f472b6"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "gap": 16,
+      "padding": 16,
+      "alignItems": "center",
+      "children": [
+        {
+          "type": "icon_font",
+          "id": "8W3iS",
+          "width": 32,
+          "height": 32,
+          "iconFontName": "credit-card",
+          "iconFontFamily": "lucide",
+          "fill": "#db2777"
+        },
+        {
+          "type": "text",
+          "id": "uEMPS",
+          "fill": "#be185d",
+          "content": "Payment Gateway API (Razorpay / Stripe)",
+          "fontFamily": "Inter",
+          "fontSize": 16,
+          "fontWeight": "bold"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "3BWVP",
+      "x": 1500,
+      "y": 1480,
+      "name": "ext2",
+      "width": 450,
+      "height": 100,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#f472b6"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "gap": 16,
+      "padding": 16,
+      "alignItems": "center",
+      "children": [
+        {
+          "type": "icon_font",
+          "id": "RNwT0",
+          "width": 32,
+          "height": 32,
+          "iconFontName": "smartphone",
+          "iconFontFamily": "lucide",
+          "fill": "#db2777"
+        },
+        {
+          "type": "text",
+          "id": "k5xIZ",
+          "fill": "#be185d",
+          "content": "Firebase Cloud Messaging (FCM)",
+          "fontFamily": "Inter",
+          "fontSize": 16,
+          "fontWeight": "bold"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "IFiDD",
+      "x": 1500,
+      "y": 1600,
+      "name": "ext3",
+      "width": 450,
+      "height": 100,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#f472b6"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "gap": 16,
+      "padding": 16,
+      "alignItems": "center",
+      "children": [
+        {
+          "type": "icon_font",
+          "id": "IpogW",
+          "width": 32,
+          "height": 32,
+          "iconFontName": "globe",
+          "iconFontFamily": "lucide",
+          "fill": "#db2777"
+        },
+        {
+          "type": "text",
+          "id": "Q2LSx",
+          "fill": "#be185d",
+          "content": "Cloud Hosting Provider (Azure / AWS)",
+          "fontFamily": "Inter",
+          "fontSize": 16,
+          "fontWeight": "bold"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "bgJAZ",
+      "x": 150,
+      "y": 2150,
+      "name": "inf1",
+      "width": 350,
+      "height": 120,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#9ca3af"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "gap": 16,
+      "padding": 16,
+      "alignItems": "center",
+      "children": [
+        {
+          "type": "icon_font",
+          "id": "xszFI",
+          "width": 32,
+          "height": 32,
+          "iconFontName": "box",
+          "iconFontFamily": "lucide",
+          "fill": "#4b5563"
+        },
+        {
+          "type": "text",
+          "id": "Ngn1Z",
+          "fill": "#374151",
+          "content": "Docker Containerization",
+          "fontFamily": "Inter",
+          "fontSize": 18,
+          "fontWeight": "bold"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "cau65",
+      "x": 550,
+      "y": 2150,
+      "name": "inf2",
+      "width": 350,
+      "height": 120,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#9ca3af"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "gap": 16,
+      "padding": 16,
+      "alignItems": "center",
+      "children": [
+        {
+          "type": "icon_font",
+          "id": "ZrOCE",
+          "width": 32,
+          "height": 32,
+          "iconFontName": "git-commit",
+          "iconFontFamily": "lucide",
+          "fill": "#4b5563"
+        },
+        {
+          "type": "text",
+          "id": "iLo6u",
+          "fill": "#374151",
+          "content": "CI / CD Pipeline\n(GitHub Actions)",
+          "fontFamily": "Inter",
+          "fontSize": 18,
+          "fontWeight": "bold"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "N8m0u",
+      "x": 950,
+      "y": 2150,
+      "name": "inf3",
+      "width": 368,
+      "height": 120,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#9ca3af"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "gap": 16,
+      "padding": 16,
+      "alignItems": "center",
+      "children": [
+        {
+          "type": "icon_font",
+          "id": "MtYgz",
+          "width": 32,
+          "height": 32,
+          "iconFontName": "server",
+          "iconFontFamily": "lucide",
+          "fill": "#4b5563"
+        },
+        {
+          "type": "text",
+          "id": "2la3g",
+          "fill": "#374151",
+          "content": "Cloud Servers (App Service / EC2)",
+          "fontFamily": "Inter",
+          "fontSize": 18,
+          "fontWeight": "bold"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "5HCmW",
+      "x": 1350,
+      "y": 2150,
+      "name": "inf4",
+      "width": 350,
+      "height": 120,
+      "fill": "#ffffff",
+      "cornerRadius": 12,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#9ca3af"
+      },
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "color": "#0000001a",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "blur": 6
+      },
+      "gap": 16,
+      "padding": 16,
+      "alignItems": "center",
+      "children": [
+        {
+          "type": "icon_font",
+          "id": "Jpk2A",
+          "width": 32,
+          "height": 32,
+          "iconFontName": "network",
+          "iconFontFamily": "lucide",
+          "fill": "#4b5563"
+        },
+        {
+          "type": "text",
+          "id": "2OKqK",
+          "fill": "#374151",
+          "content": "Load Balancer\n(API Gateway Ingress)",
+          "fontFamily": "Inter",
+          "fontSize": 18,
+          "fontWeight": "bold"
+        }
+      ]
+    },
+    {
+      "type": "path",
+      "id": "kw7Io",
+      "x": 0,
+      "y": 0,
+      "geometry": "M325 570l0 130",
+      "width": 1,
+      "height": 1,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#9ca3af"
+      }
+    },
+    {
+      "type": "text",
+      "id": "gfy3N",
+      "x": 340,
+      "y": 620,
+      "fill": "#6b7280",
+      "content": "HTTPS / REST",
+      "fontFamily": "Inter",
+      "fontSize": 14,
+      "fontWeight": "normal"
+    },
+    {
+      "type": "path",
+      "id": "fs6RL",
+      "x": 0,
+      "y": 0,
+      "geometry": "M725 540l0 160",
+      "width": 1,
+      "height": 1,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#9ca3af"
+      }
+    },
+    {
+      "type": "text",
+      "id": "yFf7M",
+      "x": 740,
+      "y": 620,
+      "fill": "#6b7280",
+      "content": "HTTPS / REST",
+      "fontFamily": "Inter",
+      "fontSize": 14,
+      "fontWeight": "normal"
+    },
+    {
+      "type": "path",
+      "id": "SIFHe",
+      "x": 0,
+      "y": 0,
+      "geometry": "M1125 480l0 220",
+      "width": 1,
+      "height": 1,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#9ca3af"
+      }
+    },
+    {
+      "type": "path",
+      "id": "vploh",
+      "x": 0,
+      "y": 0,
+      "geometry": "M510 780l0 40",
+      "width": 1,
+      "height": 1,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#9ca3af"
+      }
+    },
+    {
+      "type": "path",
+      "id": "YvGv9",
+      "x": 0,
+      "y": 0,
+      "geometry": "M1000 780l0 40",
+      "width": 1,
+      "height": 1,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#9ca3af"
+      }
+    },
+    {
+      "type": "path",
+      "id": "wO57y",
+      "x": 0,
+      "y": 0,
+      "geometry": "M375 960q0 340 0 690",
+      "width": 1,
+      "height": 1,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#f97316"
+      }
+    },
+    {
+      "type": "text",
+      "id": "F7eEh",
+      "x": 390,
+      "y": 1450,
+      "fill": "#ea580c",
+      "content": "CRUD Operations",
+      "fontFamily": "Inter",
+      "fontSize": 14,
+      "fontWeight": "normal"
+    },
+    {
+      "type": "path",
+      "id": "on00X",
+      "x": 0,
+      "y": 0,
+      "geometry": "M800 960l0 690",
+      "width": 1,
+      "height": 1,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#f97316"
+      }
+    },
+    {
+      "type": "text",
+      "id": "xdXMk",
+      "x": 820,
+      "y": 1450,
+      "fill": "#ea580c",
+      "content": "Live Queue / Tokens",
+      "fontFamily": "Inter",
+      "fontSize": 14,
+      "fontWeight": "normal"
+    },
+    {
+      "type": "path",
+      "id": "2MjQv",
+      "x": 0,
+      "y": 0,
+      "geometry": "M1350 740l150 40",
+      "width": 1,
+      "height": 1,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#a855f7"
+      }
+    },
+    {
+      "type": "text",
+      "id": "kZP6V",
+      "x": 1360,
+      "y": 720,
+      "fill": "#9333ea",
+      "content": "Demand Request",
+      "fontFamily": "Inter",
+      "fontSize": 14,
+      "fontWeight": "normal"
+    },
+    {
+      "type": "path",
+      "id": "Rb3UE",
+      "x": 0,
+      "y": 0,
+      "geometry": "M1500 820l-260-40",
+      "width": 1,
+      "height": 1,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#a855f7"
+      }
+    },
+    {
+      "type": "text",
+      "id": "aK1UT",
+      "x": 1370,
+      "y": 830,
+      "fill": "#9333ea",
+      "content": "Prediction Data",
+      "fontFamily": "Inter",
+      "fontSize": 14,
+      "fontWeight": "normal"
+    },
+    {
+      "type": "path",
+      "id": "edZOR",
+      "x": 0,
+      "y": 0,
+      "geometry": "M420 1230q1080 0 1080 180",
+      "width": 1,
+      "height": 1,
+      "stroke": {
+        "thickness": 2,
+        "fill": "#ec4899"
+      }
+    },
+    {
+      "type": "text",
+      "id": "By4Wd",
+      "x": 1000,
+      "y": 1210,
+      "fill": "#db2777",
+      "content": "Payment Verifications",
+      "fontFamily": "Inter",
+      "fontSize": 14,
+      "fontWeight": "normal"
+    }
+  ]
+}

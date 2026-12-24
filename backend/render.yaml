@@ -1,0 +1,31 @@
+# Render Blueprint — deploys the FastAPI backend as a free web service.
+# Docs: https://render.com/docs/blueprint-spec
+#
+# After first deploy, add the custom domain api.nkbuilds.live in the
+# Render dashboard (Service → Settings → Custom Domains) and create the
+# CNAME it shows you in Cloudflare DNS.
+services:
+  - type: web
+    name: smart-cafeteria-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # Single uvicorn worker is REQUIRED — the WebSocket manager and
+    # APScheduler hold state in-process.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        sync: false
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: OPENWEATHER_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: https://amrita-canteen-a441b.web.app,https://amrita-canteen-a441b.firebaseapp.com

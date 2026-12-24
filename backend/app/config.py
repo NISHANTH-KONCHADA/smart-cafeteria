@@ -1,0 +1,49 @@
+"""
+Application Configuration Module.
+
+Defines the :class:`Settings` class that reads configuration from environment
+variables or ``.env`` file, with sensible defaults for local development.
+
+Settings include:
+    - Database connection (Supabase PostgreSQL)
+    - JWT authentication (secret key, algorithm, token expiry)
+    - Email service (SMTP via Gmail for OTP delivery)
+    - OpenWeatherMap API (for weather-based analytics)
+"""
+
+from pydantic_settings import BaseSettings
+from typing import Optional
+
+class Settings(BaseSettings):
+    """
+    Application settings and configuration.
+
+    Reads configuration from environment variables or defaults.
+    """
+    # Secrets have NO defaults — they must come from env vars / .env.
+    # See .env.example for the required keys.
+    DATABASE_URL: str = ""
+    SECRET_KEY: str = ""
+    ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+    AVERAGE_SERVING_TIME_MINUTES: int = 5
+
+
+    # Email Settings
+    MAIL_USERNAME: str = ""
+    MAIL_PASSWORD: str = ""
+    MAIL_FROM: str = ""
+    MAIL_PORT: int = 587
+    MAIL_SERVER: str = "smtp.gmail.com"
+    MAIL_FROM_NAME: str = "Smart Cafeteria"
+    # MAIL_STARTTLS: bool = True
+    # MAIL_SSL_TLS: bool = False
+
+    # OpenWeatherMap
+    OPENWEATHER_API_KEY: str = ""
+    CITY_NAME: str = "Coimbatore"
+
+    class Config:
+        env_file = ".env"
+
+settings = Settings()

@@ -1,0 +1,28 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+!.env.production
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.hypothesis/
+venv/
+.venv/
+
+# Node / frontend builds
+node_modules/
+dist/
+build/
+.dart_tool/
+.firebase/
+
+# Flutter generated
+*.iml

@@ -1,0 +1,192 @@
+/**
+ * @fileoverview Token Detail Modal Component.
+ *
+ * Displays a fullscreen overlay with complete order/token information:
+ * token number, status, order type, student ID, payment method, dining date,
+ * slot time, itemised bill, and total amount. Used across PendingQueue,
+ * StationQueue, and ServedHistory views.
+ *
+ * @module TokenDetailModal
+ */
+import React from 'react';
+import { X, FileText, CheckCircle } from 'lucide-react';
+
+interface TokenDetailModalProps {
+    token: any;
+    onClose: () => void;
+}
+
+const TokenDetailModal: React.FC<TokenDetailModalProps> = ({ token, onClose }) => {
+    if (!token) return null;
+
+    return (
+        <div className="modal-overlay animate-fade-in" onClick={onClose}>
+            <div className="glass-card modal-content" onClick={e => e.stopPropagation()}>
+                <div className="modal-header">
+                    <h2>Token Details</h2>
+                    <button className="close-btn" onClick={onClose}><X size={20} /></button>
+                </div>
+
+                <div className="modal-body">
+                    <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
+                        <span style={{ fontSize: '0.9rem', color: '#94a3b8' }}>Token Number</span>
+                        <h1 style={{ fontSize: '3rem', margin: '0.5rem 0', fontWeight: 'bold', letterSpacing: '2px' }}>
+                            {token.token_number}
+                        </h1>
+                        <div className="status-pill" style={{ display: 'inline-block', padding: '4px 12px' }}>
+                            {token.status}
+                        </div>
+                    </div>
+
+                    <div className="detail-grid">
+                        <div className="detail-item">
+                            <span className="label">Order Type</span>
+                            <span className="value">{token.order?.order_type || 'ONLINE'}</span>
+                        </div>
+                        <div className="detail-item">
+                            <span className="label">Student ID</span>
+                            <span className="value">{token.order?.student_id ? `#${token.order.student_id}` : 'Walk-in'}</span>
+                        </div>
+                        <div className="detail-item">
+                            <span className="label">Payment Mode</span>
+                            <span className="value">{token.order?.payment_id || 'unpaid'}</span>
+                        </div>
+                        <div className="detail-item">
+                            <span className="label">Time</span>
+                            <span className="value">{new Date(token.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                        </div>
+                        <div className="detail-item">
+                            <span className="label">Dining Date</span>
+                            <span className="value">{token.order?.slot?.date || 'N/A'}</span>
+                        </div>
+                        <div className="detail-item">
+                            <span className="label">Slot Time</span>
+                            <span className="value">{token.order?.slot?.start_time?.slice(0, 5) || 'N/A'}</span>
+                        </div>
+                    </div>
+
+                    <div className="bill-divider"></div>
+
+                    <h4 style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1rem' }}>
+                        <FileText size={18} /> Order Items
+                    </h4>
+
+                    <div className="bill-items">
+                        {(token.order?.items || token.order?.order_items || []).map((item: any) => (
+                            <div key={item.id} className="bill-item">
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+                                    <span style={{
+                                        fontWeight: 'bold',
+                                        textDecoration: item.is_served ? 'line-through' : 'none',
+                                        opacity: item.is_served ? 0.6 : 1
+                                    }}>
+                                        {item.quantity}x {item.menu_item_name || item.menu_item?.name || 'Unknown Item'}
+                                    </span>
+                                    <span>₹{Number(item.price_at_order) * item.quantity}</span>
+                                </div>
+                                {item.is_served && (
+                                    <span style={{ fontSize: '0.7rem', color: '#22c55e', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                        <CheckCircle size={10} /> Served
+                                    </span>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="bill-divider"></div>
+
+                    <div className="bill-total" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.2rem', fontWeight: 'bold' }}>
+                        <span>Total Paid</span>
+                        <span>₹{Number(token.order?.total_amount || 0).toFixed(2)}</span>
+                    </div>
+                </div>
+            </div>
+
+            <style>{`
+                .modal-overlay {
+                    position: fixed;
+                    top: 0; left: 0; right: 0; bottom: 0;
+                    background: rgba(0,0,0,0.6);
+                    backdrop-filter: blur(5px);
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    z-index: 1000;
+                }
+                .modal-content {
+                    width: 90%;
+                    max-width: 700px; /* Increased width */
+                    /* glass-card class handles background/border */
+                }
+                .modal-header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 2rem;
+                }
+                .close-btn {
+                    background: none;
+                    border: none;
+                    color: white;
+                    cursor: pointer;
+                    opacity: 0.7;
+                    transition: opacity 0.2s;
+                }
+                .close-btn:hover { opacity: 1; }
+                
+                .detail-grid {
+                    display: grid;
+                    grid-template-columns: repeat(3, 1fr);
+                    gap: 1.5rem;
+                    margin-bottom: 2rem;
+                    background: rgba(255,255,255,0.03);
+                    padding: 1.5rem;
+                    border-radius: 12px;
+                    border: 1px solid rgba(255,255,255,0.05);
+                }
+                
+                .detail-item {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 6px;
+                }
+                
+                .label {
+                    font-size: 0.8rem;
+                    color: #94a3b8;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                }
+                
+                .value {
+                    font-size: 1.1rem;
+                    font-weight: 500;
+                    color: #e2e8f0;
+                }
+
+                .bill-divider {
+                    height: 1px;
+                    background: rgba(255,255,255,0.1);
+                    margin: 1.5rem 0;
+                }
+                .bill-items {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 1rem;
+                }
+                .bill-item {
+                    display: flex;
+                    flex-direction: column;
+                    padding-bottom: 1rem;
+                    border-bottom: 1px dashed rgba(255,255,255,0.1);
+                }
+                .bill-item:last-child {
+                    border-bottom: none;
+                    padding-bottom: 0;
+                }
+            `}</style>
+        </div>
+    );
+};
+
+export default TokenDetailModal;

@@ -1,0 +1,54 @@
+# CI/CD pipeline for Smart Cafeteria Flutter Frontend
+# Runs static analysis, tests, and builds a release APK
+# Triggers on push to the production branch
+
+name: Build and Test Flutter App
+
+on:
+  push:
+    branches:
+      - production
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze code (non-blocking)
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings || echo "⚠️ Analysis warnings found — see above"
+        continue-on-error: true
+
+      - name: Run tests
+        run: flutter test
+        continue-on-error: true
+
+      - name: Build APK
+        run: flutter build apk --release
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: smart-cafeteria-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30

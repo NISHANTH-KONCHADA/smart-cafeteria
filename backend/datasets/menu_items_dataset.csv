@@ -1,0 +1,81 @@
+menu_item_id,name,price,description,category,is_available,quantity,is_vegetarian,preparation_time_minutes,popularity_score,created_at
+39989,Buttermilk,87.44,Tasty Buttermilk served fresh.,SNACKS,True,192,True,13,2.99,2025-03-06
+37726,Upma,64.46,Tasty Upma served fresh.,MAIN_COURSE,True,82,True,21,1.63,2024-04-22
+35349,Paneer Wrap,85.7,Tasty Paneer Wrap served fresh.,SNACKS,True,72,True,7,3.05,2024-01-24
+34554,Chole Bhature,41.4,Tasty Chole Bhature served fresh.,MAIN_COURSE,True,189,True,16,2.9,2025-01-22
+34624,Tea,18.52,Tasty Tea served fresh.,SNACKS,True,90,True,8,2.43,2025-05-29
+36812,Masala Dosa,75.9,Tasty Masala Dosa served fresh.,SNACKS,True,32,True,12,3.09,2025-07-31
+31909,Chicken Wrap,60.52,Tasty Chicken Wrap served fresh.,SNACKS,True,86,False,14,2.71,2024-09-04
+38652,Lemon Rice,53.83,Tasty Lemon Rice served fresh.,SNACKS,True,182,True,9,4.87,2024-05-31
+35678,Tea,43.59,Tasty Tea served fresh.,BEVERAGES,True,160,True,3,4.32,2024-03-26
+34746,Chicken Fried Rice,49.43,Tasty Chicken Fried Rice served fresh.,BEVERAGES,True,189,False,7,3.43,2025-02-10
+33624,Water Bottle,80.22,Tasty Water Bottle served fresh.,SNACKS,True,36,True,12,4.02,2025-01-18
+31904,Chicken Biryani,80.64,Tasty Chicken Biryani served fresh.,SNACKS,True,86,False,5,3.12,2024-01-16
+35883,Paneer Butter Masala,28.66,Tasty Paneer Butter Masala served fresh.,BEVERAGES,True,189,True,3,1.44,2025-02-08
+39811,Idli Sambar,57.2,Tasty Idli Sambar served fresh.,BEVERAGES,True,126,True,8,3.65,2025-01-01
+33545,Mango Juice,37.45,Tasty Mango Juice served fresh.,SNACKS,False,0,True,12,2.39,2025-11-18
+38345,Samosa,39.08,Tasty Samosa served fresh.,SNACKS,True,184,True,7,1.11,2025-04-14
+39334,Fresh Lime Soda,78.02,Tasty Fresh Lime Soda served fresh.,MAIN_COURSE,False,0,True,19,4.02,2024-05-04
+38501,Paneer Paratha,21.52,Tasty Paneer Paratha served fresh.,BEVERAGES,True,107,True,3,3.3,2025-04-14
+34568,Veg Biryani,34.9,Tasty Veg Biryani served fresh.,SNACKS,True,135,True,8,4.48,2024-02-21
+35481,Paneer Fried Rice,78.95,Tasty Paneer Fried Rice served fresh.,MAIN_COURSE,False,0,True,10,3.33,2024-08-28
+31974,Veg Noodles,29.16,Tasty Veg Noodles served fresh.,BEVERAGES,True,35,True,6,3.83,2025-05-04
+34181,Paneer Wrap,33.72,Tasty Paneer Wrap served fresh.,BEVERAGES,True,144,True,4,4.6,2025-01-07
+35082,Idli Sambar,75.44,Tasty Idli Sambar served fresh.,MAIN_COURSE,True,78,True,12,1.02,2024-09-09
+32094,Chole Bhature,56.66,Tasty Chole Bhature served fresh.,MAIN_COURSE,True,55,True,10,1.9,2024-09-13
+32765,Samosa,146.25,Tasty Samosa served fresh.,MAIN_COURSE,True,3,True,16,3.53,2025-06-17
+33164,Chicken Wrap,51.38,Tasty Chicken Wrap served fresh.,SNACKS,True,47,False,6,4.6,2024-01-15
+30421,Chicken Noodles,118.22,Tasty Chicken Noodles served fresh.,MAIN_COURSE,True,184,False,24,4.78,2025-11-11
+32180,Aloo Paratha,57.54,Tasty Aloo Paratha served fresh.,MAIN_COURSE,False,0,True,21,4.51,2024-10-24
+38320,Pongal,72.58,Tasty Pongal served fresh.,SNACKS,True,107,True,9,3.54,2024-09-20
+37830,Upma,10.77,Tasty Upma served fresh.,BEVERAGES,True,104,True,8,3.42,2025-12-02
+32317,Paneer Paratha,56.01,Tasty Paneer Paratha served fresh.,SNACKS,True,53,True,8,2.65,2025-01-26
+34522,Chole Bhature,41.94,Tasty Chole Bhature served fresh.,BEVERAGES,True,70,True,5,4.24,2025-04-14
+35704,Aloo Paratha,78.32,Tasty Aloo Paratha served fresh.,SNACKS,True,66,True,8,2.77,2025-01-09
+31106,Filter Coffee,99.86,Tasty Filter Coffee served fresh.,SNACKS,True,125,True,10,4.37,2024-03-09
+36806,Plain Dosa,78.86,Tasty Plain Dosa served fresh.,MAIN_COURSE,True,33,True,16,3.73,2024-04-06
+33168,Samosa,30.2,Tasty Samosa served fresh.,SNACKS,True,24,True,11,4.67,2024-05-14
+33516,Rajma Rice,54.2,Tasty Rajma Rice served fresh.,MAIN_COURSE,True,6,True,25,1.66,2025-08-15
+34051,Plain Dosa,20.24,Tasty Plain Dosa served fresh.,BEVERAGES,True,59,True,6,1.63,2025-11-08
+34221,Lassi,42.7,Tasty Lassi served fresh.,BEVERAGES,False,0,True,7,2.14,2025-07-27
+34102,Samosa,50.71,Tasty Samosa served fresh.,SNACKS,True,191,True,11,3.64,2025-09-20
+33956,Masala Dosa,47.53,Tasty Masala Dosa served fresh.,BEVERAGES,True,54,True,8,4.35,2025-10-13
+34587,Paneer Fried Rice,90.76,Tasty Paneer Fried Rice served fresh.,MAIN_COURSE,True,4,True,22,2.14,2025-05-02
+31891,Chicken Wrap,64.14,Tasty Chicken Wrap served fresh.,SNACKS,False,0,False,5,3.77,2025-12-02
+34814,Chole Bhature,27.66,Tasty Chole Bhature served fresh.,BEVERAGES,True,175,True,7,4.61,2024-04-21
+38901,Mango Juice,80.69,Tasty Mango Juice served fresh.,SNACKS,False,0,True,5,4.18,2024-10-06
+35439,Veg Noodles,36.56,Tasty Veg Noodles served fresh.,BEVERAGES,True,110,True,7,1.63,2024-03-05
+37522,Curd Rice,70.97,Tasty Curd Rice served fresh.,MAIN_COURSE,True,129,True,25,3.87,2025-11-03
+35348,Lemon Rice,116.4,Tasty Lemon Rice served fresh.,MAIN_COURSE,True,46,True,23,4.11,2024-11-22
+35874,Paneer Paratha,113.52,Tasty Paneer Paratha served fresh.,MAIN_COURSE,True,129,True,14,2.29,2024-10-13
+35279,Chicken Biryani,149.6,Tasty Chicken Biryani served fresh.,MAIN_COURSE,True,86,False,18,1.4,2025-07-15
+32374,Water Bottle,53.57,Tasty Water Bottle served fresh.,BEVERAGES,True,155,True,5,2.67,2025-12-04
+37867,Aloo Paratha,91.33,Tasty Aloo Paratha served fresh.,MAIN_COURSE,False,0,True,25,4.05,2024-10-29
+36109,Curd Rice,87.86,Tasty Curd Rice served fresh.,SNACKS,True,12,True,6,1.37,2024-05-11
+34480,Idli Sambar,91.03,Tasty Idli Sambar served fresh.,MAIN_COURSE,True,28,True,12,4.43,2024-01-21
+32852,Cold Coffee,64.69,Tasty Cold Coffee served fresh.,SNACKS,True,90,True,15,4.29,2025-01-10
+35483,Paneer Wrap,18.87,Tasty Paneer Wrap served fresh.,BEVERAGES,True,112,True,4,2.47,2024-09-16
+32025,Paneer Paratha,92.34,Tasty Paneer Paratha served fresh.,MAIN_COURSE,True,21,True,12,2.66,2024-12-03
+34251,Paneer Paratha,56.18,Tasty Paneer Paratha served fresh.,BEVERAGES,True,181,True,3,1.49,2025-05-02
+32575,Plain Dosa,64.49,Tasty Plain Dosa served fresh.,MAIN_COURSE,True,25,True,11,3.71,2024-01-26
+34025,Veg Fried Rice,48.68,Tasty Veg Fried Rice served fresh.,SNACKS,True,31,True,6,2.73,2024-02-19
+33119,Rajma Rice,59.71,Tasty Rajma Rice served fresh.,MAIN_COURSE,True,164,True,22,3.28,2025-08-21
+30605,Upma,134.25,Tasty Upma served fresh.,MAIN_COURSE,True,10,True,11,1.59,2025-03-28
+32697,Vada,78.49,Tasty Vada served fresh.,SNACKS,True,83,True,7,2.79,2025-01-29
+33195,Paneer Paratha,90.96,Tasty Paneer Paratha served fresh.,SNACKS,False,0,True,14,2.76,2025-03-14
+39886,Banana Shake,44.25,Tasty Banana Shake served fresh.,BEVERAGES,True,115,True,3,4.1,2024-04-14
+38212,Chole Bhature,67.66,Tasty Chole Bhature served fresh.,MAIN_COURSE,False,0,True,19,2.5,2024-05-15
+34255,Paneer Fried Rice,86.14,Tasty Paneer Fried Rice served fresh.,SNACKS,True,123,True,5,2.53,2025-11-29
+36559,Banana Shake,127.62,Tasty Banana Shake served fresh.,MAIN_COURSE,True,49,True,17,3.57,2025-05-28
+33875,Chole Bhature,94.8,Tasty Chole Bhature served fresh.,SNACKS,True,103,True,6,2.81,2024-03-05
+38644,Buttermilk,74.68,Tasty Buttermilk served fresh.,SNACKS,True,68,True,5,2.08,2025-04-09
+34290,Banana Shake,26.4,Tasty Banana Shake served fresh.,BEVERAGES,True,114,True,8,3.33,2025-10-21
+30835,Masala Dosa,28.88,Tasty Masala Dosa served fresh.,BEVERAGES,True,139,True,8,1.76,2024-02-24
+30137,Veg Biryani,100.51,Tasty Veg Biryani served fresh.,MAIN_COURSE,True,11,True,18,2.23,2025-03-31
+32346,Chicken Biryani,83.92,Tasty Chicken Biryani served fresh.,SNACKS,True,11,False,6,2.11,2025-05-17
+38233,Vada,84.2,Tasty Vada served fresh.,MAIN_COURSE,True,56,True,21,4.61,2024-09-30
+38128,Water Bottle,84.27,Tasty Water Bottle served fresh.,SNACKS,True,90,True,14,4.63,2025-07-25
+32559,Aloo Paratha,31.44,Tasty Aloo Paratha served fresh.,BEVERAGES,True,69,True,4,4.87,2024-10-02
+37841,Paneer Fried Rice,38.74,Tasty Paneer Fried Rice served fresh.,BEVERAGES,True,3,True,5,4.44,2024-11-10
+31664,Curd Rice,26.37,Tasty Curd Rice served fresh.,BEVERAGES,True,49,True,5,4.78,2024-09-29
+38101,Upma,123.29,Tasty Upma served fresh.,MAIN_COURSE,True,107,True,10,2.15,2024-05-16
