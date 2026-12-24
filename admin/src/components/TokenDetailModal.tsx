@@ -29,7 +29,7 @@ const TokenDetailModal: React.FC<TokenDetailModalProps> = ({ token, onClose }) =
 
                 <div className="modal-body">
                     <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-                        <span style={{ fontSize: '0.9rem', color: '#94a3b8' }}>Token Number</span>
+                        <span style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>Token Number</span>
                         <h1 style={{ fontSize: '3rem', margin: '0.5rem 0', fontWeight: 'bold', letterSpacing: '2px' }}>
                             {token.token_number}
                         </h1>
@@ -127,46 +127,46 @@ const TokenDetailModal: React.FC<TokenDetailModalProps> = ({ token, onClose }) =
                 .close-btn {
                     background: none;
                     border: none;
-                    color: white;
+                    color: var(--text);
                     cursor: pointer;
                     opacity: 0.7;
                     transition: opacity 0.2s;
                 }
                 .close-btn:hover { opacity: 1; }
-                
+
                 .detail-grid {
                     display: grid;
                     grid-template-columns: repeat(3, 1fr);
                     gap: 1.5rem;
                     margin-bottom: 2rem;
-                    background: rgba(255,255,255,0.03);
+                    background: var(--surface-alt);
                     padding: 1.5rem;
                     border-radius: 12px;
-                    border: 1px solid rgba(255,255,255,0.05);
+                    border: 1px solid var(--surface-border);
                 }
-                
+
                 .detail-item {
                     display: flex;
                     flex-direction: column;
                     gap: 6px;
                 }
-                
+
                 .label {
                     font-size: 0.8rem;
-                    color: #94a3b8;
+                    color: var(--text-muted);
                     text-transform: uppercase;
                     letter-spacing: 0.5px;
                 }
-                
+
                 .value {
                     font-size: 1.1rem;
                     font-weight: 500;
-                    color: #e2e8f0;
+                    color: var(--text);
                 }
 
                 .bill-divider {
                     height: 1px;
-                    background: rgba(255,255,255,0.1);
+                    background: var(--surface-border);
                     margin: 1.5rem 0;
                 }
                 .bill-items {
@@ -178,7 +178,7 @@ const TokenDetailModal: React.FC<TokenDetailModalProps> = ({ token, onClose }) =
                     display: flex;
                     flex-direction: column;
                     padding-bottom: 1rem;
-                    border-bottom: 1px dashed rgba(255,255,255,0.1);
+                    border-bottom: 1px dashed var(--surface-border-strong);
                 }
                 .bill-item:last-child {
                     border-bottom: none;

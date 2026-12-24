@@ -87,7 +87,7 @@ const PendingQueue: React.FC = () => {
                 cursor: 'pointer',
                 transition: 'all 0.2s ease',
                 padding: '1.25rem',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
+                border: '1px solid var(--surface-border)',
                 position: 'relative',
                 overflow: 'hidden'
             }}
@@ -129,10 +129,10 @@ const PendingQueue: React.FC = () => {
                 fontSize: '0.9rem',
                 opacity: 0.9,
                 marginTop: '0.5rem',
-                background: 'rgba(255,255,255,0.02)',
+                background: 'var(--surface-alt)',
                 padding: '10px',
                 borderRadius: '8px',
-                border: '1px solid rgba(255,255,255,0.05)'
+                border: '1px solid var(--surface-border)'
             }}>
                 {(token.order?.order_items || token.order?.items || []).map((item: any) => (
                     <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
@@ -172,7 +172,7 @@ const PendingQueue: React.FC = () => {
                             justifyContent: 'space-between'
                         }}>
                             <span>TODAY ({today.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })})</span>
-                            <span style={{ fontSize: '0.9rem', background: 'rgba(34, 197, 94, 0.2)', padding: '2px 8px', borderRadius: '12px' }}>
+                            <span style={{ fontSize: '0.9rem', background: 'var(--success-soft)', color: 'var(--success)', padding: '2px 8px', borderRadius: '12px' }}>
                                 {todayTokens.length}
                             </span>
                         </h3>
@@ -196,7 +196,7 @@ const PendingQueue: React.FC = () => {
                             justifyContent: 'space-between'
                         }}>
                             <span>TOMORROW ({tomorrow.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })})</span>
-                            <span style={{ fontSize: '0.9rem', background: 'rgba(245, 158, 11, 0.2)', padding: '2px 8px', borderRadius: '12px' }}>
+                            <span style={{ fontSize: '0.9rem', background: 'var(--warning-soft)', color: 'var(--warning)', padding: '2px 8px', borderRadius: '12px' }}>
                                 {tomorrowTokens.length}
                             </span>
                         </h3>

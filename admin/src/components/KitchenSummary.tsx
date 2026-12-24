@@ -88,8 +88,11 @@ const KitchenSummary: React.FC<KitchenSummaryProps> = ({ tokens }) => {
             <style>{`
                 .kitchen-summary-box {
                     margin-top: 2rem;
-                    border-top: 4px solid #f59e0b;
-                    background: rgba(0,0,0,0.4);
+                    border-top: 4px solid var(--warning);
+                    background: var(--surface);
+                    border: 1px solid var(--surface-border);
+                    border-radius: 16px;
+                    padding: 1.5rem;
                 }
                 .summary-header {
                     display: flex;
@@ -97,7 +100,7 @@ const KitchenSummary: React.FC<KitchenSummaryProps> = ({ tokens }) => {
                     gap: 12px;
                     margin-bottom: 1.5rem;
                     padding-bottom: 1rem;
-                    border-bottom: 1px solid rgba(255,255,255,0.1);
+                    border-bottom: 1px solid var(--surface-border);
                 }
                 .summary-columns {
                     display: grid;
@@ -106,7 +109,7 @@ const KitchenSummary: React.FC<KitchenSummaryProps> = ({ tokens }) => {
                 }
                 .column-title {
                     margin-bottom: 1rem;
-                    color: #94a3b8;
+                    color: var(--text-muted);
                     font-size: 0.9rem;
                     text-transform: uppercase;
                     letter-spacing: 1px;
@@ -119,23 +122,27 @@ const KitchenSummary: React.FC<KitchenSummaryProps> = ({ tokens }) => {
                 .summary-item {
                     display: flex;
                     justify-content: space-between;
-                    background: rgba(255,255,255,0.05);
+                    background: var(--surface-alt);
                     padding: 8px 12px;
                     border-radius: 6px;
-                    border: 1px solid rgba(255,255,255,0.1);
+                    border: 1px solid var(--surface-border);
+                    color: var(--text);
                 }
                 .item-count {
                     font-weight: bold;
-                    color: #f59e0b;
+                    color: var(--warning);
                 }
                 .empty-text {
-                    opacity: 0.4;
+                    opacity: 0.6;
                     font-style: italic;
                     font-size: 0.9rem;
+                    color: var(--text-muted);
                 }
                 .badge {
                     font-size: 0.75rem;
-                    background: rgba(255,255,255,0.1);
+                    background: var(--surface);
+                    border: 1px solid var(--surface-border);
+                    color: var(--text-muted);
                     padding: 2px 8px;
                     border-radius: 12px;
                     margin-left: auto;

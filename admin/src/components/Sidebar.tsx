@@ -101,20 +101,20 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab: activeTabProp, setActiveTa
             <div className="sidebar-status-card" style={{
                 margin: '15px 15px',
                 padding: '12px',
-                background: 'rgba(255,255,255,0.03)',
+                background: 'var(--surface-alt)',
                 borderRadius: '12px',
-                border: '1px solid rgba(255,255,255,0.05)'
+                border: '1px solid var(--surface-border)'
             }}>
-                <p style={{ fontSize: '0.7rem', color: '#94a3b8', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Live Canteen</p>
+                <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Live Canteen</p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <div style={{
                         width: '8px', height: '8px',
                         borderRadius: '50%', backgroundColor: '#22c55e',
                         boxShadow: '0 0 8px rgba(34, 197, 94, 0.6)'
                     }}></div>
-                    <span style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#e2e8f0', lineHeight: 1 }}>
+                    <span style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text)', lineHeight: 1 }}>
                         {liveCount !== null ? liveCount : '-'}
-                        <span style={{ fontSize: '0.8rem', fontWeight: 'normal', color: '#64748b', marginLeft: '6px' }}>waiting</span>
+                        <span style={{ fontSize: '0.8rem', fontWeight: 'normal', color: 'var(--text-faint)', marginLeft: '6px' }}>waiting</span>
                     </span>
                 </div>
             </div>
@@ -127,7 +127,7 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab: activeTabProp, setActiveTa
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column' }}>
                             <span className="username" style={{ fontSize: '0.9rem', fontWeight: 'bold' }}>{username}</span>
-                            <span className="role" style={{ fontSize: '0.7rem', color: '#94a3b8' }}>{role}</span>
+                            <span className="role" style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{role}</span>
                         </div>
                     </div>
                 </div>

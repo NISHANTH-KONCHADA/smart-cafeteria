@@ -76,7 +76,7 @@ const StationQueue: React.FC<StationQueueProps> = ({ category, title }) => {
                             key={token.id}
                             className={`glass-card token-card ${expandedTokenId === token.id ? 'expanded' : ''}`}
                             onClick={() => toggleExpand(token.id)}
-                            style={{ cursor: 'pointer', border: expandedTokenId === token.id ? '1px solid rgba(255,255,255,0.3)' : '' }}
+                            style={{ cursor: 'pointer', border: expandedTokenId === token.id ? '1.5px solid var(--primary)' : '' }}
                         >
                             <div className="token-card-header" style={{ display: 'flex', width: '100%', alignItems: 'center' }}>
 
@@ -88,7 +88,7 @@ const StationQueue: React.FC<StationQueueProps> = ({ category, title }) => {
                                     </div>
 
                                     {/* Info Grid - Horizontal */}
-                                    <div className="token-info-grid" style={{ display: 'flex', gap: '2.5rem', fontSize: '0.9rem', color: 'rgba(255,255,255,0.8)' }}>
+                                    <div className="token-info-grid" style={{ display: 'flex', gap: '2.5rem', fontSize: '0.9rem', color: 'var(--text-secondary, #44403c)' }}>
                                         <div className="info-item">
                                             <span className="info-label" style={{ display: 'block', fontSize: '0.7rem', opacity: 0.5, marginBottom: '2px' }}>Dining Date</span>
                                             <span className="info-value" style={{ fontWeight: 500 }}>{token.order?.slot?.date || 'N/A'}</span>
@@ -128,18 +128,18 @@ const StationQueue: React.FC<StationQueueProps> = ({ category, title }) => {
 
                             {/* Accordion Content: Items */}
                             {expandedTokenId === token.id && (
-                                <div className="token-details" style={{ marginTop: '1.5rem', paddingTop: '1.5rem', borderTop: '1px solid rgba(255,255,255,0.1)', animation: 'fade-in 0.3s' }}>
-                                    <h4 style={{ fontSize: '1rem', marginBottom: '1rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '1px' }}>Order Details</h4>
+                                <div className="token-details" style={{ marginTop: '1.5rem', paddingTop: '1.5rem', borderTop: '1px solid var(--surface-border)', animation: 'fade-in 0.3s' }}>
+                                    <h4 style={{ fontSize: '1rem', marginBottom: '1rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '1px' }}>Order Details</h4>
 
                                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1.5rem' }}>
                                         {(token.order?.order_items || token.order?.items || [])
                                             .filter((item: any) => (item.menu_item?.category || item.menu_item_category) === category)
                                             .map((item: any) => (
                                                 <div key={item.id} style={{
-                                                    background: 'rgba(255,255,255,0.05)',
+                                                    background: 'var(--surface-alt)',
                                                     padding: '1rem',
                                                     borderRadius: '8px',
-                                                    border: '1px solid rgba(255,255,255,0.1)',
+                                                    border: '1px solid var(--surface-border)',
                                                     opacity: item.is_served ? 0.5 : 1,
                                                     display: 'flex',
                                                     flexDirection: 'column',
@@ -160,10 +160,10 @@ const StationQueue: React.FC<StationQueueProps> = ({ category, title }) => {
                                                 alignItems: 'center',
                                                 gap: '8px',
                                                 padding: '8px 16px',
-                                                background: 'rgba(255,255,255,0.1)',
+                                                background: 'var(--surface-alt)',
                                                 borderRadius: '6px',
-                                                border: 'none',
-                                                color: 'white',
+                                                border: '1px solid var(--surface-border)',
+                                                color: 'var(--text)',
                                                 cursor: 'pointer'
                                             }}
                                             onClick={(e) => {
@@ -198,21 +198,19 @@ const StationQueue: React.FC<StationQueueProps> = ({ category, title }) => {
                     transition: all 0.2s ease;
                     padding: 1.5rem 2rem;
                     width: 100%;
-                    border: 1px solid rgba(255, 255, 255, 0.1); 
-                    background: rgba(255, 255, 255, 0.03);
+                    border: 1px solid var(--surface-border);
+                    background: var(--surface);
                 }
                 .token-card-header {
                     display: flex;
                     justify-content: space-between;
                     align-items: center;
                     padding-bottom: 0.5rem;
-                    border-bottom: 1px solid rgba(255,255,255,0.1);
+                    border-bottom: 1px solid var(--surface-border);
                 }
                 .token-number h3 {
                     margin: 0;
-                    background: linear-gradient(45deg, #fff, #ddd);
-                    -webkit-background-clip: text;
-                    -webkit-text-fill-color: transparent;
+                    color: var(--primary);
                 }
                 .info-label {
                     display: block;
@@ -221,7 +219,7 @@ const StationQueue: React.FC<StationQueueProps> = ({ category, title }) => {
                     margin-bottom: 2px;
                 }
                 .info-value {
-                    color: white;
+                    color: var(--text);
                     font-weight: 500;
                 }
                 .btn-serve {
@@ -240,11 +238,12 @@ const StationQueue: React.FC<StationQueueProps> = ({ category, title }) => {
                     background: #16a34a;
                 }
                 .live-badge {
-                    background: rgba(255,255,255,0.1);
+                    background: var(--surface-alt);
+                    color: var(--text-muted);
                     padding: 4px 12px;
                     border-radius: 20px;
                     font-size: 0.85rem;
-                    border: 1px solid rgba(255,255,255,0.2);
+                    border: 1px solid var(--surface-border);
                 }
                 .queue-header {
                     display: flex;
