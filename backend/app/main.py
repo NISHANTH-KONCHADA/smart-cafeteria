@@ -54,6 +54,15 @@ async def lifespan(app: FastAPI):
                 "CREATE UNIQUE INDEX IF NOT EXISTS ix_orders_razorpay_order_id "
                 "ON orders (razorpay_order_id)"
             ))
+            # FK + composite indexes (create_all doesn't add these to
+            # existing tables)
+            for stmt in (
+                "CREATE INDEX IF NOT EXISTS ix_orders_slot_status ON orders (slot_id, status)",
+                "CREATE INDEX IF NOT EXISTS ix_order_items_order_id ON order_items (order_id)",
+                "CREATE INDEX IF NOT EXISTS ix_order_items_menu_item_id ON order_items (menu_item_id)",
+                "CREATE INDEX IF NOT EXISTS ix_tokens_order_id ON tokens (order_id)",
+            ):
+                await conn.execute(text(stmt))
 
     # Start Scheduler for Automatic Slot Creation
     from app.utils.scheduler import start_scheduler

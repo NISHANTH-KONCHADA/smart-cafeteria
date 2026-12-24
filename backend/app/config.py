@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     AVERAGE_SERVING_TIME_MINUTES: int = 5
+    # Cancel unpaid PENDING orders after this many minutes (releases stock + slot capacity)
+    ORDER_EXPIRY_MINUTES: int = 30
 
 
     # Email Settings

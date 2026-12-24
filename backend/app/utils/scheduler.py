@@ -1,10 +1,14 @@
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
+from apscheduler.triggers.interval import IntervalTrigger
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from datetime import datetime, time, timedelta, date
+from sqlalchemy.orm import selectinload
+from datetime import datetime, time, timedelta, date, timezone
 from app.database import AsyncSessionLocal
-from app.models.models import Slot
+from app.models.models import Slot, Order, OrderItem, OrderStatus, MenuItem
+from app.config import settings
+from app.websockets.manager import manager
 import asyncio
 
 # Global Scheduler Instance
@@ -79,6 +83,57 @@ async def daily_slot_job():
     target_date = today + timedelta(days=1)
     await generate_slots_for_date(target_date)
 
+async def expire_pending_orders_job():
+    """
+    Cancel PENDING orders older than ORDER_EXPIRY_MINUTES and restore stock.
+
+    Students who abandon checkout otherwise hold slot capacity and menu
+    stock forever. Runs every 5 minutes.
+    """
+    cutoff = datetime.now(timezone.utc) - timedelta(
+        minutes=settings.ORDER_EXPIRY_MINUTES
+    )
+
+    async with AsyncSessionLocal() as db:
+        result = await db.execute(
+            select(Order)
+            .options(
+                selectinload(Order.order_items).selectinload(OrderItem.menu_item)
+            )
+            .where(
+                Order.status == OrderStatus.PENDING,
+                Order.created_at < cutoff,
+            )
+            .with_for_update()
+        )
+        stale_orders = result.scalars().all()
+
+        if not stale_orders:
+            return
+
+        for order in stale_orders:
+            for item in order.order_items:
+                menu_item = item.menu_item
+                if menu_item:
+                    # Lock the row before restoring to stay consistent
+                    # with the decrement path in create_order
+                    locked = await db.execute(
+                        select(MenuItem)
+                        .where(MenuItem.id == menu_item.id)
+                        .with_for_update()
+                    )
+                    menu_item = locked.scalar_one_or_none() or menu_item
+                    menu_item.quantity += item.quantity
+                    if menu_item.quantity > 0:
+                        menu_item.is_available = True
+            order.status = OrderStatus.CANCELLED
+
+        await db.commit()
+        print(f"[Scheduler] Expired {len(stale_orders)} stale pending order(s); stock restored.")
+
+        await manager.broadcast({"type": "menu_update"}, "menu")
+
+
 def start_scheduler():
     """
     Starts the AsyncIOScheduler with the daily job.
@@ -98,6 +153,19 @@ def start_scheduler():
         id="startup_check_tomorrow",
         replace_existing=True
     )
-    
+
+    # 3. Expire abandoned pending orders every 5 minutes
+    scheduler.add_job(
+        expire_pending_orders_job,
+        IntervalTrigger(minutes=5),
+        id="expire_pending_orders",
+        replace_existing=True
+    )
+    scheduler.add_job(
+        expire_pending_orders_job,
+        id="startup_expire_check",
+        replace_existing=True
+    )
+
     scheduler.start()
     print("[Scheduler] Started. Daily job scheduled for 00:00.")

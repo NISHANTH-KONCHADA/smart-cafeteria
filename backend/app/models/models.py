@@ -10,6 +10,7 @@ from sqlalchemy import (
     ForeignKey,
     Enum,
     CheckConstraint,
+    Index,
     ARRAY
 )
 from sqlalchemy.orm import relationship
@@ -323,6 +324,11 @@ class Order(Base):
         cascade="all, delete-orphan"
     )
 
+    __table_args__ = (
+        # Capacity SUM query filters on (slot_id, status) for every order
+        Index("ix_orders_slot_status", "slot_id", "status"),
+    )
+
 
 class OrderItem(Base):
     """
@@ -344,12 +350,14 @@ class OrderItem(Base):
     order_id = Column(
         Integer,
         ForeignKey("orders.id", ondelete="CASCADE"),
-        nullable=False
+        nullable=False,
+        index=True
     )
     menu_item_id = Column(
         Integer,
         ForeignKey("menu_items.id"),
-        nullable=False
+        nullable=False,
+        index=True
     )
     quantity = Column(Integer, nullable=False)
     price_at_order = Column(Numeric(10, 2), nullable=False)
@@ -386,7 +394,8 @@ class Token(Base):
     order_id = Column(
         Integer,
         ForeignKey("orders.id", ondelete="CASCADE"),
-        nullable=False
+        nullable=False,
+        index=True
     )
 
     # 🔴 FIXED: MUST match Postgres enum
