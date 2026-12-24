@@ -20,15 +20,11 @@ class _QRScanScreenState extends State<QRScanScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Scan ID Card"),
-        backgroundColor: const Color(0xFF8B0037),
-        foregroundColor: Colors.white,
-      ),
+      appBar: AppBar(title: const Text("Scan ID Card")),
       body: MobileScanner(
         onDetect: (capture) {
           if (_hasScanned) return;
-          
+
           final List<Barcode> barcodes = capture.barcodes;
           for (final barcode in barcodes) {
             if (barcode.rawValue != null) {
