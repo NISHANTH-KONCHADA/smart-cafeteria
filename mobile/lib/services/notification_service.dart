@@ -3,6 +3,7 @@
 /// Handles initialization and display of local push notifications
 /// for order status changes and other cafeteria events.
 /// Uses [flutter_local_notifications] package for cross-platform support.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
@@ -23,6 +24,11 @@ class NotificationService {
   /// Must be called once before showing any notifications (typically in main.dart).
   static Future<void> initialize() async {
     if (_initialized) return;
+    // flutter_local_notifications has no web implementation
+    if (kIsWeb) {
+      _initialized = true;
+      return;
+    }
 
     const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
     const iosSettings = DarwinInitializationSettings(
@@ -49,6 +55,7 @@ class NotificationService {
     required String title,
     required String body,
   }) async {
+    if (kIsWeb) return;
     if (!_initialized) await initialize();
 
     const androidDetails = AndroidNotificationDetails(
