@@ -2,7 +2,7 @@
 
 A comprehensive backend system for smart cafeteria management with real-time queue management, slot-based ordering, and WebSocket-powered live updates for educational institutions.
 
-**API Documentation**: <a href="https://smart-cafe-backend-c8h7d7g4a2dpe8ck.malaysiawest-01.azurewebsites.net/docs" target="_blank">https://smart-cafe-backend-c8h7d7g4a2dpe8ck.malaysiawest-01.azurewebsites.net/docs</a>
+**API Documentation**: <a href="https://api.nkbuilds.live/docs" target="_blank">https://api.nkbuilds.live/docs</a>
 
 ## Table of Contents
 
@@ -321,15 +321,15 @@ uvicorn app.main:app --reload --port 8000
 ```
 
 **Access the application**:
-- API Base URL: <a href="https://smart-cafe-backend-c8h7d7g4a2dpe8ck.malaysiawest-01.azurewebsites.net" target="_blank">https://smart-cafe-backend-c8h7d7g4a2dpe8ck.malaysiawest-01.azurewebsites.net</a>
-- Interactive Docs: <a href="https://smart-cafe-backend-c8h7d7g4a2dpe8ck.malaysiawest-01.azurewebsites.net/docs" target="_blank">https://smart-cafe-backend-c8h7d7g4a2dpe8ck.malaysiawest-01.azurewebsites.net/docs</a>
-- ReDoc: <a href="https://smart-cafe-backend-c8h7d7g4a2dpe8ck.malaysiawest-01.azurewebsites.net/redoc" target="_blank">https://smart-cafe-backend-c8h7d7g4a2dpe8ck.malaysiawest-01.azurewebsites.net/redoc</a>
+- API Base URL: <a href="https://api.nkbuilds.live" target="_blank">https://api.nkbuilds.live</a>
+- Interactive Docs: <a href="https://api.nkbuilds.live/docs" target="_blank">https://api.nkbuilds.live/docs</a>
+- ReDoc: <a href="https://api.nkbuilds.live/redoc" target="_blank">https://api.nkbuilds.live/redoc</a>
 
 ### Quick Test with Admin Login
 
 ```bash
 # Use built-in admin credentials
-curl -X POST https://smart-cafe-backend-c8h7d7g4a2dpe8ck.malaysiawest-01.azurewebsites.net/auth/admin/login \
+curl -X POST https://api.nkbuilds.live/auth/admin/login \
   -H "Content-Type: application/json" \
   -d '{"email":"admin@amrita.edu","password":"admin123"}'
 
@@ -420,9 +420,9 @@ python test_ws.py
 ## API Documentation
 
 ### Interactive Documentation
-- **Swagger UI**: <a href="https://smart-cafe-backend-c8h7d7g4a2dpe8ck.malaysiawest-01.azurewebsites.net/docs" target="_blank">https://smart-cafe-backend-c8h7d7g4a2dpe8ck.malaysiawest-01.azurewebsites.net/docs</a> - Interactive API testing
-- **ReDoc**: <a href="https://smart-cafe-backend-c8h7d7g4a2dpe8ck.malaysiawest-01.azurewebsites.net/redoc" target="_blank">https://smart-cafe-backend-c8h7d7g4a2dpe8ck.malaysiawest-01.azurewebsites.net/redoc</a> - Clean API reference
-- **OpenAPI Schema**: <a href="https://smart-cafe-backend-c8h7d7g4a2dpe8ck.malaysiawest-01.azurewebsites.net/openapi.json" target="_blank">https://smart-cafe-backend-c8h7d7g4a2dpe8ck.malaysiawest-01.azurewebsites.net/openapi.json</a>
+- **Swagger UI**: <a href="https://api.nkbuilds.live/docs" target="_blank">https://api.nkbuilds.live/docs</a> - Interactive API testing
+- **ReDoc**: <a href="https://api.nkbuilds.live/redoc" target="_blank">https://api.nkbuilds.live/redoc</a> - Clean API reference
+- **OpenAPI Schema**: <a href="https://api.nkbuilds.live/openapi.json" target="_blank">https://api.nkbuilds.live/openapi.json</a>
 
 ### Core API Endpoints
 
@@ -1423,7 +1423,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 For issues, questions, or contributions:
 - **GitHub Issues**: [Create an issue](https://github.com/NISHANTH-KONCHADA/smart-cafeteria-backend/issues)
 - **Email**: contactnishanthk@gmail.com
-- **Documentation**: <a href="https://smart-cafe-backend-c8h7d7g4a2dpe8ck.malaysiawest-01.azurewebsites.net/docs" target="_blank">https://smart-cafe-backend-c8h7d7g4a2dpe8ck.malaysiawest-01.azurewebsites.net/docs</a>
+- **Documentation**: <a href="https://api.nkbuilds.live/docs" target="_blank">https://api.nkbuilds.live/docs</a>
 
 ## Acknowledgments
 

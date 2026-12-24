@@ -7,21 +7,21 @@
 │                        CLOUD INFRASTRUCTURE                      │
 │                                                                   │
 │  ┌──────────────────────┐         ┌──────────────────────────┐   │
-│  │   Azure App Service   │         │   Firebase Hosting       │   │
-│  │   (B1 Linux)          │         │   (Google Cloud)         │   │
+│  │   Render Web Service  │         │   Firebase Hosting       │   │
+│  │   (free tier)         │         │   (Google Cloud)         │   │
 │  │                       │         │                          │   │
 │  │  ┌─────────────────┐  │         │  ┌────────────────────┐  │   │
 │  │  │  FastAPI Backend │  │  HTTPS  │  │  React Admin       │  │   │
-│  │  │  + Gunicorn      │◄─┼────────┼──┤  Dashboard         │  │   │
-│  │  │  + Uvicorn       │  │  REST   │  │  (Vite + TS)       │  │   │
+│  │  │  + Uvicorn       │◄─┼────────┼──┤  Dashboard         │  │   │
+│  │  │  (1 worker)      │  │  REST   │  │  (Vite + TS)       │  │   │
 │  │  └────────┬─────────┘  │         │  └────────────────────┘  │   │
 │  │           │             │         │                          │   │
 │  └───────────┼─────────────┘         └──────────────────────────┘   │
-│              │                                                       │
-│              │ WebSocket (wss://)                                     │
-│              │ REST API (https://)                                    │
-│              │                                                       │
-│  ┌───────────▼─────────────┐                                         │
+│              │                          ▲                           │
+│              │ WebSocket (wss://)       │ api.nkbuilds.live          │
+│              │ REST API (https://)      │ (Cloudflare DNS,           │
+│              │                          │  DNS-only CNAME)          │
+│  ┌───────────▼─────────────┐            └──────────────────────────┘   │
 │  │   Supabase PostgreSQL    │                                         │
 │  │   (Cloud Database)       │                                         │
 │  │   AWS ap-south-1         │                                         │
@@ -46,13 +46,13 @@
 
 ## Component Breakdown
 
-### Backend (FastAPI) — Azure App Service
+### Backend (FastAPI) — Render
 | Module | Purpose |
 |---|---|
-| `routers/auth.py` | Student registration (OTP), login, admin login |
+| `routers/auth.py` | Student registration (OTP), login, QR login, admin login (env-var credentials) |
 | `routers/menu.py` | Menu CRUD operations |
 | `routers/slots.py` | Time slot management |
-| `routers/orders.py` | Order creation, payment, cancellation |
+| `routers/orders.py` | Order creation, Razorpay order creation, signature-verified payment, cancellation, walk-in orders (admin-only) |
 | `routers/tokens.py` | Token generation and tracking |
 | `routers/queue.py` | Queue management (mark served, arrived) |
 | `routers/analytics.py` | ML-based forecasting, trends, analytics |
@@ -60,28 +60,47 @@
 | `app/ml/` | Machine learning models for demand forecasting |
 | `app/utils/scheduler.py` | Auto-creates daily time slots |
 | `app/utils/security.py` | Password hashing, JWT token management |
+| `app/main.py` | App factory, CORS, lifespan startup + column migrations, health check |
 
 ### Admin Dashboard (React + Vite) — Firebase Hosting
 | Component | Purpose |
 |---|---|
-| `LoginPage` | Admin authentication |
+| `Login` | Admin/staff authentication |
 | `MenuManager` | Add/edit/delete menu items with meal types |
 | `SlotManager` | Create and manage time slots |
 | `PendingQueue` | Real-time queue view (WebSocket) |
-| `WalkInOrder` | Walk-in order processing |
+| `StationQueue` | Per-category kitchen station queues |
+| `KitchenView` / `KitchenSummary` | Kitchen prep overview |
+| `WalkInOrder` | Walk-in POS (menu + cart split view) |
+| `QRScanner` | Camera scan for student arrival check-in |
 | `ServedHistory` | History of completed orders |
-| `AnalyticsDashboard` | Charts, forecasting, demand analytics |
-| `OrderRestrictionToggle` | Toggle order restrictions |
+| `TokenDetailModal` | Order/token detail popup |
+| `AnalyticsDashboard` | Charts, forecasting, accuracy report |
+| `Sidebar` | Role-based navigation |
+
+Design: light minimal theme — tokens in `admin/src/index.css`
+(`--primary` maroon `#8B0037`, warm off-white surfaces).
 
 ### Mobile App (Flutter) — Android APK
 | Screen | Purpose |
 |---|---|
-| `login_screen` | Student login with email/password |
-| `register_screen` | Student registration with OTP verification |
-| `menu_screen` | Browse menu items by category and meal type |
-| `cart_screen` | Cart with order summary and Razorpay payment |
-| `token_screen` | View order token with QR code |
-| `order_history_screen` | Past order history |
+| `splash_screen` | Branded launch / auth-state routing |
+| `login_screen` / `register_screen` / `reset_password_screen` | Auth flows (OTP via email) |
+| `terms_screen` | Terms acceptance |
+| `home_screen` | Dashboard — weather, next slot, quick actions |
+| `menu_screen` | Browse menu by category and meal type |
+| `slot_selection_screen` | Pick date/time slot with capacity |
+| `cart_screen` | Cart + Razorpay checkout (signature-verified) |
+| `token_screen` | Pickup token with QR code |
+| `qr_scan_screen` | ID-card QR login |
+| `history_screen` | Past orders |
+| `profile_screen` / `edit_profile_screen` | Account management |
+| `contact_screen` / `admin_queries_screen` | Support queries |
+
+Design: light minimal theme — tokens in `lib/theme/app_theme.dart`
+(`AppColors`, `AppSpacing`, `AppRadii`, `AppTextStyles`) and shared
+widgets in `lib/widgets/app_widgets.dart` (`AppButton`, `AppCard`,
+`AppTextField`, `AppEmptyState`).
 
 ## Data Flow
 
@@ -89,14 +108,15 @@
 Student Places Order:
 
   [Mobile App] ──POST /orders──► [FastAPI Backend] ──INSERT──► [PostgreSQL]
-       │                                │
-       │                                ├──► Generate Token
-       │                                │
+       │                                │  (row-locked capacity + stock)
+       │                                ├──► POST /orders/{id}/razorpay-order
+       │                                │      └──► Razorpay Orders API
        ▼                                ▼
-  [Razorpay SDK] ◄──────────── [Payment Verification]
-       │
-       ▼
-  [Token Screen with QR Code]
+  [Razorpay Checkout] ──payment_id + order_id + signature──► [FastAPI]
+       │                                                          │
+       │                                            HMAC-SHA256 verify
+       │                                                          ▼
+       └─────────────────────────────── [Order → PAID + Token generated]
 
 
 Admin Manages Queue:
@@ -107,17 +127,23 @@ Admin Manages Queue:
   [Real-time Queue View]          [Status: PENDING → PAID → PREPARING → SERVED]
 ```
 
-## CI/CD Pipeline
+## CI/CD & Deployment
 
 ```
-Developer Push ──► GitHub (production branch)
+Developer Push ──► GitHub (NISHANTH-KONCHADA/smart-cafeteria, main)
                         │
-                        ▼
-                  GitHub Actions
-                   ├── Install Dependencies
-                   ├── Run Tests (pytest)
-                   └── Deploy to Azure App Service
+        ┌───────────────┼───────────────────┐
+        ▼               ▼                   ▼
+   Render auto-    Firebase Hosting     GitHub Actions
+   deploy (API)    manual: npm run      (tests, when added)
+                   build && firebase
+                   deploy --only hosting
 ```
+
+- Backend: push to `main` triggers a Render rebuild (root dir `backend/`).
+- Admin: `cd admin && npm run build && firebase deploy --only hosting`.
+- Mobile: `flutter build apk --release` → Firebase App Distribution.
+- UptimeRobot pings `https://api.nkbuilds.live/` every 5 min (keep-alive + alerts).
 
 ## Technology Stack
 
@@ -131,7 +157,9 @@ Developer Push ──► GitHub (production branch)
 | Payments | Razorpay |
 | Real-time | WebSocket |
 | ML/Analytics | scikit-learn |
-| Backend Hosting | Azure App Service (B1) |
-| Admin Hosting | Firebase Hosting (GCP) |
-| CI/CD | GitHub Actions |
+| Backend Hosting | Render (free web service, single instance) |
+| API Domain | `api.nkbuilds.live` — Cloudflare DNS-only CNAME |
+| Admin Hosting | Firebase Hosting (`smart-cafeteria-admin`) |
+| Uptime | UptimeRobot HTTP monitor (5-min keep-alive) |
+| CI/CD | Render auto-deploy + Firebase CLI + GitHub Actions |
 | Version Control | Git + GitHub |

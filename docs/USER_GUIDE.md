@@ -50,7 +50,7 @@ Smart Cafeteria is a digital cafeteria management system with three components:
 ## 💻 Admin Dashboard
 
 ### Access
-- URL: `https://amrita-canteen-a441b.web.app`
+- URL: `https://smart-cafeteria-admin.web.app`
 - Login with admin credentials
 
 ### 1. Menu Management
@@ -96,7 +96,7 @@ source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
-API Docs: <a href="https://smart-cafe-backend-c8h7d7g4a2dpe8ck.malaysiawest-01.azurewebsites.net/docs" target="_blank">https://smart-cafe-backend-c8h7d7g4a2dpe8ck.malaysiawest-01.azurewebsites.net/docs</a>
+API Docs: <a href="https://api.nkbuilds.live/docs" target="_blank">https://api.nkbuilds.live/docs</a>
 
 ### Admin Dashboard
 ```bash
@@ -134,7 +134,7 @@ flutter test
 
 | Component | URL |
 |---|---|
-| Backend API | `https://smart-cafeteria-backend-eggub2chcmekdvex.centralindia-01.azurewebsites.net` |
-| API Docs | `https://smart-cafeteria-backend-eggub2chcmekdvex.centralindia-01.azurewebsites.net/docs` |
-| Admin Dashboard | `https://amrita-canteen-a441b.web.app` |
+| Backend API | `https://api.nkbuilds.live` |
+| API Docs | `https://api.nkbuilds.live/docs` |
+| Admin Dashboard | `https://smart-cafeteria-admin.web.app` |
 | Mobile App | Android APK (SmartCafeteria.apk) |

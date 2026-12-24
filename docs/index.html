@@ -98,7 +98,7 @@
                     <div class="doc-hero-eyebrow">📡 REST API + WebSockets</div>
                     <h1>API Reference</h1>
                     <p>Complete endpoint reference for the Smart Cafeteria backend. Base URL:
-                        <code><a href="https://smart-cafe-backend-c8h7d7g4a2dpe8ck.malaysiawest-01.azurewebsites.net" target="_blank" style="color: inherit; text-decoration: none;">https://smart-cafe-backend-c8h7d7g4a2dpe8ck.malaysiawest-01.azurewebsites.net</a></code>
+                        <code><a href="https://api.nkbuilds.live" target="_blank" style="color: inherit; text-decoration: none;">https://api.nkbuilds.live</a></code>
                     </p>
                     <div class="hero-pills">
                         <span class="pill">🔒 JWT Auth</span><span class="pill">FastAPI</span><span
@@ -840,27 +840,27 @@ Wait for token number     →                           ←   Staff: Mark Served
 
                 <div class="section" id="d-cloud">
                     <div class="section-header">
-                        <h2>☁️ Azure Cloud Architecture</h2>
+                        <h2>☁️ Cloud Architecture</h2>
                     </div>
 
                     <div class="arch-flow">
                         <div class="arch-layer">
                             <div class="arch-box">📱 Flutter App</div>
                             <div class="arch-arrow">→</div>
-                            <div class="arch-box" style="border-color:#fbbf24;color:#fbbf24">☁️ Azure App Service
+                            <div class="arch-box" style="border-color:#fbbf24;color:#fbbf24">🚀 Render
                                 (FastAPI)</div>
                             <div class="arch-arrow">→</div>
-                            <div class="arch-box" style="border-color:#60a5fa;color:#60a5fa">🐘 Azure DB (PostgreSQL)
-                            </div>
+                            <div class="arch-box" style="border-color:#60a5fa;color:#60a5fa">🐘 Supabase
+                                (PostgreSQL)</div>
                         </div>
                         <div class="arch-layer" style="margin-top:16px">
                             <div class="arch-box">🖥️ React Admin Web</div>
                             <div class="arch-arrow">→</div>
-                            <div class="arch-box" style="border-color:#fbbf24;color:#fbbf24">☁️ Azure App Service
+                            <div class="arch-box" style="border-color:#fbbf24;color:#fbbf24">🚀 Render
                                 (FastAPI)</div>
                             <div class="arch-arrow">→</div>
-                            <div class="arch-box" style="border-color:#10b981;color:#10b981">📦 Azure Blob Storage
-                                (Images/ML)</div>
+                            <div class="arch-box" style="border-color:#10b981;color:#10b981">🔥 Firebase
+                                Hosting</div>
                         </div>
                     </div>
 
@@ -868,30 +868,38 @@ Wait for token number     →                           ←   Staff: Mark Served
                         <table>
                             <thead>
                                 <tr>
-                                    <th>Azure Service</th>
+                                    <th>Service</th>
                                     <th>Usage Role</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td>App Service (B1 Tier Linux)</td>
-                                    <td>Hosts the Python FastAPI backend engine</td>
+                                    <td>Render (free web service)</td>
+                                    <td>Hosts the Python FastAPI backend + WebSockets (single instance)</td>
                                 </tr>
                                 <tr>
-                                    <td>PostgreSQL Flexible Server</td>
-                                    <td>Primary relational database engine</td>
+                                    <td>Supabase PostgreSQL</td>
+                                    <td>Primary relational database (orders, slots, tokens, students)</td>
                                 </tr>
                                 <tr>
-                                    <td>Blob Storage</td>
-                                    <td>Student profile avatars & serialized ML models</td>
+                                    <td>Supabase Storage</td>
+                                    <td>Student profile avatars</td>
                                 </tr>
                                 <tr>
-                                    <td>Application Insights</td>
-                                    <td>Backend health check, API monitoring, logs</td>
-                                </tr>
-                                <tr>
-                                    <td>Static Web Apps</td>
+                                    <td>Firebase Hosting</td>
                                     <td>Hosts the React Admin application</td>
+                                </tr>
+                                <tr>
+                                    <td>Cloudflare DNS</td>
+                                    <td><code>api.nkbuilds.live</code> custom domain (DNS-only CNAME)</td>
+                                </tr>
+                                <tr>
+                                    <td>UptimeRobot</td>
+                                    <td>5-min health pings — keeps Render awake + downtime alerts</td>
+                                </tr>
+                                <tr>
+                                    <td>Gmail SMTP / Razorpay / OpenWeather</td>
+                                    <td>OTP email / payments (test mode) / demand-forecast weather data</td>
                                 </tr>
                             </tbody>
                         </table>
