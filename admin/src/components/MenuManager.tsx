@@ -48,9 +48,9 @@ const defaultItem = {
 const selectStyle: React.CSSProperties = {
     padding: '0.75rem',
     borderRadius: '10px',
-    border: '1px solid rgba(255,255,255,0.1)',
-    background: 'rgba(255,255,255,0.05)',
-    color: 'white',
+    border: '1px solid var(--surface-border)',
+    background: 'var(--surface-alt)',
+    color: 'var(--text)',
     outline: 'none',
 };
 
@@ -91,9 +91,9 @@ const MealTypeSelector = ({
                         style={{
                             padding: '4px 12px',
                             borderRadius: '99px',
-                            border: `1.5px solid ${isActive ? MEAL_COLORS[mt] : 'rgba(255,255,255,0.15)'}`,
-                            background: isActive ? MEAL_COLORS[mt] + '22' : 'rgba(255,255,255,0.04)',
-                            color: isActive ? MEAL_COLORS[mt] : 'rgba(255,255,255,0.5)',
+                            border: `1.5px solid ${isActive ? MEAL_COLORS[mt] : 'var(--surface-border-strong)'}`,
+                            background: isActive ? MEAL_COLORS[mt] + '22' : 'var(--surface-alt)',
+                            color: isActive ? MEAL_COLORS[mt] : 'var(--text-muted)',
                             fontSize: '0.75rem',
                             fontWeight: isActive ? 700 : 400,
                             cursor: 'pointer',
@@ -191,7 +191,7 @@ const MenuManager: React.FC = () => {
                                 <option key={cat} value={cat}>{cat.replace('_', ' ')}</option>
                             ))}
                         </select>
-                        <p style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.5)', marginBottom: '4px' }}>Meal Availability (multi-select):</p>
+                        <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: '4px' }}>Meal Availability (multi-select):</p>
                         <MealTypeSelector
                             selected={editingItem.meal_types || ['ALL_DAY']}
                             onChange={(v) => setEditingItem({ ...editingItem, meal_types: v })}
@@ -309,7 +309,7 @@ const MenuManager: React.FC = () => {
                     />
                 </div>
                 <div style={{ marginTop: '0.75rem' }}>
-                    <p style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.5)', marginBottom: '6px' }}>
+                    <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '6px' }}>
                         Meal Availability (tap to toggle multiple):
                     </p>
                     <MealTypeSelector
@@ -336,7 +336,7 @@ const MenuManager: React.FC = () => {
                             <h3 style={{
                                 textTransform: 'capitalize',
                                 marginBottom: '1rem',
-                                borderBottom: '2px solid rgba(255,255,255,0.1)',
+                                borderBottom: '2px solid var(--surface-border)',
                                 paddingBottom: '0.5rem',
                             }}>
                                 {CATEGORY_LABELS[category]}

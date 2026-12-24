@@ -124,7 +124,7 @@ const WalkInOrder = () => {
                 <div className="walkin-menu-header">
                     <div>
                         <h2>Walk-in Menu</h2>
-                        <span style={{ fontSize: '0.78rem', color: '#94a3b8', fontWeight: 500 }}>{getMealPeriodLabel()}</span>
+                        <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}>{getMealPeriodLabel()}</span>
                     </div>
                     <div className="walkin-search-box">
                         <Search size={16} />

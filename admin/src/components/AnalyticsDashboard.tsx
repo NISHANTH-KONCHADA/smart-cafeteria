@@ -77,10 +77,10 @@ const OverviewTab: React.FC<{ summary: any; forecast: any }> = ({ summary, forec
                     <h4 style={{ marginBottom: '20px', opacity: 0.8 }}>Daily Sales Trend</h4>
                     <ResponsiveContainer width="100%" height={280}>
                         <BarChart data={summary?.daily_revenue || []}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" vertical={false} />
-                            <XAxis dataKey="date" stroke="#64748b" fontSize={12} tickFormatter={(v) => v.split('-').slice(1).join('/')} />
-                            <YAxis stroke="#64748b" fontSize={12} />
-                            <Tooltip contentStyle={{ background: '#1e1b1e', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px' }} itemStyle={{ color: 'white' }} cursor={{ fill: 'rgba(255,255,255,0.05)' }} />
+                            <CartesianGrid strokeDasharray="3 3" stroke="var(--surface-border)" vertical={false} />
+                            <XAxis dataKey="date" stroke="var(--text-muted)" fontSize={12} tickFormatter={(v) => v.split('-').slice(1).join('/')} />
+                            <YAxis stroke="var(--text-muted)" fontSize={12} />
+                            <Tooltip contentStyle={{ background: 'var(--surface)', border: '1px solid var(--surface-border)', borderRadius: '8px' }} itemStyle={{ color: 'var(--text)' }} cursor={{ fill: 'rgba(139,0,55,0.06)' }} />
                             <Bar dataKey="revenue" fill="var(--primary)" radius={[4, 4, 0, 0]} name="Revenue (₹)" />
                             <Bar dataKey="orders" fill="#38bdf8" radius={[4, 4, 0, 0]} name="Orders" />
                         </BarChart>
@@ -94,10 +94,10 @@ const OverviewTab: React.FC<{ summary: any; forecast: any }> = ({ summary, forec
                     </h4>
                     <ResponsiveContainer width="100%" height={280}>
                         <LineChart data={forecast?.forecast || []}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" vertical={false} />
-                            <XAxis dataKey="date" stroke="#64748b" fontSize={12} tickFormatter={(v) => v.split('-').slice(1).join('/')} />
-                            <YAxis stroke="#64748b" fontSize={12} />
-                            <Tooltip contentStyle={{ background: '#1e1b1e', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px' }} itemStyle={{ color: 'white' }} />
+                            <CartesianGrid strokeDasharray="3 3" stroke="var(--surface-border)" vertical={false} />
+                            <XAxis dataKey="date" stroke="var(--text-muted)" fontSize={12} tickFormatter={(v) => v.split('-').slice(1).join('/')} />
+                            <YAxis stroke="var(--text-muted)" fontSize={12} />
+                            <Tooltip contentStyle={{ background: 'var(--surface)', border: '1px solid var(--surface-border)', borderRadius: '8px' }} itemStyle={{ color: 'var(--text)' }} />
                             <Line type="monotone" dataKey="predicted_orders" stroke="var(--primary)" strokeWidth={3} dot={{ fill: 'var(--primary)', r: 6 }} name="Predicted Orders" />
                         </LineChart>
                     </ResponsiveContainer>
@@ -145,11 +145,11 @@ const PreparationTab: React.FC<{ forecastDate: string; setForecastDate: (d: stri
                     type="date"
                     value={forecastDate}
                     onChange={e => setForecastDate(e.target.value)}
-                    style={{ background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', padding: '5px 10px', color: 'white', fontSize: '0.9rem' }}
+                    style={{ background: 'var(--surface-alt)', border: '1px solid var(--surface-border)', borderRadius: '8px', padding: '5px 10px', color: 'var(--text)', fontSize: '0.9rem' }}
                 />
                 {data?.weather && <WeatherBadge weather={data.weather} />}
                 {loading && <div className="loader tiny" />}
-                <div style={{ marginLeft: 'auto', background: 'rgba(99,102,241,0.2)', padding: '6px 14px', borderRadius: '20px', fontSize: '0.85rem', fontWeight: 600 }}>
+                <div style={{ marginLeft: 'auto', background: 'var(--info-soft)', color: 'var(--info)', padding: '6px 14px', borderRadius: '20px', fontSize: '0.85rem', fontWeight: 600 }}>
                     <BrainCircuit size={14} style={{ display: 'inline', marginRight: '6px', verticalAlign: 'middle' }} />
                     Total predicted: {data?.total_predicted_orders?.toLocaleString() || '…'} units
                 </div>
@@ -165,8 +165,8 @@ const PreparationTab: React.FC<{ forecastDate: string; setForecastDate: (d: stri
                             flex: 1, padding: '10px', borderRadius: '10px', border: 'none', cursor: 'pointer',
                             background: activeSlot === slot.slot_key
                                 ? slotColors[slot.slot_key] || 'var(--primary)'
-                                : 'rgba(255,255,255,0.07)',
-                            color: 'white', fontWeight: 700, fontSize: '0.85rem',
+                                : 'var(--surface-alt)',
+                            color: activeSlot === slot.slot_key ? 'white' : 'var(--text-muted)', fontWeight: 700, fontSize: '0.85rem',
                             transition: 'all 0.2s',
                         }}
                     >
@@ -186,7 +186,7 @@ const PreparationTab: React.FC<{ forecastDate: string; setForecastDate: (d: stri
                     <div style={{ overflowX: 'auto' }}>
                         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
                             <thead>
-                                <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+                                <tr style={{ borderBottom: '1px solid var(--surface-border)' }}>
                                     {['Item', 'Category', 'Predicted', 'Buffer (+10%)', 'Prepare'].map(h => (
                                         <th key={h} style={{ padding: '10px 14px', textAlign: 'left', opacity: 0.6, fontWeight: 600, whiteSpace: 'nowrap' }}>{h}</th>
                                     ))}
@@ -196,7 +196,7 @@ const PreparationTab: React.FC<{ forecastDate: string; setForecastDate: (d: stri
                                 {currentSlot.items.map((item: any, i: number) => (
                                     <tr
                                         key={item.item_id}
-                                        style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', background: i % 2 === 0 ? 'rgba(255,255,255,0.02)' : 'transparent' }}
+                                        style={{ borderBottom: '1px solid var(--surface-border)', background: i % 2 === 0 ? 'var(--surface-alt)' : 'transparent' }}
                                     >
                                         <td style={{ padding: '10px 14px', fontWeight: 600 }}>{item.item_name}</td>
                                         <td style={{ padding: '10px 14px' }}>
@@ -206,9 +206,9 @@ const PreparationTab: React.FC<{ forecastDate: string; setForecastDate: (d: stri
                                             }}>{item.category}</span>
                                         </td>
                                         <td style={{ padding: '10px 14px', textAlign: 'center' }}>{item.predicted_qty}</td>
-                                        <td style={{ padding: '10px 14px', textAlign: 'center', color: '#fbbf24' }}>+{item.buffer_qty}</td>
+                                        <td style={{ padding: '10px 14px', textAlign: 'center', color: 'var(--warning)', fontWeight: 600 }}>+{item.buffer_qty}</td>
                                         <td style={{ padding: '10px 14px', textAlign: 'center' }}>
-                                            <span style={{ background: 'rgba(99,102,241,0.3)', padding: '3px 12px', borderRadius: '8px', fontWeight: 700, fontSize: '1rem' }}>
+                                            <span style={{ background: 'var(--info-soft)', color: 'var(--info)', padding: '3px 12px', borderRadius: '8px', fontWeight: 700, fontSize: '1rem' }}>
                                                 {item.prepare_qty}
                                             </span>
                                         </td>
@@ -260,8 +260,8 @@ const AccuracyTab: React.FC = () => {
                 {[7, 14, 30].map(d => (
                     <button key={d} onClick={() => setDays(d)} style={{
                         padding: '5px 14px', borderRadius: '20px', border: 'none', cursor: 'pointer',
-                        background: days === d ? 'var(--primary)' : 'rgba(255,255,255,0.1)',
-                        color: 'white', fontWeight: 600, fontSize: '0.85rem'
+                        background: days === d ? 'var(--primary)' : 'var(--surface-alt)',
+                        color: days === d ? 'white' : 'var(--text-muted)', fontWeight: 600, fontSize: '0.85rem'
                     }}>{d} days</button>
                 ))}
                 {loading && <div className="loader tiny" />}
@@ -280,12 +280,12 @@ const AccuracyTab: React.FC = () => {
                     <h4 style={{ margin: '0 0 16px', opacity: 0.8 }}>Predicted vs Actual Quantity (Top 10 Items)</h4>
                     <ResponsiveContainer width="100%" height={320}>
                         <BarChart data={chartData} layout="vertical" margin={{ left: 20, right: 30 }}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" horizontal={false} />
-                            <XAxis type="number" stroke="#64748b" fontSize={12} />
-                            <YAxis type="category" dataKey="name" stroke="#64748b" fontSize={11} width={120} />
+                            <CartesianGrid strokeDasharray="3 3" stroke="var(--surface-border)" horizontal={false} />
+                            <XAxis type="number" stroke="var(--text-muted)" fontSize={12} />
+                            <YAxis type="category" dataKey="name" stroke="var(--text-muted)" fontSize={11} width={120} />
                             <Tooltip
-                                contentStyle={{ background: '#1e1b1e', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px' }}
-                                itemStyle={{ color: 'white' }}
+                                contentStyle={{ background: 'var(--surface)', border: '1px solid var(--surface-border)', borderRadius: '8px' }}
+                                itemStyle={{ color: 'var(--text)' }}
                                 formatter={(val: any) => [val]}
                             />
                             <Bar dataKey="Predicted" fill="rgba(99,102,241,0.7)" radius={[0, 4, 4, 0]} />
@@ -303,12 +303,12 @@ const AccuracyTab: React.FC = () => {
                             const acc = item.accuracy_pct;
                             const col = acc >= 85 ? '#22c55e' : acc >= 65 ? '#f59e0b' : '#ef4444';
                             return (
-                                <div key={item.item_name} className="glass-card" style={{ padding: '14px', background: 'rgba(255,255,255,0.03)' }}>
+                                <div key={item.item_name} className="glass-card" style={{ padding: '14px', background: 'var(--surface-alt)' }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
                                         <span style={{ fontWeight: 600, fontSize: '0.85rem' }}>{item.item_name}</span>
                                         <span style={{ color: col, fontWeight: 800 }}>{acc}%</span>
                                     </div>
-                                    <div style={{ height: '4px', background: 'rgba(255,255,255,0.1)', borderRadius: '2px' }}>
+                                    <div style={{ height: '4px', background: 'var(--surface-border)', borderRadius: '2px' }}>
                                         <div style={{ height: '100%', width: `${acc}%`, background: col, borderRadius: '2px', transition: 'width 0.5s' }} />
                                     </div>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '6px', fontSize: '0.75rem', opacity: 0.6 }}>
@@ -374,12 +374,12 @@ const AnalyticsDashboard: React.FC = () => {
                 </div>
 
                 {activeTab === 'overview' && (
-                    <form onSubmit={(e) => { e.preventDefault(); fetchOverview(); }} style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'rgba(0,0,0,0.2)', padding: '8px 15px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                    <form onSubmit={(e) => { e.preventDefault(); fetchOverview(); }} style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'var(--surface-alt)', padding: '8px 15px', borderRadius: '12px', border: '1px solid var(--surface-border)' }}>
                         <span style={{ fontSize: '0.8rem', opacity: 0.6 }}>From</span>
-                        <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} style={{ background: 'transparent', border: 'none', color: 'white', fontSize: '0.9rem', outline: 'none' }} />
-                        <div style={{ width: '1px', height: '20px', background: 'rgba(255,255,255,0.1)' }} />
+                        <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} style={{ background: 'transparent', border: 'none', color: 'var(--text)', fontSize: '0.9rem', outline: 'none' }} />
+                        <div style={{ width: '1px', height: '20px', background: 'var(--surface-border-strong)' }} />
                         <span style={{ fontSize: '0.8rem', opacity: 0.6 }}>To</span>
-                        <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} style={{ background: 'transparent', border: 'none', color: 'white', fontSize: '0.9rem', outline: 'none' }} />
+                        <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} style={{ background: 'transparent', border: 'none', color: 'var(--text)', fontSize: '0.9rem', outline: 'none' }} />
                         <button type="submit" style={{ background: 'var(--primary)', border: 'none', borderRadius: '8px', padding: '5px 10px', cursor: 'pointer', display: 'flex', alignItems: 'center', color: 'white' }} disabled={loading}>
                             {loading ? <div className="loader tiny" /> : <RefreshCw size={16} />}
                         </button>
@@ -388,7 +388,7 @@ const AnalyticsDashboard: React.FC = () => {
             </header>
 
             {/* Tab bar */}
-            <div style={{ display: 'flex', gap: '6px', background: 'rgba(0,0,0,0.2)', padding: '6px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.07)' }}>
+            <div style={{ display: 'flex', gap: '6px', background: 'var(--surface)', padding: '6px', borderRadius: '12px', border: '1px solid var(--surface-border)' }}>
                 {tabs.map(t => (
                     <button
                         key={t.key}
@@ -397,7 +397,7 @@ const AnalyticsDashboard: React.FC = () => {
                             flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '7px',
                             padding: '9px 16px', borderRadius: '8px', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: '0.88rem',
                             background: activeTab === t.key ? 'var(--primary)' : 'transparent',
-                            color: activeTab === t.key ? 'white' : 'rgba(255,255,255,0.55)',
+                            color: activeTab === t.key ? 'white' : 'var(--text-muted)',
                             transition: 'all 0.2s',
                         }}
                     >
