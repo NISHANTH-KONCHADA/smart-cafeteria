@@ -63,6 +63,9 @@ ALLOWED_ORIGINS += [
     "http://127.0.0.1:8000",
     "https://amrita-canteen-a441b.web.app",
     "https://amrita-canteen-a441b.firebaseapp.com",
+    "https://smart-cafeteria-admin.web.app",
+    "https://smart-cafeteria-admin.firebaseapp.com",
+    "https://smartcafeteria.admin.nkbuilds.live",
 ]
 
 app.add_middleware(
