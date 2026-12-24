@@ -10,7 +10,7 @@
  */
 import { useState, useEffect } from 'react';
 import * as api from '../api';
-import { ShoppingCart, Plus, Minus, Trash2, Printer, FileText, Search } from 'lucide-react';
+import { ShoppingCart, Plus, Minus, Trash2, Printer, FileText, Search, CheckCircle, Receipt } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const CATEGORIES = ['MAIN_COURSE', 'SNACKS', 'BEVERAGES'];
@@ -100,7 +100,6 @@ const WalkInOrder = () => {
             order = await api.createWalkInOrder(items);
             setCart([]);
             setSuccessOrder(order);
-            setTimeout(() => setSuccessOrder(null), 4000);
         } catch (e: any) {
             console.error("Order Failure:", e);
             if (!order) {
@@ -262,21 +261,95 @@ const WalkInOrder = () => {
                             </>
                         )}
                     </button>
-
-                    <AnimatePresence>
-                        {successOrder && (
-                            <motion.p
-                                className="walkin-success-msg"
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0 }}
-                            >
-                                ✅ Order #{successOrder.id} placed successfully!
-                            </motion.p>
-                        )}
-                    </AnimatePresence>
                 </div>
             </div>
+
+            {/* ORDER SUCCESS MODAL */}
+            <AnimatePresence>
+                {successOrder && (
+                    <motion.div
+                        className="walkin-success-overlay"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        onClick={() => setSuccessOrder(null)}
+                    >
+                        <motion.div
+                            className="walkin-success-card"
+                            initial={{ scale: 0.9, y: 20 }}
+                            animate={{ scale: 1, y: 0 }}
+                            exit={{ scale: 0.9, y: 20 }}
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <div className="walkin-success-icon">
+                                <CheckCircle size={34} />
+                            </div>
+                            <h2>Order Confirmed</h2>
+                            <p className="sub">
+                                Order #{successOrder.id} · Paid at counter · Added to kitchen queue
+                            </p>
+
+                            {successOrder.token_number && (
+                                <div className="walkin-token-display">
+                                    <div className="label">Queue Token</div>
+                                    <div className="token">{successOrder.token_number}</div>
+                                </div>
+                            )}
+
+                            <div className="walkin-bill-mini">
+                                {(successOrder.order_items || []).map((oi: any) => (
+                                    <div key={oi.id} className="bill-row">
+                                        <span className="muted">{oi.quantity}× {oi.menu_item?.name || oi.menu_item_name || 'Item'}</span>
+                                        <span>₹{(Number(oi.price_at_order) * oi.quantity).toFixed(0)}</span>
+                                    </div>
+                                ))}
+                                <div className="bill-row total">
+                                    <span>Total</span>
+                                    <span>₹{Number(successOrder.total_amount).toFixed(0)}</span>
+                                </div>
+                            </div>
+
+                            <div className="walkin-success-actions">
+                                <button className="btn btn-secondary" onClick={() => window.print()}>
+                                    <Receipt size={16} /> Print Bill
+                                </button>
+                                <button className="btn btn-primary" onClick={() => setSuccessOrder(null)}>
+                                    New Order
+                                </button>
+                            </div>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* PRINT-ONLY RECEIPT */}
+            {successOrder && (
+                <div className="print-area">
+                    <div className="receipt">
+                        <h2>Smart Cafeteria</h2>
+                        <p className="center">Walk-in Order #{successOrder.id}</p>
+                        <p className="center">{new Date().toLocaleString()}</p>
+                        {successOrder.token_number && (
+                            <p className="center" style={{ fontWeight: 800, fontSize: '18px', margin: '8px 0' }}>
+                                TOKEN: {successOrder.token_number}
+                            </p>
+                        )}
+                        <hr />
+                        {(successOrder.order_items || []).map((oi: any) => (
+                            <div key={oi.id} className="row">
+                                <span>{oi.quantity}× {oi.menu_item?.name || oi.menu_item_name || 'Item'}</span>
+                                <span>₹{(Number(oi.price_at_order) * oi.quantity).toFixed(0)}</span>
+                            </div>
+                        ))}
+                        <hr />
+                        <div className="row total">
+                            <span>TOTAL</span>
+                            <span>₹{Number(successOrder.total_amount).toFixed(0)}</span>
+                        </div>
+                        <p className="center" style={{ marginTop: '12px' }}>Payment: Cash · Thank you!</p>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

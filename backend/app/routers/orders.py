@@ -13,7 +13,8 @@ from app.models.models import (
     OrderStatus, TokenStatus, MenuItem, OrderType, Slot
 )
 from app.schemas.schemas import (
-    OrderCreate, OrderResponse, OrderPayment, WalkInOrderRequest
+    OrderCreate, OrderResponse, OrderPayment, WalkInOrderRequest,
+    WalkInOrderResponse
 )
 from app.crud.orders import (
     create_order, confirm_payment, get_order_by_id, 
@@ -113,7 +114,7 @@ async def cancel_order_endpoint(
 # WALK-IN ORDERS (Admin / Kiosk)
 # ==========================================
 
-@router.post("/walk-in", response_model=OrderResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/walk-in", response_model=WalkInOrderResponse, status_code=status.HTTP_201_CREATED)
 async def create_walk_in_order(
     order_data: WalkInOrderRequest,
     db: AsyncSession = Depends(get_db),
@@ -202,7 +203,9 @@ async def create_walk_in_order(
         .where(Order.id == new_order.id)
     )
     new_order = result.scalar_one()
-    
+    # Expose the queue token on the response (not a model column)
+    new_order.token_number = token_num
+
     # WebSocket Broadcast (Menu Update & Queue Update)
     
     # Broadcast to queue channel for admin/users

@@ -285,6 +285,14 @@ class OrderResponse(BaseModel):
     
     model_config = ConfigDict(from_attributes=True)
 
+
+class WalkInOrderResponse(OrderResponse):
+    """
+    Walk-in order response — extends OrderResponse with the generated
+    queue token number so the POS can show it to the customer.
+    """
+    token_number: Optional[str] = None
+
 # Token Schemas
 class TokenResponse(BaseModel):
     """
