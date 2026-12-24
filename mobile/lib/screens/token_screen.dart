@@ -9,6 +9,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_widgets.dart';
 import '../services/api_service.dart';
 import '../services/websocket_service.dart';
 
@@ -53,11 +55,11 @@ class _TokenScreenState extends State<TokenScreen> with SingleTickerProviderStat
     webSocketService.connect();
     _wsSubscription = webSocketService.messages.listen((message) {
       if (tokenData == null) return;
-      
+
       // Check if this update is for us
-      if ((message['type'] == 'token_served' || message['type'] == 'token_arrived') && 
+      if ((message['type'] == 'token_served' || message['type'] == 'token_arrived') &&
           message['token_id'] == tokenData!['id']) {
-        _fetchToken(); 
+        _fetchToken();
       }
     });
   }
@@ -79,20 +81,12 @@ class _TokenScreenState extends State<TokenScreen> with SingleTickerProviderStat
     }
   }
 
-  // Get current step index based on status
-  int _getStepIndex(String status) {
-    if (status == 'PENDING') return 0; // Or 1 if Ordered is 0
-    if (status == 'ARRIVED') return 1; // Preparing
-    if (status == 'SERVED') return 2; // Ready/Completed
-    return 0;
-  }
-
   // Order summary helper
   String _getOrderSummaryText() {
     if (tokenData == null || tokenData!['order'] == null) return "Loading order details...";
     final items = tokenData!['order']['order_items'] as List;
     if (items.isEmpty) return "No items";
-    
+
     // Check key 'menu_item_name' or 'menu_item'['name']
     String firstName = "";
     try {
@@ -111,217 +105,240 @@ class _TokenScreenState extends State<TokenScreen> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-    if (loading) return const Scaffold(backgroundColor: Color(0xFFF9FAFB), body: Center(child: CircularProgressIndicator(color: Color(0xFF8B0037))));
-    
-    if (tokenData == null) return const Scaffold(body: Center(child: Text("Error loading token")));
+    if (loading) {
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
+      );
+    }
+
+    if (tokenData == null) {
+      return Scaffold(
+        body: Center(
+          child: EmptyState(
+            icon: Icons.error_outline,
+            title: 'Could not load token',
+            message: 'Check your connection and try again.',
+            action: AppButton(
+              label: 'Retry',
+              expand: false,
+              onPressed: () {
+                setState(() => loading = true);
+                _fetchToken();
+              },
+            ),
+          ),
+        ),
+      );
+    }
 
     final token = tokenData!['token_number'];
     final status = tokenData!['status'];
     final wait = tokenData!['estimated_wait_minutes'] ?? 0;
-    
+
     // Status Logic
-    bool isCompleted = status == 'SERVED';
     String statusMessage = "Waiting for confirmation";
-    double progress = 0.1;
+    String chefNote = "Order sent to kitchen.";
+    double progress = 0.3;
 
     if (status == 'PENDING') {
       statusMessage = "Order Placed";
-      progress = 0.3;
     } else if (status == 'ARRIVED') {
       statusMessage = "Preparing your food";
+      chefNote = "Chef is fulfilling your order!";
       progress = 0.6;
     } else if (status == 'SERVED') {
       statusMessage = "Order Ready / Completed";
+      chefNote = "Order served. Enjoy!";
       progress = 1.0;
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF9FAFB),
-      appBar: AppBar(
-        title: const Text("Order Status", style: TextStyle(color: Color(0xFF1F2937), fontWeight: FontWeight.bold)),
-        centerTitle: true,
-        backgroundColor: Colors.white,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Color(0xFF1F2937)),
-      ),
+      appBar: AppBar(title: const Text("Order Status")),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            // Live Updates Badge
-            AnimatedBuilder(
-              animation: _pulseAnimation,
-              builder: (context, child) {
-                return Transform.scale(
-                  scale: _pulseAnimation.value,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: Colors.red[50],
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.red.withOpacity(0.2)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 8, height: 8,
-                          decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle),
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Column(
+              children: [
+                // Live Updates Badge
+                AnimatedBuilder(
+                  animation: _pulseAnimation,
+                  builder: (context, child) {
+                    return Transform.scale(
+                      scale: _pulseAnimation.value,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: AppColors.errorSoft,
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
                         ),
-                        const SizedBox(width: 8),
-                        const Text("LIVE UPDATES", style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 12)),
-                      ],
-                    ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.circle, size: 8, color: AppColors.error),
+                            SizedBox(width: AppSpacing.sm),
+                            Text("LIVE UPDATES",
+                                style: TextStyle(
+                                    color: AppColors.error,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 11,
+                                    letterSpacing: 1.0)),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+
+                const SizedBox(height: AppSpacing.xl),
+
+                // Token Number
+                Text("ORDER TOKEN NUMBER",
+                    style: AppTextStyles.caption.copyWith(
+                        letterSpacing: 1.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textSecondary)),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  token,
+                  style: AppTextStyles.display.copyWith(fontSize: 64, height: 1.0),
+                ),
+
+                const SizedBox(height: AppSpacing.xl),
+
+                // Status Card
+                AppCard(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(statusMessage, style: AppTextStyles.heading),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.sm, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: AppColors.primarySoft,
+                              borderRadius: BorderRadius.circular(AppRadii.pill),
+                            ),
+                            child: Text("~ $wait mins",
+                                style: AppTextStyles.caption.copyWith(
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.w700)),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(AppRadii.pill),
+                        child: LinearProgressIndicator(
+                          value: progress,
+                          backgroundColor: AppColors.surfaceAlt,
+                          color: AppColors.primary,
+                          minHeight: 8,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Container(
+                        padding: const EdgeInsets.all(AppSpacing.sm),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceAlt,
+                          borderRadius: BorderRadius.circular(AppRadii.md),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.soup_kitchen_outlined,
+                                color: AppColors.warning, size: 20),
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: Text(
+                                chefNote,
+                                style: AppTextStyles.caption.copyWith(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 13),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                );
-              },
-            ),
-            
-            const SizedBox(height: 32),
-            
-            // Token Number
-            const Text("ORDER TOKEN NUMBER", style: TextStyle(color: Color(0xFF9CA3AF), letterSpacing: 1.5, fontSize: 13, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            Text(
-              token, 
-              style: const TextStyle(fontSize: 64, fontWeight: FontWeight.w900, color: Color(0xFF8B0037), height: 1.0)
-            ),
-            
-            const SizedBox(height: 40),
-            
-            // Status Card
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 15, offset: const Offset(0, 5))],
-                border: Border.all(color: Colors.grey.withOpacity(0.1)),
-              ),
-              child: Column(
-                children: [
-                   Row(
-                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                     children: [
-                       Text(statusMessage, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF1F2937))),
-                       Container(
-                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                         decoration: BoxDecoration(
-                           color: const Color(0xFF8B0037).withOpacity(0.1),
-                           borderRadius: BorderRadius.circular(12),
-                         ),
-                         child: Text("~ $wait mins", style: const TextStyle(color: Color(0xFF8B0037), fontWeight: FontWeight.bold, fontSize: 12)),
-                       ),
-                     ],
-                   ),
-                   const SizedBox(height: 20),
-                   // Progress Bar
-                   ClipRRect(
-                     borderRadius: BorderRadius.circular(10),
-                     child: LinearProgressIndicator(
-                       value: progress,
-                       backgroundColor: Colors.grey[100],
-                       color: const Color(0xFF8B0037),
-                       minHeight: 10,
-                     ),
-                   ),
-                   const SizedBox(height: 20),
-                   // Chef Note
-                   Container(
-                     padding: const EdgeInsets.all(12),
-                     decoration: BoxDecoration(
-                       color: const Color(0xFFF9FAFB),
-                       borderRadius: BorderRadius.circular(12),
-                     ),
-                     child: Row(
-                       children: [
-                         const Icon(Icons.soup_kitchen, color: Colors.orange, size: 20),
-                         const SizedBox(width: 12),
-                         Expanded(
-                           child: Text(
-                             status == 'PENDING' ? "Order sent to kitchen." : 
-                             status == 'ARRIVED' ? "Chef is fulfilling your order!" : 
-                             "Order served. Enjoy!",
-                             style: const TextStyle(fontSize: 13, color: Color(0xFF4B5563)),
-                           ),
-                         ),
-                       ],
-                     ),
-                   )
-                ],
-              ),
-            ),
-            
-            const SizedBox(height: 24),
-            
-            // QR Code
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 15, offset: const Offset(0, 5))],
-                 border: Border.all(color: Colors.grey.withOpacity(0.1)),
-              ),
-              child: Column(
-                children: [
-                  const Text("Scan at Pickup Counter", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF1F2937))),
-                  const SizedBox(height: 20),
-                  QrImageView(
-                    data: token, 
-                    size: 180, 
-                    foregroundColor: const Color(0xFF1F2937),
-                    padding: const EdgeInsets.all(0),
+                ),
+
+                const SizedBox(height: AppSpacing.md),
+
+                // QR Code
+                AppCard(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Column(
+                    children: [
+                      Text("Scan at Pickup Counter",
+                          style: AppTextStyles.heading),
+                      const SizedBox(height: AppSpacing.md),
+                      QrImageView(
+                        data: token,
+                        size: 180,
+                        backgroundColor: AppColors.surface,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Text("Valid for today only",
+                          style: AppTextStyles.caption),
+                    ],
                   ),
-                  const SizedBox(height: 20),
-                  Text("Valid for today only", style: TextStyle(color: Colors.grey[400], fontSize: 12)),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
-      
+
       // Bottom Order Summary
-      bottomNavigationBar: InkWell(
-        onTap: () => _showBillDetails(context),
-        child: Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, -5))],
-          ),
-          child: SafeArea(
+      bottomNavigationBar: SafeArea(
+        child: InkWell(
+          onTap: () => _showBillDetails(context),
+          child: Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: const BoxDecoration(
+              color: AppColors.surface,
+              border: Border(
+                top: BorderSide(color: AppColors.border),
+              ),
+            ),
             child: Row(
               children: [
                 Container(
-                  width: 48, height: 48,
+                  width: 44, height: 44,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF0F5),
-                    borderRadius: BorderRadius.circular(12),
+                    color: AppColors.primarySoft,
+                    borderRadius: BorderRadius.circular(AppRadii.md),
                   ),
-                  child: const Icon(Icons.receipt_long, color: Color(0xFF8B0037)),
+                  child: const Icon(Icons.receipt_long_outlined,
+                      color: AppColors.primary),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      Text("View Bill Details",
+                          style: AppTextStyles.bodyStrong),
                       Text(
-                        "View Bill Details", 
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF1F2937))
-                      ),
-                      Text(
-                        "${_getOrderSummaryText()} • ₹${tokenData!['order']['total_amount'] ?? '0'}", 
-                        style: const TextStyle(color: Color(0xFF6B7280), fontSize: 13),
+                        "${_getOrderSummaryText()} • ₹${tokenData!['order']['total_amount'] ?? '0'}",
+                        style: AppTextStyles.caption,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.keyboard_arrow_up, color: Color(0xFF9CA3AF)),
+                const Icon(Icons.keyboard_arrow_up,
+                    color: AppColors.textMuted),
               ],
             ),
           ),
@@ -337,11 +354,13 @@ class _TokenScreenState extends State<TokenScreen> with SingleTickerProviderStat
 
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.xl)),
+      ),
+      backgroundColor: AppColors.surface,
       builder: (context) {
         return Container(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -349,76 +368,72 @@ class _TokenScreenState extends State<TokenScreen> with SingleTickerProviderStat
               Center(
                 child: Container(
                   width: 40, height: 4,
-                  decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(2)),
+                  decoration: BoxDecoration(
+                    color: AppColors.borderStrong,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
               ),
-              const SizedBox(height: 24),
-              const Text("Bill Details", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF1F2937))),
-              const SizedBox(height: 16),
-              const Divider(),
-              const SizedBox(height: 8),
-              
+              const SizedBox(height: AppSpacing.lg),
+              Text("Bill Details", style: AppTextStyles.title),
+              const SizedBox(height: AppSpacing.md),
+              const Divider(color: AppColors.border),
+              const SizedBox(height: AppSpacing.sm),
+
               Flexible(
                 child: ListView.separated(
                   shrinkWrap: true,
                   itemCount: items.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
                   itemBuilder: (context, index) {
                     final item = items[index];
                     String name = item['menu_item_name'] ?? (item['menu_item'] != null ? item['menu_item']['name'] : "Item");
-                    // Handle potential price field, structure might vary
-                    // Assuming we might not have unit price in order_items easily available without join, 
-                    // but usually it is there. If not, just show quantity. 
-                    // For now, we just list items.
-                    
+
                     return Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 4),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF3F4F6),
-                                borderRadius: BorderRadius.circular(6),
+                                color: AppColors.surfaceAlt,
+                                borderRadius: BorderRadius.circular(AppRadii.sm),
                               ),
-                              child: Text("${item['quantity']}x", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF374151))),
+                              child: Text("${item['quantity']}x",
+                                  style: AppTextStyles.caption.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.textSecondary)),
                             ),
-                            const SizedBox(width: 12),
-                            Text(name, style: const TextStyle(fontSize: 14, color: Color(0xFF374151))),
+                            const SizedBox(width: AppSpacing.sm),
+                            Text(name, style: AppTextStyles.body),
                           ],
                         ),
-                        // Price placeholder if data missing
-                        // Text("₹${price}", style: TextStyle(fontWeight: FontWeight.w500)),
                       ],
                     );
                   },
                 ),
               ),
-              
-              const SizedBox(height: 8),
-              const Divider(),
-              const SizedBox(height: 16),
+
+              const SizedBox(height: AppSpacing.sm),
+              const Divider(color: AppColors.border),
+              const SizedBox(height: AppSpacing.md),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text("Grand Total", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF1F2937))),
-                  Text("₹$total", style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF8B0037))),
+                  Text("Grand Total", style: AppTextStyles.heading),
+                  Text("₹$total",
+                      style: AppTextStyles.heading.copyWith(
+                          color: AppColors.primary, fontSize: 20)),
                 ],
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.lg),
               SizedBox(
                 width: double.infinity,
-                child: ElevatedButton(
+                child: AppButton(
+                  label: 'Close',
+                  variant: AppButtonVariant.outline,
                   onPressed: () => Navigator.pop(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFF3F4F6),
-                    foregroundColor: const Color(0xFF374151),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    elevation: 0,
-                  ),
-                  child: const Text("Close", style: TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ),
             ],
