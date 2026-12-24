@@ -43,6 +43,12 @@ class Settings(BaseSettings):
     OPENWEATHER_API_KEY: str = ""
     CITY_NAME: str = "Coimbatore"
 
+    # Admin / staff dashboard credentials (bootstrap logins for /auth/admin/login)
+    ADMIN_EMAIL: str = ""
+    ADMIN_PASSWORD: str = ""
+    STAFF_EMAIL: str = ""
+    STAFF_PASSWORD: str = ""
+
     class Config:
         env_file = ".env"
 

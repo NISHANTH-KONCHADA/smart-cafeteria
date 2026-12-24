@@ -24,7 +24,8 @@ UptimeRobot pings / every 5 min ──┘ (prevents free-tier sleep)
    Service**, runtime Python, same build/start commands as render.yaml.)
 3. When prompted for env vars (`sync: false` entries), paste the values
    from your local `.env` — see `.env.example` for the full list:
-   `DATABASE_URL`, `SECRET_KEY`, `MAIL_*`, `OPENWEATHER_API_KEY`.
+   `DATABASE_URL`, `SECRET_KEY`, `MAIL_*`, `OPENWEATHER_API_KEY`,
+   `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `STAFF_EMAIL`, `STAFF_PASSWORD`.
    `ALLOWED_ORIGINS` is preset in render.yaml.
 4. Deploy. You get `https://smart-cafeteria-api.onrender.com` —
    first visit cold-starts in ~1 min.

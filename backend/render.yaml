@@ -27,5 +27,13 @@ services:
         sync: false
       - key: OPENWEATHER_API_KEY
         sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: STAFF_EMAIL
+        sync: false
+      - key: STAFF_PASSWORD
+        sync: false
       - key: ALLOWED_ORIGINS
-        value: https://amrita-canteen-a441b.web.app,https://amrita-canteen-a441b.firebaseapp.com
+        value: https://amrita-canteen-a441b.web.app,https://amrita-canteen-a441b.firebaseapp.com,https://smart-cafeteria-admin.web.app,https://smart-cafeteria-admin.firebaseapp.com,https://smartcafeteria.admin.nkbuilds.live

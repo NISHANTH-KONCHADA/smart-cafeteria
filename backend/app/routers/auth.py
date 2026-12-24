@@ -1,3 +1,4 @@
+import hmac
 import random
 import re
 from datetime import datetime, timedelta
@@ -22,6 +23,7 @@ from app.schemas.auth import (
     StudentProfileResponse,
     ContactQueryCreate
 )
+from app.config import settings
 from app.utils.security import verify_password, get_password_hash, create_access_token
 from app.utils.email import send_otp_email
 from app.dependencies.auth import get_current_student # Correct dependency
@@ -130,8 +132,7 @@ async def admin_login(data: LoginRequest):
     Raises:
         HTTPException: If credentials are invalid.
     """
-    # Hardcoded Test Admin
-    if data.email == "admin@amrita.edu" and data.password == "admin123":
+    if _credentials_match(data.email, data.password, settings.ADMIN_EMAIL, settings.ADMIN_PASSWORD):
         access_token = create_access_token(
             data={"sub": data.email, "role": "admin"}
         )
@@ -140,9 +141,8 @@ async def admin_login(data: LoginRequest):
             "role": "admin",
             "username": "Administrator"
         }
-    
-    # Hardcoded Test Staff
-    if data.email == "staff@amrita.edu" and data.password == "staff123":
+
+    if _credentials_match(data.email, data.password, settings.STAFF_EMAIL, settings.STAFF_PASSWORD):
         access_token = create_access_token(
             data={"sub": data.email, "role": "staff"}
         )
@@ -152,6 +152,12 @@ async def admin_login(data: LoginRequest):
             "username": "Kitchen Staff"
         }
     raise HTTPException(status_code=401, detail="Invalid admin credentials")
+
+def _credentials_match(email: str, password: str, expected_email: str, expected_password: str) -> bool:
+    """Constant-time credential check; fails closed when env vars are unset."""
+    if not expected_email or not expected_password:
+        return False
+    return hmac.compare_digest(email, expected_email) and hmac.compare_digest(password, expected_password)
 
 # Relaxed regex to allow both @cb.students.amrita.edu and @cb.amrita.edu
 EMAIL_REGEX = r"^[\w\.-]+@(cb\.students\.amrita\.edu|cb\.amrita\.edu)$"
