@@ -5,7 +5,11 @@ from sqlalchemy.orm import selectinload
 from fastapi import HTTPException
 from decimal import Decimal
 from datetime import datetime
+import hashlib
+import hmac
 import uuid
+
+from app.config import settings
 from app.models.models import Token, ActiveQueue
 from sqlalchemy.orm import selectinload
 from datetime import datetime
@@ -15,6 +19,7 @@ from app.models.models import (
     OrderItem,
     Slot,
     MenuItem,
+    Student,
     OrderStatus,
     TokenStatus
 )
@@ -43,8 +48,18 @@ async def create_order(
     Raises:
         HTTPException: If slot is not found, fully booked, or if items are unavailable/out of stock.
     """
-    # 1️⃣ Validate slot
-    slot = await db.get(Slot, order_data.slot_id)
+    # 0️⃣ Lock the student row — serializes concurrent orders per student
+    # (also guards the fairness check below against check-then-act races)
+    await db.execute(
+        select(Student).where(Student.id == student_id).with_for_update()
+    )
+
+    # 1️⃣ Validate slot — row lock prevents capacity oversell when two
+    # students book the last seats concurrently
+    result = await db.execute(
+        select(Slot).where(Slot.id == order_data.slot_id).with_for_update()
+    )
+    slot = result.scalar_one_or_none()
     if not slot:
         raise HTTPException(status_code=404, detail="Slot not found")
 
@@ -107,7 +122,11 @@ async def create_order(
 
     # 5️⃣ Add items
     for item in order_data.items:
-        menu_item = await db.get(MenuItem, item.menu_item_id)
+        # Lock the menu item row so concurrent orders can't oversell stock
+        result = await db.execute(
+            select(MenuItem).where(MenuItem.id == item.menu_item_id).with_for_update()
+        )
+        menu_item = result.scalar_one_or_none()
         if not menu_item or not menu_item.is_available:
             raise HTTPException(
                 status_code=400,
@@ -169,6 +188,8 @@ async def confirm_payment(
     db: AsyncSession,
     order_id: int,
     payment_id: str,
+    razorpay_order_id: str,
+    signature: str,
     student_id: int,
 ):
     """
@@ -200,11 +221,28 @@ async def confirm_payment(
     if order.status == OrderStatus.PAID:
         raise HTTPException(status_code=400, detail="Order already paid")
 
-    # 2️⃣ Mark order as PAID
+    # 2️⃣ Verify the Razorpay signature — proves the payment really happened.
+    # Signature = HMAC_SHA256("{razorpay_order_id}|{payment_id}", key_secret)
+    if not settings.RAZORPAY_KEY_SECRET:
+        raise HTTPException(status_code=503, detail="Payment verification not configured")
+
+    if not order.razorpay_order_id or order.razorpay_order_id != razorpay_order_id:
+        raise HTTPException(status_code=400, detail="Payment does not match this order")
+
+    expected_signature = hmac.new(
+        settings.RAZORPAY_KEY_SECRET.encode(),
+        f"{razorpay_order_id}|{payment_id}".encode(),
+        hashlib.sha256,
+    ).hexdigest()
+
+    if not hmac.compare_digest(expected_signature, signature):
+        raise HTTPException(status_code=400, detail="Invalid payment signature")
+
+    # 3️⃣ Mark order as PAID
     order.status = OrderStatus.PAID
     order.payment_id = payment_id
 
-    # 3️⃣ 🔥 AUTO CREATE TOKEN
+    # 4️⃣ 🔥 AUTO CREATE TOKEN
     token_number = f"TKN-{uuid.uuid4().hex[:6].upper()}"
 
     token = Token(
@@ -216,7 +254,7 @@ async def confirm_payment(
     db.add(token)
     await db.flush()  # get token.id
     await db.commit()
-    # 4️⃣ 🔥 RELOAD ORDER WITH ITEMS (Fix for Pydantic Response)
+    # 5️⃣ 🔥 RELOAD ORDER WITH ITEMS (Fix for Pydantic Response)
     result = await db.execute(
         select(Order)
         .options(
@@ -358,3 +396,81 @@ async def cancel_order(
     
     await db.commit()
     return {"message": "Order cancelled and stock restored"}
+async def create_payment_order(
+    db: AsyncSession,
+    order_id: int,
+    student_id: int,
+):
+    """
+    Create a Razorpay order for a pending student order.
+
+    The returned ``order_id`` must be passed to the Razorpay checkout so the
+    payment can later be verified via signature in :func:`confirm_payment`.
+
+    Args:
+        db (AsyncSession): The database session.
+        order_id (int): The cafeteria order ID.
+        student_id (int): The owning student's ID.
+
+    Returns:
+        dict: Razorpay order details for checkout (id, amount, currency, key).
+
+    Raises:
+        HTTPException: If the order is not found, not pending, or payments
+            are not configured.
+    """
+    import asyncio
+
+    result = await db.execute(
+        select(Order).where(
+            Order.id == order_id,
+            Order.student_id == student_id,
+        )
+    )
+    order = result.scalar_one_or_none()
+
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    if order.status != OrderStatus.PENDING:
+        raise HTTPException(status_code=400, detail="Order is not awaiting payment")
+
+    if not settings.RAZORPAY_KEY_ID or not settings.RAZORPAY_KEY_SECRET:
+        raise HTTPException(status_code=503, detail="Payment gateway not configured")
+
+    # Reuse an existing Razorpay order if one was already created
+    if order.razorpay_order_id:
+        return {
+            "id": order.razorpay_order_id,
+            "amount": int(order.total_amount * 100),
+            "currency": "INR",
+            "key": settings.RAZORPAY_KEY_ID,
+        }
+
+    import razorpay
+
+    def _create():
+        client = razorpay.Client(
+            auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET)
+        )
+        return client.order.create({
+            "amount": int(order.total_amount * 100),
+            "currency": "INR",
+            "receipt": f"order_{order.id}",
+            "notes": {"order_id": str(order.id)},
+        })
+
+    try:
+        rzp_order = await asyncio.to_thread(_create)
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Payment gateway error: {e}")
+
+    order.razorpay_order_id = rzp_order["id"]
+    await db.commit()
+
+    return {
+        "id": rzp_order["id"],
+        "amount": rzp_order["amount"],
+        "currency": rzp_order["currency"],
+        "key": settings.RAZORPAY_KEY_ID,
+    }

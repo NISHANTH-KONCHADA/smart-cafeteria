@@ -25,7 +25,8 @@ UptimeRobot pings / every 5 min ──┘ (prevents free-tier sleep)
 3. When prompted for env vars (`sync: false` entries), paste the values
    from your local `.env` — see `.env.example` for the full list:
    `DATABASE_URL`, `SECRET_KEY`, `MAIL_*`, `OPENWEATHER_API_KEY`,
-   `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `STAFF_EMAIL`, `STAFF_PASSWORD`.
+   `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `STAFF_EMAIL`, `STAFF_PASSWORD`,
+   `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`.
    `ALLOWED_ORIGINS` is preset in render.yaml.
 4. Deploy. You get `https://smart-cafeteria-api.onrender.com` —
    first visit cold-starts in ~1 min.

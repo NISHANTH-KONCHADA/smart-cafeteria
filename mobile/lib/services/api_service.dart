@@ -514,17 +514,36 @@ class ApiService {
     }
   }
 
-  /// Submit payment for an order.
+  /// Create a Razorpay order for checkout.
   ///
-  /// [paymentId] is the Razorpay transaction ID received after successful payment.
-  /// Returns the updated order with token information.
+  /// Returns `{id, amount, currency, key}` — pass `id` as `order_id` in the
+  /// Razorpay checkout options so the payment can be signature-verified.
+  static Future<Map<String, dynamic>> createPaymentOrder(int orderId) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/orders/$orderId/razorpay-order'),
+      headers: _headers,
+    );
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    }
+    throw Exception('Failed to create payment order: ${response.body}');
+  }
+
+  /// Submit payment confirmation for an order.
   ///
-  /// Throws [Exception] if payment verification fails.
-  static Future<Map<String, dynamic>> payOrder(int orderId, String paymentId) async {
+  /// [paymentId], [razorpayOrderId] and [signature] all come from the
+  /// Razorpay checkout success response; the backend verifies the signature.
+  static Future<Map<String, dynamic>> payOrder(
+      int orderId, String paymentId, String razorpayOrderId, String signature) async {
     final response = await http.post(
       Uri.parse('$baseUrl/orders/$orderId/pay'),
       headers: _headers,
-      body: jsonEncode({'payment_id': paymentId}),
+      body: jsonEncode({
+        'payment_id': paymentId,
+        'razorpay_order_id': razorpayOrderId,
+        'signature': signature,
+      }),
     );
 
     if (response.statusCode == 200) {

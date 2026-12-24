@@ -245,12 +245,16 @@ class OrderPreview(BaseModel):
 
 class OrderPayment(BaseModel):
     """
-    Schema to handle payment ID submission.
+    Schema to handle payment confirmation after Razorpay checkout.
 
     Attributes:
-        payment_id (str): The payment transaction ID.
+        payment_id (str): The Razorpay payment ID (e.g. ``pay_xxx``).
+        razorpay_order_id (str): The Razorpay order ID created server-side.
+        signature (str): HMAC signature returned by Razorpay checkout.
     """
     payment_id: str
+    razorpay_order_id: str
+    signature: str
 
 class OrderResponse(BaseModel):
     """

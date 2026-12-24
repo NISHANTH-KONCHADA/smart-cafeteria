@@ -28,6 +28,7 @@ class _CartScreenState extends State<CartScreen> {
   late Razorpay _razorpay;
   bool isOrdering = false;
   int? _currentOrderId; // Store locally for callback
+  String? _razorpayOrderId; // Razorpay order ID for signature verification
 
   @override
   void initState() {
@@ -64,9 +65,16 @@ class _CartScreenState extends State<CartScreen> {
       int orderId = orderRes['id'];
       setState(() => _currentOrderId = orderId); // FIX: Store ID for callback
 
+      // Create a Razorpay order server-side so the payment can be
+      // signature-verified by the backend.
+      final paymentOrder = await ApiService.createPaymentOrder(orderId);
+      _razorpayOrderId = paymentOrder['id'] as String;
+      final razorpayKey = paymentOrder['key'] as String? ?? 'rzp_test_SKLgphdsr3mz1t';
+
       // Open Razorpay
       var options = {
-        'key': 'rzp_test_SKLgphdsr3mz1t', // Your Razorpay Test Key
+        'key': razorpayKey,
+        'order_id': _razorpayOrderId,
         'amount': (total * 100).toInt(), // Paies
         'name': 'Smart Cafeteria',
         'description': 'Order #$orderId',
@@ -115,11 +123,13 @@ class _CartScreenState extends State<CartScreen> {
   void _handlePaymentSuccess(PaymentSuccessResponse response) async {
     try {
       final paymentId = response.paymentId;
-      if (_currentOrderId == null) {
-        throw Exception("Order ID lost during payment flow");
+      final razorpayOrderId = response.orderId ?? _razorpayOrderId;
+      final signature = response.signature;
+      if (_currentOrderId == null || razorpayOrderId == null || signature == null) {
+        throw Exception("Payment response missing order details");
       }
 
-      await ApiService.payOrder(_currentOrderId!, paymentId!);
+      await ApiService.payOrder(_currentOrderId!, paymentId!, razorpayOrderId, signature);
 
       if (mounted) {
          Navigator.pushAndRemoveUntil(

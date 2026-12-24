@@ -35,5 +35,9 @@ services:
         sync: false
       - key: STAFF_PASSWORD
         sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
       - key: ALLOWED_ORIGINS
         value: https://amrita-canteen-a441b.web.app,https://amrita-canteen-a441b.firebaseapp.com,https://smart-cafeteria-admin.web.app,https://smart-cafeteria-admin.firebaseapp.com,https://smartcafeteria.admin.nkbuilds.live

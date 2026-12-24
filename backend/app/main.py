@@ -43,6 +43,17 @@ async def lifespan(app: FastAPI):
     """
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        # Lightweight column migrations for existing databases
+        # (create_all can't ALTER tables). Idempotent — safe on every boot.
+        if conn.dialect.name == "postgresql":
+            await conn.execute(text(
+                "ALTER TABLE orders ADD COLUMN IF NOT EXISTS "
+                "razorpay_order_id VARCHAR(100)"
+            ))
+            await conn.execute(text(
+                "CREATE UNIQUE INDEX IF NOT EXISTS ix_orders_razorpay_order_id "
+                "ON orders (razorpay_order_id)"
+            ))
 
     # Start Scheduler for Automatic Slot Creation
     from app.utils.scheduler import start_scheduler

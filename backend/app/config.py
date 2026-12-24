@@ -49,6 +49,10 @@ class Settings(BaseSettings):
     STAFF_EMAIL: str = ""
     STAFF_PASSWORD: str = ""
 
+    # Razorpay payments — key_id is publishable, key_secret verifies signatures
+    RAZORPAY_KEY_ID: str = ""
+    RAZORPAY_KEY_SECRET: str = ""
+
     class Config:
         env_file = ".env"
 

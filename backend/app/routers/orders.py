@@ -17,7 +17,7 @@ from app.schemas.schemas import (
 )
 from app.crud.orders import (
     create_order, confirm_payment, get_order_by_id, 
-    get_student_orders, cancel_order
+    get_student_orders, cancel_order, create_payment_order
 )
 from app.dependencies.auth import get_current_student, get_current_admin_user
 from app.websockets.manager import manager  # ✅ Correct Top-Level Import
@@ -77,7 +77,25 @@ async def pay_order(
     """
     Process payment for an order.
     """
-    return await confirm_payment(db, order_id, payment.payment_id, student.id)
+    return await confirm_payment(
+        db, order_id,
+        payment.payment_id,
+        payment.razorpay_order_id,
+        payment.signature,
+        student.id,
+    )
+
+@router.post("/{order_id}/razorpay-order")
+async def razorpay_order(
+    order_id: int,
+    db: AsyncSession = Depends(get_db),
+    student: Student = Depends(get_current_student),
+):
+    """
+    Create a Razorpay order for checkout. Returns the order ID, amount,
+    currency and publishable key_id the app needs to open Razorpay.
+    """
+    return await create_payment_order(db, order_id, student.id)
 
 @router.delete("/{order_id}/cancel")
 async def cancel_order_endpoint(
@@ -110,7 +128,11 @@ async def create_walk_in_order(
     order_items_objects = []
     
     for item in order_data.items:
-        menu_item = await db.get(MenuItem, item.menu_item_id)
+        # Row lock prevents overselling stock on concurrent walk-in orders
+        result = await db.execute(
+            select(MenuItem).where(MenuItem.id == item.menu_item_id).with_for_update()
+        )
+        menu_item = result.scalar_one_or_none()
         if not menu_item or not menu_item.is_available:
             raise HTTPException(status_code=400, detail=f"Item {item.menu_item_id} unavailable")
         
