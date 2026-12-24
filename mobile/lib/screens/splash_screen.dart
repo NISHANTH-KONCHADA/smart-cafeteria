@@ -1,10 +1,11 @@
 /// Splash / bootstrap screen shown on app launch.
 ///
-/// Displays the "Smart Canteen" branding with a loading indicator while
-/// checking for a stored JWT token in [SharedPreferences]. Redirects to
-/// [HomeScreen] if a valid token exists, otherwise navigates to [LoginScreen].
+/// Displays the "Smart Canteen" branding while checking for a stored JWT
+/// token in [SharedPreferences]. Redirects to [HomeScreen] if a valid
+/// token exists, otherwise navigates to [LoginScreen].
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../theme/app_theme.dart';
 import 'home_screen.dart';
 import 'login_screen.dart';
 import '../services/api_service.dart';
@@ -24,52 +25,63 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   void _checkLogin() async {
-    await Future.delayed(const Duration(seconds: 2));
+    await Future.delayed(const Duration(milliseconds: 1500));
 
-    await ApiService.loadToken(); 
+    await ApiService.loadToken();
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('auth_token');
 
-    if (token != null) {
-      if (mounted) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const HomeScreen()),
-        );
-      }
-    } else {
-      if (mounted) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const LoginScreen()),
-        );
-      }
-    }
+    if (!mounted) return;
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => token != null ? const HomeScreen() : const LoginScreen(),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF8B0037),
+      backgroundColor: AppColors.surface,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.15),
-                shape: BoxShape.circle,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadii.xl),
+              child: Image.asset(
+                'assets/app_icon.png',
+                width: 96,
+                height: 96,
+                errorBuilder: (_, __, ___) => Container(
+                  width: 96,
+                  height: 96,
+                  decoration: BoxDecoration(
+                    color: AppColors.primarySoft,
+                    borderRadius: BorderRadius.circular(AppRadii.xl),
+                  ),
+                  child: const Icon(
+                    Icons.restaurant_menu,
+                    size: 48,
+                    color: AppColors.primary,
+                  ),
+                ),
               ),
-              child: const Icon(Icons.school, size: 80, color: Colors.white),
             ),
-            const SizedBox(height: 24),
-            const Text(
-              "Smart Canteen",
-              style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold),
+            const SizedBox(height: AppSpacing.lg),
+            Text('Smart Canteen', style: AppTextStyles.display),
+            const SizedBox(height: AppSpacing.sm),
+            Text('Amrita University', style: AppTextStyles.caption),
+            const SizedBox(height: AppSpacing.xl),
+            const SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: AppColors.primary,
+              ),
             ),
-            const SizedBox(height: 20),
-            const CircularProgressIndicator(color: Colors.white),
           ],
         ),
       ),

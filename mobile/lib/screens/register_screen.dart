@@ -8,15 +8,17 @@
 /// Uses [ApiService.sendOtp], [ApiService.verifyOtp], and
 /// [ApiService.completeRegister] for each step respectively.
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_widgets.dart';
 import '../services/api_service.dart';
 
 class RegisterScreen extends StatefulWidget {
   final String? initialEmail;
   final int initialStep;
-  
+
   const RegisterScreen({
-    super.key, 
-    this.initialEmail, 
+    super.key,
+    this.initialEmail,
     this.initialStep = 0
   });
 
@@ -27,7 +29,7 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   // Step 1: Email
   late TextEditingController _emailController;
-  
+
   // Step 2: OTP
   final TextEditingController _otpController = TextEditingController();
 
@@ -35,7 +37,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController = TextEditingController();
-  
+
   late int _currentStep;
   bool isLoading = false;
   bool _obscurePassword = true;
@@ -126,165 +128,180 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
+  String get _title {
+    switch (_currentStep) {
+      case 0:
+        return 'Enter Email';
+      case 1:
+        return 'Verify OTP';
+      default:
+        return 'Set Details';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    // Determine title based on step
-    String title = "Registration";
-    if (_currentStep == 0) title = "Step 1: Enter Email";
-    if (_currentStep == 1) title = "Step 2: Verify OTP";
-    if (_currentStep == 2) title = "Step 3: Set Details";
-
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF8B0037),
-        elevation: 0,
-        leading: const BackButton(color: Colors.white),
-        title: Text(title, style: const TextStyle(color: Colors.white)),
-      ),
-      body: Container(
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF8B0037), Colors.white],
-            stops: [0.0, 0.3],
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: SingleChildScrollView(
-            child: Card(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              elevation: 8,
-              child: Padding(
-                padding: const EdgeInsets.all(24.0),
+      appBar: AppBar(title: Text(_title)),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: AppCard(
+                padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (_currentStep == 0) ...[
-                      const Text(
-                        "College Email",
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: _emailController,
-                        decoration: const InputDecoration(
-                          hintText: "Enter @cb.students.amrita.edu or @cb.amrita.edu",
-                          border: OutlineInputBorder(),
-                          prefixIcon: Icon(Icons.email),
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 50,
-                        child: ElevatedButton(
-                          onPressed: isLoading ? null : _sendOtp,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF8B0037),
-                            foregroundColor: Colors.white,
+                    // Step indicator
+                    Row(
+                      children: List.generate(3, (i) {
+                        final active = i <= _currentStep;
+                        return Expanded(
+                          child: Container(
+                            height: 4,
+                            margin: EdgeInsets.only(
+                              right: i < 2 ? AppSpacing.sm : 0,
+                            ),
+                            decoration: BoxDecoration(
+                              color: active
+                                  ? AppColors.primary
+                                  : AppColors.border,
+                              borderRadius:
+                                  BorderRadius.circular(AppRadii.pill),
+                            ),
                           ),
-                          child: isLoading 
-                            ? const CircularProgressIndicator(color: Colors.white)
-                            : const Text("Send OTP"),
-                        ),
+                        );
+                      }),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+
+                    if (_currentStep == 0) ...[
+                      Text('College Email', style: AppTextStyles.heading),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        'We will send a verification code to your institutional email.',
+                        style: AppTextStyles.body,
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      AppTextField(
+                        label: 'Email',
+                        hint: 'name@cb.students.amrita.edu or name@cb.amrita.edu',
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        prefixIcon: Icons.email_outlined,
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      AppButton(
+                        label: 'Send OTP',
+                        icon: Icons.send_outlined,
+                        isLoading: isLoading,
+                        onPressed: _sendOtp,
                       ),
                     ] else if (_currentStep == 1) ...[
+                      Text('Verify OTP', style: AppTextStyles.heading),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(
-                        "Enter OTP sent to ${_emailController.text}",
-                        style: const TextStyle(fontSize: 16),
+                        'Enter the 6-digit code sent to ${_emailController.text}',
+                        style: AppTextStyles.body,
                       ),
-                      const SizedBox(height: 16),
-                      TextField(
+                      const SizedBox(height: AppSpacing.lg),
+                      AppTextField(
+                        label: 'OTP',
+                        hint: 'XXXXXX',
                         controller: _otpController,
                         keyboardType: TextInputType.number,
-                        maxLength: 6,
-                        style: const TextStyle(letterSpacing: 5),
-                        decoration: const InputDecoration(
-                          hintText: "XXXXXX",
-                          border: OutlineInputBorder(),
+                        prefixIcon: Icons.pin_outlined,
+                        onSubmitted: (_) => _verifyOtp(),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      AppButton(
+                        label: 'Verify OTP',
+                        icon: Icons.verified_outlined,
+                        isLoading: isLoading,
+                        onPressed: _verifyOtp,
+                      ),
+                    ] else ...[
+                      // Step 3: details
+                      AppCard(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                          vertical: AppSpacing.sm,
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.check_circle,
+                                color: AppColors.success, size: 18),
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: Text(
+                                _emailController.text,
+                                style: AppTextStyles.bodyStrong,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            Text('Verified',
+                                style: AppTextStyles.caption.copyWith(
+                                    color: AppColors.success)),
+                          ],
                         ),
                       ),
-                       const SizedBox(height: 24),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 50,
-                        child: ElevatedButton(
-                          onPressed: isLoading ? null : _verifyOtp,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF8B0037),
-                            foregroundColor: Colors.white,
-                          ),
-                          child: isLoading 
-                            ? const CircularProgressIndicator(color: Colors.white)
-                            : const Text("Verify OTP"),
-                        ),
-                      ),
-                    ] else if (_currentStep == 2) ...[
-                      const TextField(
-                        controller: null, // Just for display if needed, but we used email
-                        enabled: false,
-                        decoration: InputDecoration(
-                          labelText: "Email Verified",
-                          border: OutlineInputBorder(),
-                          prefixIcon: Icon(Icons.check, color: Colors.green),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      TextField(
+                      const SizedBox(height: AppSpacing.md),
+                      AppTextField(
+                        label: 'Full Name',
+                        hint: 'Your name',
                         controller: _nameController,
-                        decoration: const InputDecoration(
-                           labelText: "Full Name",
-                           border: OutlineInputBorder(),
-                           prefixIcon: Icon(Icons.person),
-                        ),
+                        prefixIcon: Icons.person_outline,
                       ),
-                      const SizedBox(height: 16),
-                      TextField(
+                      const SizedBox(height: AppSpacing.md),
+                      AppTextField(
+                        label: 'Password',
+                        hint: 'Create a password',
                         controller: _passwordController,
                         obscureText: _obscurePassword,
-                        decoration: InputDecoration(
-                          labelText: "Password",
-                          border: const OutlineInputBorder(),
-                          prefixIcon: const Icon(Icons.lock),
-                          suffixIcon: IconButton(
-                            icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility),
-                            onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                        prefixIcon: Icons.lock_outline,
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _obscurePassword
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                            size: 20,
+                            color: AppColors.textMuted,
                           ),
+                          onPressed: () => setState(() =>
+                              _obscurePassword = !_obscurePassword),
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      TextField(
+                      const SizedBox(height: AppSpacing.md),
+                      AppTextField(
+                        label: 'Confirm Password',
+                        hint: 'Repeat your password',
                         controller: _confirmPasswordController,
                         obscureText: _obscureConfirmPassword,
-                        decoration: InputDecoration(
-                          labelText: "Confirm Password",
-                          border: const OutlineInputBorder(),
-                          prefixIcon: const Icon(Icons.lock_outline),
-                          suffixIcon: IconButton(
-                            icon: Icon(_obscureConfirmPassword ? Icons.visibility_off : Icons.visibility),
-                            onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
+                        prefixIcon: Icons.lock_outline,
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _obscureConfirmPassword
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                            size: 20,
+                            color: AppColors.textMuted,
                           ),
+                          onPressed: () => setState(() =>
+                              _obscureConfirmPassword =
+                                  !_obscureConfirmPassword),
                         ),
+                        onSubmitted: (_) => _completeRegistration(),
                       ),
-                       const SizedBox(height: 24),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 50,
-                        child: ElevatedButton(
-                          onPressed: isLoading ? null : _completeRegistration,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF8B0037),
-                            foregroundColor: Colors.white,
-                          ),
-                          child: isLoading 
-                            ? const CircularProgressIndicator(color: Colors.white)
-                            : const Text("Finish Registration"),
-                        ),
+                      const SizedBox(height: AppSpacing.lg),
+                      AppButton(
+                        label: 'Finish Registration',
+                        icon: Icons.check,
+                        isLoading: isLoading,
+                        onPressed: _completeRegistration,
                       ),
-                    ]
+                    ],
                   ],
                 ),
               ),
