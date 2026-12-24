@@ -78,12 +78,12 @@ class AppButton extends StatelessWidget {
     final Widget button = switch (variant) {
       AppButtonVariant.primary || AppButtonVariant.secondary => ElevatedButton(
           onPressed: isLoading ? null : onPressed,
-          style: style as ButtonStyle,
+          style: style,
           child: child,
         ),
       AppButtonVariant.outline => OutlinedButton(
           onPressed: isLoading ? null : onPressed,
-          style: style as ButtonStyle,
+          style: style,
           child: child,
         ),
     };
