@@ -8,6 +8,8 @@
 /// `slot_start_time` to the calling [HomeScreen] navigator.
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_widgets.dart';
 import '../services/api_service.dart';
 
 class SlotSelectionScreen extends StatefulWidget {
@@ -21,7 +23,7 @@ class _SlotSelectionScreenState extends State<SlotSelectionScreen> {
   DateTime selectedDate = DateTime.now();
   List<dynamic> slots = [];
   bool isLoading = true;
-  
+
   // Selected slot and number of people
   Map<String, dynamic>? selectedSlot;
   int numberOfPeople = 1;
@@ -94,9 +96,10 @@ class _SlotSelectionScreenState extends State<SlotSelectionScreen> {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.light(
-              primary: Color(0xFF800000), // Header background color
-              onPrimary: Colors.white, // Header text color
-              onSurface: Color(0xFF1F2937), // Body text color
+              primary: AppColors.primary,
+              onPrimary: AppColors.textOnPrimary,
+              onSurface: AppColors.textPrimary,
+              surface: AppColors.surface,
             ),
           ),
           child: child!,
@@ -122,7 +125,8 @@ class _SlotSelectionScreenState extends State<SlotSelectionScreen> {
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
-          icon: const Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 48),
+          icon: const Icon(Icons.warning_amber_rounded,
+              color: AppColors.warning, size: 40),
           title: const Text("Not Enough Seats"),
           content: Text(
             "This slot only has $remaining spots left, but you selected $numberOfPeople people.",
@@ -131,7 +135,7 @@ class _SlotSelectionScreenState extends State<SlotSelectionScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text("OK", style: TextStyle(color: Color(0xFF8B0037))),
+              child: const Text("OK"),
             )
           ],
         ),
@@ -152,258 +156,183 @@ class _SlotSelectionScreenState extends State<SlotSelectionScreen> {
   Widget build(BuildContext context) {
     bool isToday = DateUtils.isSameDay(selectedDate, DateTime.now());
     String dateLabel = isToday ? "Today" : DateFormat('EEE, MMM d').format(selectedDate);
-    String fullDateLabel = isToday ? "Today, ${DateFormat('MMM d').format(selectedDate)}" : DateFormat('EEEE, MMM d').format(selectedDate);
+    String fullDateLabel = isToday
+        ? "Today, ${DateFormat('MMM d').format(selectedDate)}"
+        : DateFormat('EEEE, MMM d').format(selectedDate);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF9FAFB), // background-light
-      appBar: AppBar(
-        title: const Text(
-          "Select Time Slot",
-          style: TextStyle(color: Color(0xFF181010), fontWeight: FontWeight.bold, fontSize: 18),
-        ),
-        backgroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: true,
-        leading: IconButton(
-          icon: Container(
-            padding: const EdgeInsets.all(4),
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              // hover effect simulated
-            ),
-            child: const Icon(Icons.arrow_back, color: Color(0xFF800000)),
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1.0),
-          child: Container(color: const Color(0xFF800000).withOpacity(0.1), height: 1.0),
-        ),
-      ),
-      body: Stack(
+      appBar: AppBar(title: const Text("Select Time Slot")),
+      body: Column(
         children: [
-          // Background Pattern
-          Positioned.fill(
-            child: Opacity(
-              opacity: 0.05,
-              child: Container(
-                decoration: BoxDecoration(
-                  image: DecorationImage(
-                    image: NetworkImage("https://www.transparenttextures.com/patterns/cubes.png"), // Subtle pattern
-                    repeat: ImageRepeat.repeat,
-                  ),
-                  color: const Color(0xFF800000).withOpacity(0.05),
-                ),
-              ),
-            ),
-          ),
-          
-          Column(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Date Selection / Banner
-                      Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF800000).withOpacity(0.05),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Date banner
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: AppCard(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    "BOOKING FOR",
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
-                                      letterSpacing: 1.0,
-                                      color: const Color(0xFF800000).withOpacity(0.7),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    fullDateLabel,
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      color: Color(0xFF800000),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              ElevatedButton.icon(
-                                onPressed: _pickDate,
-                                icon: const Icon(Icons.calendar_today, size: 14, color: Color(0xFF800000)),
-                                label: const Text("Change", style: TextStyle(color: Color(0xFF800000))),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  elevation: 0,
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                    side: BorderSide(color: const Color(0xFF800000).withOpacity(0.2)),
-                                  ),
+                              Text(
+                                "BOOKING FOR",
+                                style: AppTextStyles.caption.copyWith(
+                                  letterSpacing: 1.2,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.primary,
                                 ),
                               ),
+                              const SizedBox(height: 4),
+                              Text(fullDateLabel, style: AppTextStyles.heading),
                             ],
                           ),
-                        ),
-                      ),
-                      
-                      // Section Title
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        child: Text(
-                          "AVAILABLE SLOTS",
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.5,
-                            color: Colors.grey,
+                          AppButton(
+                            label: 'Change',
+                            icon: Icons.calendar_today_outlined,
+                            expand: false,
+                            variant: AppButtonVariant.outline,
+                            onPressed: _pickDate,
                           ),
-                        ),
-                      ),
-                      
-                      // Slots List
-                      isLoading 
-                          ? const Padding(
-                              padding: EdgeInsets.all(40.0),
-                              child: Center(child: CircularProgressIndicator(color: Color(0xFF800000))),
-                            )
-                          : slots.isEmpty
-                              ? Padding(
-                                  padding: const EdgeInsets.all(40.0),
-                                  child: Center(child: Text("No slots available for $dateLabel", style: TextStyle(color: Colors.grey[500]))),
-                                )
-                              : ListView.separated(
-                                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 120), // 120 bottom pad for footer
-                                  physics: const NeverScrollableScrollPhysics(), // Scroll handled by parent
-                                  shrinkWrap: true,
-                                  itemCount: slots.length,
-                                  separatorBuilder: (context, index) => const SizedBox(height: 12),
-                                  itemBuilder: (context, index) {
-                                    return _buildSlotCard(slots[index]);
-                                  },
-                                ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          
-          // Sticky Footer
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 24,
-                    offset: const Offset(0, -8),
-                  )
-                ],
-                border: Border(top: BorderSide(color: Colors.grey.withOpacity(0.1))),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Selected Info & Guests
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text("Selected Slot:", style: TextStyle(color: Colors.grey[500], fontSize: 12)),
-                          const SizedBox(height: 2),
-                          Text(
-                            selectedSlot != null 
-                              ? "${selectedSlot!['start_time'].substring(0,5)} - ${selectedSlot!['end_time'].substring(0,5)}"
-                              : "None selected",
-                            style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF800000), fontSize: 14),
-                          ),
-                        ],
-                      ),
-                      // Compact Guest Counter
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF9FAFB),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: Colors.grey.withOpacity(0.2)),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            InkWell(
-                              onTap: selectedSlot != null && numberOfPeople > 1 
-                                  ? () => setState(() => numberOfPeople--) 
-                                  : null,
-                              child: Icon(Icons.remove_circle, size: 20, color: selectedSlot != null && numberOfPeople > 1 ? Colors.grey[600] : Colors.grey[300]),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              "$numberOfPeople Guests", 
-                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF1F2937))
-                            ),
-                            const SizedBox(width: 8),
-                             InkWell(
-                              onTap: selectedSlot != null && numberOfPeople < 6 
-                                  ? () => setState(() => numberOfPeople++) 
-                                  : null,
-                              child: Icon(Icons.add_circle, size: 20, color: selectedSlot != null && numberOfPeople < 6 ? const Color(0xFF800000) : Colors.grey[300]),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  
-                  // Confirm Button
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: selectedSlot != null ? _confirmSelection : null,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF800000),
-                        disabledBackgroundColor: Colors.grey[300],
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        elevation: 5,
-                        shadowColor: const Color(0xFF800000).withOpacity(0.3),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: const [
-                          Text("Confirm Slot", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                          SizedBox(width: 8),
-                          Icon(Icons.arrow_forward_rounded, size: 20),
                         ],
                       ),
                     ),
                   ),
+
+                  const SectionHeader('Available Slots'),
+
+                  if (isLoading)
+                    const Padding(
+                      padding: EdgeInsets.all(AppSpacing.xl),
+                      child: Center(
+                        child: CircularProgressIndicator(
+                            color: AppColors.primary),
+                      ),
+                    )
+                  else if (slots.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.xl),
+                      child: Center(
+                        child: Text("No slots available for $dateLabel",
+                            style: AppTextStyles.body),
+                      ),
+                    )
+                  else
+                    ListView.separated(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md),
+                      physics: const NeverScrollableScrollPhysics(),
+                      shrinkWrap: true,
+                      itemCount: slots.length,
+                      separatorBuilder: (_, __) =>
+                          const SizedBox(height: AppSpacing.sm),
+                      itemBuilder: (context, index) {
+                        return _buildSlotCard(slots[index]);
+                      },
+                    ),
                 ],
               ),
             ),
           ),
         ],
+      ),
+
+      // Sticky footer
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            border: Border(
+              top: BorderSide(color: AppColors.border),
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Selected Slot', style: AppTextStyles.caption),
+                      const SizedBox(height: 2),
+                      Text(
+                        selectedSlot != null
+                            ? "${selectedSlot!['start_time'].substring(0, 5)} - ${selectedSlot!['end_time'].substring(0, 5)}"
+                            : "None selected",
+                        style: AppTextStyles.bodyStrong.copyWith(
+                          color: selectedSlot != null
+                              ? AppColors.primary
+                              : AppColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                  // Guest counter
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceAlt,
+                      borderRadius: BorderRadius.circular(AppRadii.pill),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.remove_circle_outline,
+                              size: 20),
+                          color: selectedSlot != null && numberOfPeople > 1
+                              ? AppColors.textSecondary
+                              : AppColors.textMuted,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                              minWidth: 32, minHeight: 32),
+                          onPressed: selectedSlot != null && numberOfPeople > 1
+                              ? () => setState(() => numberOfPeople--)
+                              : null,
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Text(
+                          "$numberOfPeople Guests",
+                          style: AppTextStyles.bodyStrong,
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        IconButton(
+                          icon: const Icon(Icons.add_circle_outline, size: 20),
+                          color: selectedSlot != null && numberOfPeople < 6
+                              ? AppColors.primary
+                              : AppColors.textMuted,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                              minWidth: 32, minHeight: 32),
+                          onPressed: selectedSlot != null && numberOfPeople < 6
+                              ? () => setState(() => numberOfPeople++)
+                              : null,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppButton(
+                label: 'Confirm Slot',
+                icon: Icons.arrow_forward,
+                onPressed: selectedSlot != null ? _confirmSelection : null,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -413,50 +342,57 @@ class _SlotSelectionScreenState extends State<SlotSelectionScreen> {
     int remaining = slot['remaining_capacity'];
     bool isFull = remaining <= 0;
     bool isAlmostFull = remaining > 0 && remaining < 10;
-    
+
     // Format Time
     String startTime = DateFormat('h:mm a').format(DateFormat('HH:mm:ss').parse(slot['start_time']));
     String endTime = DateFormat('h:mm a').format(DateFormat('HH:mm:ss').parse(slot['end_time']));
     String timeRange = "$startTime - $endTime";
 
-    // Styles
-    Color borderColor = Colors.grey.withOpacity(0.2);
-    Color bgColor = Colors.white;
-    Color textColor = const Color(0xFF1F2937);
-    Widget statusWidget;
-
+    // Status widget
+    final Widget statusWidget;
     if (isFull) {
-       bgColor = const Color(0xFFF9FAFB).withOpacity(0.6); // Grayish
-       textColor = Colors.grey;
-       statusWidget = Row(children: [
-         Container(width: 8, height: 8, decoration: const BoxDecoration(color: Colors.grey, shape: BoxShape.circle)),
-         const SizedBox(width: 6),
-         const Text("Sold Out", style: TextStyle(fontSize: 12, fontWeight: FontWeight.normal, color: Colors.grey)),
-       ]);
+      statusWidget = Row(
+        children: [
+          Container(
+            width: 8, height: 8,
+            decoration: const BoxDecoration(
+                color: AppColors.textMuted, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text("Sold Out", style: AppTextStyles.caption),
+        ],
+      );
     } else if (isSelected) {
-       borderColor = const Color(0xFF800000);
-       bgColor = const Color(0xFF800000).withOpacity(0.05);
-       textColor = const Color(0xFF800000); // Primary
-       statusWidget = Row(children: [
-         Container(width: 8, height: 8, decoration: const BoxDecoration(color: Colors.green, shape: BoxShape.circle)),
-         const SizedBox(width: 6),
-         Text("Available - $remaining seats left", style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.green[700])),
-       ]);
+      statusWidget = Row(
+        children: [
+          Container(
+            width: 8, height: 8,
+            decoration: const BoxDecoration(
+                color: AppColors.success, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text("Available - $remaining seats left",
+              style: AppTextStyles.caption.copyWith(
+                  color: AppColors.success,
+                  fontWeight: FontWeight.w600)),
+        ],
+      );
     } else {
-       // Default Available
-       borderColor = Colors.grey.withOpacity(0.2); // Hover would be primary/40
-       statusWidget = Row(children: [
-         Container(width: 8, height: 8, decoration: BoxDecoration(color: isAlmostFull ? Colors.orange : Colors.green, shape: BoxShape.circle)),
-         const SizedBox(width: 6),
-         Text(
-           isAlmostFull ? "Almost Full" : "Available - $remaining seats left", 
-           style: TextStyle(
-             fontSize: 12, 
-             fontWeight: FontWeight.w500, 
-             color: isAlmostFull ? Colors.orange[800] : Colors.green[700]
-           )
-         ),
-       ]);
+      final statusColor = isAlmostFull ? AppColors.warning : AppColors.success;
+      statusWidget = Row(
+        children: [
+          Container(
+            width: 8, height: 8,
+            decoration: BoxDecoration(
+                color: statusColor, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            isAlmostFull ? "Almost Full" : "Available - $remaining seats left",
+            style: AppTextStyles.caption.copyWith(color: statusColor),
+          ),
+        ],
+      );
     }
 
     return GestureDetector(
@@ -464,17 +400,19 @@ class _SlotSelectionScreenState extends State<SlotSelectionScreen> {
         setState(() {
           selectedSlot = slot;
           // Reset people if current selection is more than capacity (though we check on confirm too)
-          if (numberOfPeople > remaining) numberOfPeople = 1; 
+          if (numberOfPeople > remaining) numberOfPeople = 1;
         });
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: borderColor, width: isSelected ? 2 : 1),
-          // Add subtle hover/active shadow?
+          color: isSelected ? AppColors.primarySoft : AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadii.lg),
+          border: Border.all(
+            color: isSelected ? AppColors.primary : AppColors.border,
+            width: isSelected ? 1.5 : 1,
+          ),
         ),
         child: Row(
           children: [
@@ -484,10 +422,9 @@ class _SlotSelectionScreenState extends State<SlotSelectionScreen> {
                 children: [
                   Text(
                     timeRange,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                      color: textColor,
+                    style: AppTextStyles.heading.copyWith(
+                      color: isFull ? AppColors.textMuted : AppColors.textPrimary,
+                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -502,92 +439,68 @@ class _SlotSelectionScreenState extends State<SlotSelectionScreen> {
                     final wait   = (crowd['expected_wait_mins'] as num?)?.toDouble() ?? 0.0;
                     final emoji  = crowd['crowd_emoji'] as String? ?? '🟢';
                     final Color badgeColor = level == 'HIGH'
-                        ? Colors.red.shade700
+                        ? AppColors.error
                         : level == 'MODERATE'
-                            ? Colors.orange.shade700
-                            : Colors.green.shade700;
+                            ? AppColors.warning
+                            : AppColors.success;
                     final Color badgeBg = level == 'HIGH'
-                        ? Colors.red.shade50
+                        ? AppColors.errorSoft
                         : level == 'MODERATE'
-                            ? Colors.orange.shade50
-                            : Colors.green.shade50;
+                            ? AppColors.warningSoft
+                            : AppColors.successSoft;
                     return Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: badgeBg,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: badgeColor.withOpacity(0.3)),
+                      padding: const EdgeInsets.only(top: AppSpacing.sm),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: badgeBg,
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(emoji, style: const TextStyle(fontSize: 11)),
+                            const SizedBox(width: 4),
+                            Text(
+                              '$level  ·  ~${wait.toStringAsFixed(0)} min wait',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: badgeColor,
+                              ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(emoji, style: const TextStyle(fontSize: 12)),
-                                const SizedBox(width: 4),
-                                Text(
-                                  '$level  ·  ~${wait.toStringAsFixed(0)} min wait',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: badgeColor,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     );
                   }),
                 ],
               ),
             ),
-            
-            // Icon
+
+            // Selection indicator
             if (isFull)
-              const Icon(Icons.lock_outline, color: Colors.grey)
+              const Icon(Icons.lock_outline, color: AppColors.textMuted)
             else if (isSelected)
-               Container(
-                 width: 24, height: 24,
-                 decoration: BoxDecoration(
-                   shape: BoxShape.circle,
-                   border: Border.all(color: const Color(0xFF800000), width: 2),
-                 ),
-                 child: Center(
-                   child: Container(
-                     width: 12, height: 12, 
-                     decoration: const BoxDecoration(color: Color(0xFF800000), shape: BoxShape.circle),
-                   ),
-                 ),
-               )
+              Container(
+                width: 24, height: 24,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.primary,
+                ),
+                child: const Icon(Icons.check, size: 16, color: AppColors.textOnPrimary),
+              )
             else
-               Container(
-                 width: 24, height: 24,
-                 decoration: BoxDecoration(
-                   shape: BoxShape.circle,
-                   border: Border.all(color: Colors.grey[300]!, width: 2),
-                 ),
-               ),
+              Container(
+                width: 24, height: 24,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.borderStrong, width: 2),
+                ),
+              ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildCounterButton(IconData icon, VoidCallback onTap) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF9FAFB),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Icon(icon, color: const Color(0xFF1F2937)),
       ),
     );
   }
