@@ -189,7 +189,7 @@ class _MenuScreenState extends State<MenuScreen> {
                       selectedCategory = category;
                       _filterItems();
                     });
-                  ),
+                  },
                 );
               },
             ),

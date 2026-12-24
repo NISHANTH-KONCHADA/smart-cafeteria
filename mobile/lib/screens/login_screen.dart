@@ -28,8 +28,17 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final FocusNode _passwordFocus = FocusNode();
   bool isLoading = false;
   bool _obscurePassword = true;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    _passwordFocus.dispose();
+    super.dispose();
+  }
 
   void _login() async {
     if (_emailController.text.isEmpty || _passwordController.text.isEmpty) {
@@ -148,13 +157,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     controller: _emailController,
                     prefixIcon: Icons.badge_outlined,
                     keyboardType: TextInputType.emailAddress,
-                    onSubmitted: (_) => _passwordController.requestFocus(),
+                    onSubmitted: (_) => _passwordFocus.requestFocus(),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   AppTextField(
                     label: 'Password',
                     hint: '••••••••',
                     controller: _passwordController,
+                    focusNode: _passwordFocus,
                     obscureText: _obscurePassword,
                     prefixIcon: Icons.lock_outline,
                     suffixIcon: IconButton(
