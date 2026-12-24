@@ -1069,3 +1069,736 @@ textarea:focus {
   color: var(--text-faint);
   font-size: 0.75rem;
 }
+
+/* ============================================================
+   Shared page chrome — queue headers, empty states, loaders
+   ============================================================ */
+
+.queue-container,
+.station-queue-container,
+.kitchen-view-container,
+.history-container,
+.manager-container,
+.analytics-container,
+.scanner-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.queue-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 1.75rem;
+}
+
+.queue-header h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  color: var(--text);
+}
+
+.queue-header p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  margin-bottom: 1.5rem;
+  color: var(--text);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 4rem 1rem;
+  color: var(--text-faint);
+  text-align: center;
+}
+
+.empty-state p {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+/* Spinner */
+.loader {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--surface-border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 2rem auto;
+}
+
+.loader.tiny {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+  margin: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.loader-mini {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  display: inline-block;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Pending queue two-column layout */
+.pending-columns {
+  min-height: 0;
+}
+
+@media (max-width: 900px) {
+  .pending-columns {
+    grid-template-columns: 1fr !important;
+    overflow-y: auto;
+  }
+}
+
+/* Served history */
+.history-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.history-item {
+  transition: border-color 0.15s;
+}
+
+.history-item:hover {
+  border-color: var(--surface-border-strong);
+}
+
+/* ============================================================
+   Sidebar extras — logo, active indicator, scrollable nav
+   ============================================================ */
+
+.sidebar-header {
+  padding: 0.25rem 0.5rem 1.25rem;
+  border-bottom: 1px solid var(--surface-border);
+  margin-bottom: 1rem;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+}
+
+.logo-text {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  color: var(--text);
+}
+
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  padding-right: 2px;
+}
+
+.sidebar-nav::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: var(--surface-border-strong);
+  border-radius: 4px;
+}
+
+.nav-item {
+  position: relative;
+}
+
+.active-indicator {
+  position: absolute;
+  right: 10px;
+  width: 4px;
+  height: 20px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+/* ============================================================
+   Token detail modal
+   ============================================================ */
+
+.modal-content {
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 2rem;
+}
+
+.modal-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal-content::-webkit-scrollbar-thumb {
+  background: var(--surface-border-strong);
+  border-radius: 6px;
+}
+
+@media (max-width: 640px) {
+  .modal-content .detail-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Status pills — extra variants used across views */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.status-pill.unavailable {
+  background: var(--error-soft);
+  color: var(--error);
+}
+
+.status-pill.pending {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.status-pill.arrived {
+  background: var(--info-soft);
+  color: var(--info);
+}
+
+.status-pill.served {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+/* ============================================================
+   Menu Manager / Slot Manager
+   ============================================================ */
+
+.manager-header {
+  margin-bottom: 1.75rem;
+}
+
+.manager-header h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  color: var(--text);
+}
+
+.manager-header p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-top: 4px;
+}
+
+.add-form h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: var(--text);
+}
+
+/* Menu add-form grid: name, category, price, qty, description */
+.add-form .form-grid {
+  grid-template-columns: 2fr 1fr 0.8fr 0.6fr 2fr;
+  gap: 0.75rem;
+}
+
+@media (max-width: 1100px) {
+  .add-form .form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.menu-columns {
+  align-items: start;
+}
+
+.menu-column h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.column-items {
+  display: flex;
+  flex-direction: column;
+}
+
+.item-card .view-mode {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-info h4 {
+  font-size: 1.05rem;
+  margin-bottom: 0.25rem;
+  color: var(--text);
+}
+
+.item-info .price {
+  color: var(--primary);
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.item-info .desc {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin: 0.5rem 0 0;
+  min-height: 1.2em;
+}
+
+.meta-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.stock-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 99px;
+}
+
+.stock-badge.in-stock {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.stock-badge.out-of-stock {
+  background: var(--error-soft);
+  color: var(--error);
+}
+
+.item-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.edit-mode {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.edit-mode input,
+.edit-mode select {
+  width: 100%;
+}
+
+.edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 0.5rem;
+}
+
+.row {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.row input {
+  flex: 1;
+}
+
+/* Slot manager */
+.slots-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.slot-item {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem 1.25rem;
+}
+
+.slot-time,
+.slot-capacity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.slot-capacity {
+  color: var(--text-muted);
+  font-weight: 500;
+  margin-left: auto;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.input-group label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* Login logo mark */
+.login-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: var(--primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  font-weight: 800;
+  margin: 0 auto 1rem;
+  letter-spacing: 1px;
+}
+
+/* ============================================================
+   QR Scanner page
+   ============================================================ */
+
+.scanner-container {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.scanner-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 1.25rem;
+}
+
+.scanner-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.scanner-header .icon {
+  color: var(--primary);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  border: 1px solid var(--surface-border);
+}
+
+.status-badge.processing {
+  background: var(--info-soft);
+  color: var(--info);
+  border-color: transparent;
+}
+
+.status-badge.success {
+  background: var(--success-soft);
+  color: var(--success);
+  border-color: transparent;
+}
+
+.status-badge.error {
+  background: var(--error-soft);
+  color: var(--error);
+  border-color: transparent;
+}
+
+.scanner-viewport {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--surface-border);
+  background: #111;
+  aspect-ratio: 4 / 3;
+}
+
+.scanner-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.scan-frame {
+  width: 55%;
+  aspect-ratio: 1;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  border-radius: 16px;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.25);
+}
+
+.success-pop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(21, 128, 61, 0.15);
+  backdrop-filter: blur(2px);
+}
+
+.helper-text {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin-top: 1rem;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+/* ============================================================
+   Walk-in success modal + print receipt
+   ============================================================ */
+
+.walkin-success-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 25, 23, 0.45);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 1rem;
+}
+
+.walkin-success-card {
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-xl);
+  padding: 2rem;
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+}
+
+.walkin-success-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--success-soft);
+  color: var(--success);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1rem;
+}
+
+.walkin-success-card h2 {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 0.25rem;
+}
+
+.walkin-success-card .sub {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.walkin-token-display {
+  background: var(--primary);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.walkin-token-display .label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  opacity: 0.8;
+}
+
+.walkin-token-display .token {
+  font-size: 2.4rem;
+  font-weight: 900;
+  letter-spacing: 3px;
+  line-height: 1.1;
+  margin-top: 4px;
+}
+
+.walkin-bill-mini {
+  text-align: left;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  background: var(--surface-alt);
+}
+
+.walkin-bill-mini .bill-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  padding: 3px 0;
+  color: var(--text);
+}
+
+.walkin-bill-mini .bill-row.muted {
+  color: var(--text-muted);
+}
+
+.walkin-bill-mini .bill-row.total {
+  font-weight: 800;
+  font-size: 1rem;
+  border-top: 1px dashed var(--surface-border-strong);
+  margin-top: 6px;
+  padding-top: 8px;
+}
+
+.walkin-success-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.walkin-success-actions .btn {
+  flex: 1;
+  justify-content: center;
+}
+
+/* Hidden receipt rendered only when printing */
+.print-area {
+  display: none;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+
+  .print-area {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 24px;
+    font-family: var(--font-main);
+    color: #000;
+    background: #fff;
+  }
+
+  .receipt {
+    max-width: 320px;
+    margin: 0 auto;
+    font-size: 13px;
+  }
+
+  .receipt h2 {
+    text-align: center;
+    font-size: 16px;
+    margin-bottom: 2px;
+  }
+
+  .receipt .center {
+    text-align: center;
+  }
+
+  .receipt hr {
+    border: none;
+    border-top: 1px dashed #000;
+    margin: 8px 0;
+  }
+
+  .receipt .row {
+    display: flex;
+    justify-content: space-between;
+    padding: 2px 0;
+  }
+
+  .receipt .total {
+    font-weight: 800;
+    font-size: 15px;
+  }
+}

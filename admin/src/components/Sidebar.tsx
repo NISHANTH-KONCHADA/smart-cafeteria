@@ -70,7 +70,7 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab: activeTabProp, setActiveTa
     ];
 
     return (
-        <aside className="sidebar glass-card">
+        <aside className="sidebar">
             <div className="sidebar-header">
                 <div className="logo-container">
                     <div className="logo-icon">SC</div>

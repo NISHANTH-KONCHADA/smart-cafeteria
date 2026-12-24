@@ -40,7 +40,7 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
         <div className="login-container">
             <div className="glass-card login-card">
                 <div className="login-header">
-                    <img src="/logo.png" alt="Logo" className="login-logo" style={{ width: 60, height: 60, marginBottom: 15 }} />
+                    <div className="login-logo">SC</div>
                     <h2>Canteen Management</h2>
                     <p>Enter your credentials to access the console</p>
                 </div>
