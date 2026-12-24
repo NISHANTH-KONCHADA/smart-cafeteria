@@ -365,7 +365,7 @@ const AnalyticsDashboard: React.FC = () => {
     ];
 
     return (
-        <div className="analytics-container animate-fade-in" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <div className="analytics-container animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             {/* Header */}
             <header className="glass-card" style={{ padding: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
                 <div>

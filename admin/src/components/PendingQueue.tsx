@@ -126,20 +126,34 @@ const PendingQueue: React.FC = () => {
             </div>
 
             <div className="items-preview" style={{
-                fontSize: '0.9rem',
-                opacity: 0.9,
+                fontSize: '0.85rem',
                 marginTop: '0.5rem',
                 background: 'var(--surface-alt)',
-                padding: '10px',
+                padding: '10px 12px',
                 borderRadius: '8px',
                 border: '1px solid var(--surface-border)'
             }}>
                 {(token.order?.order_items || token.order?.items || []).map((item: any) => (
-                    <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                        <span style={{ fontWeight: 500 }}>{item.menu_item?.name || item.menu_item_name}</span>
-                        <span style={{ fontWeight: 900, color: 'var(--primary-light)' }}>x{item.quantity}</span>
+                    <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px', gap: '8px' }}>
+                        <span style={{ fontWeight: 500, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {item.quantity}× {item.menu_item?.name || item.menu_item_name}
+                        </span>
+                        <span style={{ fontWeight: 700, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                            ₹{(Number(item.price_at_order || 0) * item.quantity).toFixed(0)}
+                        </span>
                     </div>
                 ))}
+                {token.order?.total_amount != null && (
+                    <div style={{
+                        display: 'flex', justifyContent: 'space-between',
+                        marginTop: '6px', paddingTop: '6px',
+                        borderTop: '1px dashed var(--surface-border-strong)',
+                        fontWeight: 800, color: 'var(--primary)'
+                    }}>
+                        <span>Total</span>
+                        <span>₹{Number(token.order.total_amount).toFixed(0)}</span>
+                    </div>
+                )}
             </div>
         </div>
     );

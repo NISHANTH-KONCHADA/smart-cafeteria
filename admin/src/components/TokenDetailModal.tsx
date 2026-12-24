@@ -16,8 +16,24 @@ interface TokenDetailModalProps {
     onClose: () => void;
 }
 
+const inr = (n: any) =>
+    '₹' + Number(n ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+const paymentLabel = (paymentId?: string | null) => {
+    if (!paymentId) return 'Unpaid';
+    if (paymentId.startsWith('CASH')) return 'Cash (Counter)';
+    if (paymentId.startsWith('pay_')) return 'Online (Razorpay)';
+    return paymentId;
+};
+
 const TokenDetailModal: React.FC<TokenDetailModalProps> = ({ token, onClose }) => {
     if (!token) return null;
+
+    const slot = token.order?.slot;
+    const slotTime = slot?.start_time && slot?.end_time
+        ? `${slot.start_time.slice(0, 5)} – ${slot.end_time.slice(0, 5)}`
+        : slot?.start_time?.slice(0, 5) || 'N/A';
+    const statusClass = String(token.status || '').toLowerCase();
 
     return (
         <div className="modal-overlay animate-fade-in" onClick={onClose}>
@@ -33,7 +49,7 @@ const TokenDetailModal: React.FC<TokenDetailModalProps> = ({ token, onClose }) =
                         <h1 style={{ fontSize: '3rem', margin: '0.5rem 0', fontWeight: 'bold', letterSpacing: '2px' }}>
                             {token.token_number}
                         </h1>
-                        <div className="status-pill" style={{ display: 'inline-block', padding: '4px 12px' }}>
+                        <div className={`status-pill ${statusClass}`} style={{ display: 'inline-block', padding: '4px 14px', fontSize: '0.8rem' }}>
                             {token.status}
                         </div>
                     </div>
@@ -49,7 +65,7 @@ const TokenDetailModal: React.FC<TokenDetailModalProps> = ({ token, onClose }) =
                         </div>
                         <div className="detail-item">
                             <span className="label">Payment Mode</span>
-                            <span className="value">{token.order?.payment_id || 'unpaid'}</span>
+                            <span className="value">{paymentLabel(token.order?.payment_id)}</span>
                         </div>
                         <div className="detail-item">
                             <span className="label">Time</span>
@@ -61,7 +77,7 @@ const TokenDetailModal: React.FC<TokenDetailModalProps> = ({ token, onClose }) =
                         </div>
                         <div className="detail-item">
                             <span className="label">Slot Time</span>
-                            <span className="value">{token.order?.slot?.start_time?.slice(0, 5) || 'N/A'}</span>
+                            <span className="value">{slotTime}</span>
                         </div>
                     </div>
 
@@ -75,14 +91,10 @@ const TokenDetailModal: React.FC<TokenDetailModalProps> = ({ token, onClose }) =
                         {(token.order?.items || token.order?.order_items || []).map((item: any) => (
                             <div key={item.id} className="bill-item">
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-                                    <span style={{
-                                        fontWeight: 'bold',
-                                        textDecoration: item.is_served ? 'line-through' : 'none',
-                                        opacity: item.is_served ? 0.6 : 1
-                                    }}>
-                                        {item.quantity}x {item.menu_item_name || item.menu_item?.name || 'Unknown Item'}
+                                    <span style={{ fontWeight: 'bold', color: 'var(--text)' }}>
+                                        {item.quantity}× {item.menu_item_name || item.menu_item?.name || 'Unknown Item'}
                                     </span>
-                                    <span>₹{Number(item.price_at_order) * item.quantity}</span>
+                                    <span style={{ fontWeight: 700 }}>{inr(Number(item.price_at_order) * item.quantity)}</span>
                                 </div>
                                 {item.is_served && (
                                     <span style={{ fontSize: '0.7rem', color: '#22c55e', display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -95,9 +107,9 @@ const TokenDetailModal: React.FC<TokenDetailModalProps> = ({ token, onClose }) =
 
                     <div className="bill-divider"></div>
 
-                    <div className="bill-total" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.2rem', fontWeight: 'bold' }}>
-                        <span>Total Paid</span>
-                        <span>₹{Number(token.order?.total_amount || 0).toFixed(2)}</span>
+                    <div className="bill-total" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '1.2rem', fontWeight: 'bold' }}>
+                        <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Paid</span>
+                        <span style={{ color: 'var(--primary)' }}>{inr(token.order?.total_amount)}</span>
                     </div>
                 </div>
             </div>
