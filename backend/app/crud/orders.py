@@ -169,6 +169,7 @@ async def confirm_payment(
     db: AsyncSession,
     order_id: int,
     payment_id: str,
+    student_id: int,
 ):
     """
     Confirm payment for an order and generate a queue token.
@@ -184,9 +185,12 @@ async def confirm_payment(
     Raises:
         HTTPException: If order is not found or already paid.
     """
-    # 1️⃣ Get order
+    # 1️⃣ Get order — scoped to the owning student
     result = await db.execute(
-        select(Order).where(Order.id == order_id)
+        select(Order).where(
+            Order.id == order_id,
+            Order.student_id == student_id,
+        )
     )
     order = result.scalar_one_or_none()
 
@@ -305,6 +309,7 @@ async def get_student_orders(
 async def cancel_order(
     db: AsyncSession,
     order_id: int,
+    student_id: int,
 ):
     """
     Cancel a pending order and restore stock.
@@ -312,6 +317,7 @@ async def cancel_order(
     Args:
         db (AsyncSession): The database session.
         order_id (int): The ID of the order to cancel.
+        student_id (int): The ID of the student requesting cancellation.
 
     Returns:
         dict: A message confirming cancellation.
@@ -319,14 +325,17 @@ async def cancel_order(
     Raises:
         HTTPException: If the order is not found or provided order is not in PENDING status.
     """
-    # 1️⃣ Fetch Order with Items to restore stock
+    # 1️⃣ Fetch Order with Items to restore stock — scoped to the owning student
     result = await db.execute(
         select(Order)
         .options(
             selectinload(Order.order_items)
             .selectinload(OrderItem.menu_item)
         )
-        .where(Order.id == order_id)
+        .where(
+            Order.id == order_id,
+            Order.student_id == student_id,
+        )
     )
     order = result.scalar_one_or_none()
 

@@ -19,7 +19,7 @@ from app.crud.orders import (
     create_order, confirm_payment, get_order_by_id, 
     get_student_orders, cancel_order
 )
-from app.dependencies.auth import get_current_student
+from app.dependencies.auth import get_current_student, get_current_admin_user
 from app.websockets.manager import manager  # ✅ Correct Top-Level Import
 
 router = APIRouter(
@@ -72,23 +72,23 @@ async def pay_order(
     order_id: int,
     payment: OrderPayment,
     db: AsyncSession = Depends(get_db),
-    _: Student = Depends(get_current_student),
+    student: Student = Depends(get_current_student),
 ):
     """
     Process payment for an order.
     """
-    return await confirm_payment(db, order_id, payment.payment_id)
+    return await confirm_payment(db, order_id, payment.payment_id, student.id)
 
 @router.delete("/{order_id}/cancel")
 async def cancel_order_endpoint(
     order_id: int,
     db: AsyncSession = Depends(get_db),
-    _: Student = Depends(get_current_student),
+    student: Student = Depends(get_current_student),
 ):
     """
     Cancel an order.
     """
-    return await cancel_order(db, order_id)
+    return await cancel_order(db, order_id, student.id)
 
 
 # ==========================================
@@ -99,7 +99,7 @@ async def cancel_order_endpoint(
 async def create_walk_in_order(
     order_data: WalkInOrderRequest,
     db: AsyncSession = Depends(get_db),
-    # In production, secure this with Admin dependency
+    _: dict = Depends(get_current_admin_user),
 ):
     """
     Create a walk-in order (Admin/Staff use).
