@@ -9,6 +9,7 @@
 /// Polls the backend queue status every 60 seconds as a WebSocket fallback.
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_widgets.dart';
@@ -16,6 +17,7 @@ import 'profile_screen.dart';
 import 'history_screen.dart';
 import 'menu_screen.dart';
 import 'slot_selection_screen.dart';
+import 'token_screen.dart';
 import '../services/api_service.dart';
 import '../services/websocket_service.dart';
 
@@ -31,7 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // State variables for Home header
   String studentName = "Nishanth";
-  String studentCourse = "B.Tech CSE - 3rd Year"; // Default
+  String studentCourse = "";
   String profileImage = "";
   String userRole = "student";
 
@@ -39,6 +41,12 @@ class _HomeScreenState extends State<HomeScreen> {
   Map<String, dynamic>? _queueStatus;
   bool _isQueueLoading = false;
   DateTime _lastUpdate = DateTime.now();
+
+  // Active pass / upcoming slot summary
+  Map<String, dynamic>? _activeOrder;
+  Map<String, dynamic>? _activeToken;
+  bool _isActivePassLoading = false;
+
   late final StreamSubscription _wsSubscription;
   Timer? _pollingTimer;
 
@@ -47,12 +55,17 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _loadUserData();
     _fetchQueueStatus();
+    _fetchActivePass();
 
     // Connect to WebSocket and listen for updates
     webSocketService.connect();
     _wsSubscription = webSocketService.messages.listen((message) {
-      if (message['type'] == 'queue_update' || message['type'] == 'token_served') {
+      final type = message['type'];
+      if (type == 'queue_update' || type == 'token_served') {
         _fetchQueueStatus();
+        _fetchActivePass();
+      } else if (type == 'token_arrived') {
+        _fetchActivePass();
       }
     });
 
@@ -85,8 +98,181 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> _fetchActivePass() async {
+    if (!mounted) return;
+    setState(() => _isActivePassLoading = true);
+    try {
+      final orders = await ApiService.getMyOrders();
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+
+      bool isUpcomingSlot(dynamic order) {
+        final slot = order['slot'];
+        if (slot is! Map) return false;
+        final dateStr = slot['date']?.toString();
+        if (dateStr == null || dateStr.isEmpty) return false;
+        final slotDate = DateTime.tryParse(dateStr);
+        if (slotDate == null) return false;
+        final dateOnly = DateTime(slotDate.year, slotDate.month, slotDate.day);
+        if (dateOnly.isBefore(today)) return false;
+        if (dateOnly.isAfter(today)) return true;
+        final endTime = slot['end_time']?.toString();
+        if (endTime != null && endTime.length >= 5) {
+          final parts = endTime.split(':');
+          final h = int.tryParse(parts[0]);
+          final m = int.tryParse(parts[1]);
+          if (h != null && m != null) {
+            final slotEnd = DateTime(now.year, now.month, now.day, h, m);
+            return !slotEnd.isBefore(now);
+          }
+        }
+        return true;
+      }
+
+      DateTime slotSortKey(dynamic order) {
+        final slot = order['slot'];
+        if (slot is Map) {
+          final dateStr = slot['date']?.toString() ?? '';
+          final startStr = slot['start_time']?.toString() ?? '00:00:00';
+          final parsed = DateTime.tryParse('${dateStr}T$startStr');
+          if (parsed != null) return parsed;
+        }
+        return DateTime.tryParse(order['created_at']?.toString() ?? '') ?? now;
+      }
+
+      final paidOrders = orders
+          .where((o) =>
+              o is Map &&
+              o['status']?.toString().toUpperCase() == 'PAID' &&
+              isUpcomingSlot(o))
+          .toList()
+        ..sort((a, b) => slotSortKey(a).compareTo(slotSortKey(b)));
+
+      Map<String, dynamic>? chosenOrder;
+      Map<String, dynamic>? chosenToken;
+
+      for (final raw in paidOrders) {
+        final order = Map<String, dynamic>.from(raw as Map);
+        final orderId = order['id'];
+        if (orderId is int) {
+          try {
+            final token = await ApiService.getTokenByOrder(orderId);
+            final tokenStatus = token['status']?.toString().toUpperCase() ?? '';
+            if (tokenStatus == 'SERVED' || tokenStatus == 'NO_SHOW') {
+              continue;
+            }
+            chosenOrder = order;
+            chosenToken = token;
+            break;
+          } catch (_) {
+            chosenOrder = order;
+            chosenToken = null;
+            break;
+          }
+        }
+      }
+
+      if (chosenOrder == null) {
+        final pendingOrders = orders
+            .where((o) =>
+                o is Map &&
+                o['status']?.toString().toUpperCase() == 'PENDING' &&
+                isUpcomingSlot(o))
+            .toList()
+          ..sort((a, b) => slotSortKey(a).compareTo(slotSortKey(b)));
+        if (pendingOrders.isNotEmpty) {
+          chosenOrder = Map<String, dynamic>.from(pendingOrders.first as Map);
+        }
+      }
+
+      if (mounted) {
+        setState(() {
+          _activeOrder = chosenOrder;
+          _activeToken = chosenToken;
+          _isActivePassLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _isActivePassLoading = false);
+      debugPrint("Error fetching active pass: $e");
+    }
+  }
+
+  Future<void> _refreshHome() async {
+    await Future.wait([_fetchQueueStatus(), _fetchActivePass()]);
+  }
+
+  Future<void> _openSlotSelection() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const SlotSelectionScreen()),
+    );
+
+    if (result != null && result is Map && mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => MenuScreen(
+            slotId: result['slot']['id'],
+            slotName:
+                "${result['slot']['start_time']} - ${result['slot']['end_time']}",
+            slotStartTime: result['slot_start_time'] as String?,
+            date: result['date'],
+            numberOfPeople: result['number_of_people'],
+          ),
+        ),
+      );
+    }
+  }
+
+  String _formatSlotTime(String? rawTime) {
+    if (rawTime == null || rawTime.isEmpty) return '';
+    final parts = rawTime.split(':');
+    if (parts.length < 2) return rawTime;
+    final h = int.tryParse(parts[0]);
+    final m = int.tryParse(parts[1]);
+    if (h == null || m == null) return rawTime;
+    return DateFormat('h:mm a').format(DateTime(2000, 1, 1, h, m));
+  }
+
+  String _formatSlotSummary(Map<String, dynamic> order) {
+    final segments = <String>[];
+    final slot = order['slot'];
+    if (slot is Map) {
+      final dateStr = slot['date']?.toString();
+      if (dateStr != null && dateStr.isNotEmpty) {
+        final parsed = DateTime.tryParse(dateStr);
+        if (parsed != null) {
+          final now = DateTime.now();
+          final today = DateTime(now.year, now.month, now.day);
+          final slotDay = DateTime(parsed.year, parsed.month, parsed.day);
+          if (slotDay == today) {
+            segments.add('Today');
+          } else if (slotDay == today.add(const Duration(days: 1))) {
+            segments.add('Tomorrow');
+          } else {
+            segments.add(DateFormat('dd MMM').format(slotDay));
+          }
+        }
+      }
+      final start = _formatSlotTime(slot['start_time']?.toString());
+      final end = _formatSlotTime(slot['end_time']?.toString());
+      if (start.isNotEmpty && end.isNotEmpty) {
+        segments.add('$start - $end');
+      } else if (start.isNotEmpty) {
+        segments.add(start);
+      }
+    }
+    final people = (order['number_of_people'] as num?)?.toInt() ?? 1;
+    if (people > 1) {
+      segments.add('$people guests');
+    }
+    return segments.join(' · ');
+  }
+
   Future<void> _loadUserData() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
       studentName = prefs.getString('student_name') ?? "Nishanth";
       userRole = prefs.getString('user_role') ?? "student";
@@ -94,9 +280,10 @@ class _HomeScreenState extends State<HomeScreen> {
       if (userRole == "faculty") {
         studentCourse = "Faculty Member | Amrita Vishwa Vidyapeetham";
       } else {
-        String course = prefs.getString('student_course') ?? "B.Tech CSE";
-        String batch = prefs.getString('student_batch') ?? "2021 - 2025 (3rd Year)";
-        studentCourse = "$course | $batch";
+        final course = (prefs.getString('student_course') ?? '').trim();
+        final batch = (prefs.getString('student_batch') ?? '').trim();
+        final parts = [course, batch].where((p) => p.isNotEmpty).toList();
+        studentCourse = parts.join(' | ');
       }
 
       profileImage = prefs.getString('profile_image') ?? "";
@@ -111,6 +298,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (index == 0) {
       _loadUserData();
       _fetchQueueStatus();
+      _fetchActivePass();
     }
   }
 
@@ -210,7 +398,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildHomeContent() {
     return RefreshIndicator(
-      onRefresh: _fetchQueueStatus,
+      onRefresh: _refreshHome,
       color: AppColors.primary,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -234,10 +422,13 @@ class _HomeScreenState extends State<HomeScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        Text(studentCourse,
+                        if (studentCourse.isNotEmpty)
+                          Text(
+                            studentCourse,
                             style: AppTextStyles.caption,
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                       ],
                     ),
                   ),
@@ -277,33 +468,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   icon: Icons.confirmation_number_outlined,
                   title: 'Choose Slot',
                   subtitle: 'Reserve your spot',
-                  onTap: () async {
-                    final result = await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const SlotSelectionScreen()),
-                    );
-
-                    if (result != null && result is Map) {
-                      // Slot Selected, Go to Menu
-                      if (context.mounted) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => MenuScreen(
-                              slotId: result['slot']['id'],
-                              slotName:
-                                  "${result['slot']['start_time']} - ${result['slot']['end_time']}",
-                              slotStartTime:
-                                  result['slot_start_time'] as String?,
-                              date: result['date'],
-                              numberOfPeople: result['number_of_people'],
-                            ),
-                          ),
-                        );
-                      }
-                    }
-                  },
+                  onTap: _openSlotSelection,
                 ),
                 _buildActionCard(
                   icon: Icons.restaurant_menu_outlined,
@@ -315,6 +480,17 @@ class _HomeScreenState extends State<HomeScreen> {
                   },
                 ),
               ]),
+            ),
+          ),
+
+          // Active pass / Upcoming slot summary
+          const SliverToBoxAdapter(
+            child: SectionHeader('Active Pass'),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: _buildActivePassCard(),
             ),
           ),
 
@@ -462,6 +638,154 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActivePassCard() {
+    if (_isActivePassLoading && _activeOrder == null) {
+      return AppCard(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: AppColors.surfaceAlt,
+                borderRadius: BorderRadius.circular(AppRadii.md),
+              ),
+              child: const Center(
+                child: SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Text('Checking upcoming slot...', style: AppTextStyles.body),
+          ],
+        ),
+      );
+    }
+
+    final order = _activeOrder;
+    if (order == null) {
+      return AppCard(
+        onTap: _openSlotSelection,
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: AppColors.surfaceAlt,
+                borderRadius: BorderRadius.circular(AppRadii.md),
+              ),
+              child: const Icon(
+                Icons.event_available_outlined,
+                color: AppColors.textMuted,
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'No active pass',
+                    style: AppTextStyles.bodyStrong,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  SizedBox(height: 2),
+                  Text(
+                    'Book a slot to get your pickup token',
+                    style: AppTextStyles.caption,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: AppColors.textMuted),
+          ],
+        ),
+      );
+    }
+
+    final orderStatus = order['status']?.toString().toUpperCase() ?? 'PENDING';
+    final isPaid = orderStatus == 'PAID';
+    final tokenNumber = _activeToken?['token_number']?.toString();
+    final chipStatus = isPaid
+        ? (_activeToken?['status']?.toString().toUpperCase() ?? 'PAID')
+        : 'PENDING';
+    final slotSummary = _formatSlotSummary(order);
+    final subtitle = slotSummary.isNotEmpty
+        ? slotSummary
+        : (isPaid ? 'Tap to view pickup QR' : 'Payment pending');
+
+    return AppCard(
+      onTap: () {
+        if (isPaid && order['id'] is int) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => TokenScreen(orderId: order['id'] as int),
+            ),
+          );
+        } else {
+          _onBottomNavTapped(1);
+        }
+      },
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: isPaid ? AppColors.primarySoft : AppColors.warningSoft,
+              borderRadius: BorderRadius.circular(AppRadii.md),
+            ),
+            child: Icon(
+              isPaid ? Icons.qr_code_2_outlined : Icons.schedule_outlined,
+              color: isPaid ? AppColors.primary : AppColors.warning,
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tokenNumber ?? 'Order #${order['id']}',
+                  style: AppTextStyles.heading,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: AppTextStyles.caption,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          StatusChip(chipStatus),
+          const SizedBox(width: AppSpacing.xs),
+          const Icon(Icons.chevron_right, color: AppColors.textMuted),
         ],
       ),
     );
