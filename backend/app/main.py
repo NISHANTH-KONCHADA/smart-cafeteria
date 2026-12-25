@@ -87,6 +87,8 @@ ALLOWED_ORIGINS += [
     "https://amrita-canteen-a441b.firebaseapp.com",
     "https://smart-cafeteria-admin.web.app",
     "https://smart-cafeteria-admin.firebaseapp.com",
+    "https://smart-cafeteria-app.web.app",
+    "https://smart-cafeteria-app.firebaseapp.com",
     "https://smartcafeteria.admin.nkbuilds.live",
 ]
 
