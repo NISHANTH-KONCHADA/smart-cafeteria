@@ -12,6 +12,7 @@ import '../theme/app_theme.dart';
 import '../widgets/app_widgets.dart';
 import '../services/api_service.dart';
 import 'cart_screen.dart';
+import 'slot_selection_screen.dart';
 
 class MenuScreen extends StatefulWidget {
   final int? slotId;
@@ -162,14 +163,77 @@ class _MenuScreenState extends State<MenuScreen> {
       appBar: AppBar(
         title: const Text('Amrita Canteen'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.shopping_cart_outlined),
-            onPressed: _cartCount > 0 ? _openCart : null,
-          ),
+          if (!isViewOnly)
+            IconButton(
+              icon: _cartCount > 0
+                  ? Badge(
+                      label: Text('$_cartCount'),
+                      backgroundColor: AppColors.primary,
+                      textColor: AppColors.textOnPrimary,
+                      child: const Icon(Icons.shopping_cart_outlined),
+                    )
+                  : const Icon(Icons.shopping_cart_outlined),
+              onPressed: _cartCount > 0 ? _openCart : null,
+            ),
         ],
       ),
       body: Column(
         children: [
+          // View-only notice banner
+          if (isViewOnly)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.sm,
+                AppSpacing.md,
+                AppSpacing.xs,
+              ),
+              child: Material(
+                color: AppColors.primarySoft,
+                borderRadius: BorderRadius.circular(AppRadii.md),
+                child: InkWell(
+                  onTap: _openSlotSelection,
+                  borderRadius: BorderRadius.circular(AppRadii.md),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.sm + 2,
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.confirmation_number_outlined,
+                          color: AppColors.primary,
+                          size: 20,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            'Choose a slot to add items',
+                            style: AppTextStyles.bodyStrong.copyWith(
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          'Choose slot',
+                          style: AppTextStyles.label.copyWith(
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        const Icon(
+                          Icons.chevron_right,
+                          color: AppColors.primary,
+                          size: 18,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
           // Categories
           SizedBox(
             height: 52,
@@ -227,21 +291,30 @@ class _MenuScreenState extends State<MenuScreen> {
           ),
         ],
       ),
-      floatingActionButton: (!isViewOnly && cart.isNotEmpty)
-          ? FloatingActionButton.extended(
-              onPressed: _openCart,
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.textOnPrimary,
-              icon: Badge(
-                label: Text('$_cartCount'),
-                backgroundColor: AppColors.textOnPrimary,
-                textColor: AppColors.primary,
-                child: const Icon(Icons.shopping_cart_outlined),
-              ),
-              label: const Text('View Cart'),
-            )
-          : null,
     );
+  }
+
+  Future<void> _openSlotSelection() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const SlotSelectionScreen()),
+    );
+
+    if (result != null && result is Map && mounted) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => MenuScreen(
+            slotId: result['slot']['id'],
+            slotName:
+                "${result['slot']['start_time']} - ${result['slot']['end_time']}",
+            slotStartTime: result['slot_start_time'] as String?,
+            date: result['date'],
+            numberOfPeople: result['number_of_people'],
+          ),
+        ),
+      );
+    }
   }
 
   void _openCart() {
