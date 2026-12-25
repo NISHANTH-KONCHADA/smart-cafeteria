@@ -43,3 +43,19 @@ flutter:
 
   assets:
     - assets/app_icon.png
+
+  fonts:
+    - family: HelveticaNeue
+      fonts:
+        - asset: assets/fonts/HelveticaNeueCyr-Roman.otf
+          weight: 400
+        - asset: assets/fonts/HelveticaNeueCyr-Italic.otf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/HelveticaNeueCyr-Medium.otf
+          weight: 500
+        - asset: assets/fonts/HelveticaNeueCyr-Bold.otf
+          weight: 700
+        - asset: assets/fonts/HelveticaNeueCyr-BoldItalic.otf
+          weight: 700
+          style: italic

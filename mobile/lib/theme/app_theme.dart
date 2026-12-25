@@ -95,27 +95,37 @@ class AppRadii {
 class AppTextStyles {
   AppTextStyles._();
 
+  static const String fontFamily = 'HelveticaNeue';
+  static const List<String> fontFamilyFallback = [
+    'Roboto',
+    'Noto Sans',
+    'Segoe UI',
+    'Arial',
+    'sans-serif',
+  ];
+
   static const TextStyle display = TextStyle(
     fontSize: 28,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
-    letterSpacing: -0.5,
-    height: 1.2,
+    letterSpacing: -0.7,
+    height: 1.15,
   );
 
   static const TextStyle title = TextStyle(
     fontSize: 20,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
-    letterSpacing: -0.3,
-    height: 1.3,
+    letterSpacing: -0.4,
+    height: 1.25,
   );
 
   static const TextStyle heading = TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
-    height: 1.35,
+    letterSpacing: -0.2,
+    height: 1.3,
   );
 
   static const TextStyle body = TextStyle(
