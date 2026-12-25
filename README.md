@@ -16,12 +16,12 @@ a FastAPI backend handles auth, orders, payments, and ML forecasting.
                                        │
    ┌──────────────────┐     ┌──────────▼───────────┐     ┌──────────────────┐
    │  Flutter app      │     │  FastAPI backend      │     │  React admin      │
-   │  (Android APK)    │────►│  Render free tier     │◄────│  Firebase Hosting │
-   │  REST + WebSocket │     │  single uvicorn worker│     │  amrita-canteen / │
-   └──────────────────┘     └──────────┬───────────┘     │  smart-cafeteria- │
-                                       │                  │  admin.web.app     │
-                          ┌────────────┼────────────┐     └──────────────────┘
-                          ▼            ▼            ▼
+   │  (Web + Android)  │────►│  Render free tier     │◄────│  Firebase Hosting │
+   │  smart-cafeteria- │     │  single uvicorn worker│     │  smart-cafeteria- │
+   │  app.web.app      │     └──────────┬───────────┘     │  admin.web.app    │
+   └──────────────────┘                 │                  └──────────────────┘
+                          ┌─────────────┼────────────┐
+                          ▼             ▼            ▼
                    ┌───────────┐ ┌──────────┐ ┌─────────────┐
                    │ Supabase  │ │ Gmail    │ │ Razorpay    │
                    │ Postgres  │ │ SMTP     │ │ (test mode) │
@@ -32,8 +32,10 @@ a FastAPI backend handles auth, orders, payments, and ML forecasting.
 - **Backend** — `backend/` · FastAPI + SQLAlchemy (async) + WebSockets +
   APScheduler · deployed on Render, kept awake by an UptimeRobot ping
 - **Admin dashboard** — `admin/` · React + TypeScript + Vite · Firebase
-  Hosting · kitchen queue, walk-in POS, menu/slot management, analytics
-- **Mobile app** — `mobile/` · Flutter · student ordering flow
+  Hosting · kitchen queue, walk-in POS, menu/slot management, monitor
+  menu display, on-demand analytics
+- **Student app** — `mobile/` · Flutter (Web + Android) · Firebase Hosting ·
+  student ordering flow
 - **Docs** — `docs/` · static documentation site + reports
 
 ## Repository layout
@@ -70,8 +72,10 @@ flutter run --dart-define=USE_LOCAL_BACKEND=true     # talks to localhost:8000
 
 | Piece | URL / service |
 |---|---|
-| API | `https://api.nkbuilds.live` (Render → CNAME in Cloudflare, DNS-only) |
+| Student app (web) | `https://smart-cafeteria-app.web.app` (Firebase Hosting — Flutter web) |
 | Admin dashboard | `https://smart-cafeteria-admin.web.app` (Firebase Hosting) |
+| Menu monitor display | `https://smart-cafeteria-admin.web.app/?view=menu-display` (public 16:9 digital signage preview) |
+| API | `https://api.nkbuilds.live` (Render → CNAME in Cloudflare, DNS-only) |
 | Database + file storage | Supabase (`ap-south-1`) |
 | Email (OTP) | Gmail SMTP |
 | Payments | Razorpay (test mode) |

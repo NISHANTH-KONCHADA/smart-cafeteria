@@ -9,7 +9,7 @@
  * @module MenuManager
  */
 import React, { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2, Check, X, AlertCircle } from 'lucide-react';
+import { Plus, Edit2, Trash2, Check, X, AlertCircle, Monitor, ExternalLink } from 'lucide-react';
 import * as api from '../api';
 
 const CATEGORIES = ["SNACKS", "MAIN_COURSE", "BEVERAGES"];
@@ -264,9 +264,21 @@ const MenuManager: React.FC = () => {
 
     return (
         <div className="manager-container animate-fade-in">
-            <div className="manager-header">
-                <h2>Menu Management</h2>
-                <p>Assign multiple meal types — e.g. Ghee Roast can be BREAKFAST + DINNER</p>
+            <div className="manager-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+                <div>
+                    <h2>Menu Management</h2>
+                    <p>Assign multiple meal types — e.g. Ghee Roast can be BREAKFAST + DINNER</p>
+                </div>
+                <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => window.open('/?view=menu-display', '_blank', 'noopener,noreferrer')}
+                    style={{ padding: '0.5rem 0.95rem', fontSize: '0.84rem', borderRadius: '8px' }}
+                >
+                    <Monitor size={15} strokeWidth={1.75} />
+                    <span>Preview Menu</span>
+                    <ExternalLink size={13} strokeWidth={1.75} style={{ opacity: 0.6 }} />
+                </button>
             </div>
 
             <div className="glass-card add-form" style={{ marginBottom: '2rem' }}>

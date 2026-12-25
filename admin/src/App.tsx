@@ -22,6 +22,7 @@ import StationQueue from './components/StationQueue'
 import ServedHistory from './components/ServedHistory'
 import KitchenView from './components/KitchenView'
 import AnalyticsDashboard from './components/AnalyticsDashboard'
+import MenuDisplayPreview from './components/MenuDisplayPreview'
 import './index.css'
 
 const TAB_LABELS: Record<string, string> = {
@@ -78,6 +79,13 @@ function App() {
     api.logout()
     setIsAuthenticated(false)
     setRole(null)
+  }
+
+  const isMenuDisplay =
+    new URLSearchParams(window.location.search).get('view') === 'menu-display'
+
+  if (isMenuDisplay) {
+    return <MenuDisplayPreview />
   }
 
   if (!isAuthenticated) {
