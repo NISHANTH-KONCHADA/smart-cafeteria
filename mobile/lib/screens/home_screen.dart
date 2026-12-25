@@ -229,7 +229,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '$_greeting, ${studentName.split(' ').first}',
+                          '${_greeting()}, ${studentName.split(' ').first}',
                           style: AppTextStyles.heading,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -270,7 +270,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisCount: 2,
                 crossAxisSpacing: AppSpacing.md,
                 mainAxisSpacing: AppSpacing.md,
-                childAspectRatio: 1.15,
+                mainAxisExtent: 140,
               ),
               delegate: SliverChildListDelegate([
                 _buildActionCard(
@@ -478,7 +478,7 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Container(
             width: 44,
@@ -489,10 +489,24 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             child: Icon(icon, color: AppColors.primary, size: 24),
           ),
-          const Spacer(),
-          Text(title, style: AppTextStyles.heading),
-          const SizedBox(height: 2),
-          Text(subtitle, style: AppTextStyles.caption),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: AppTextStyles.heading,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: AppTextStyles.caption,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
         ],
       ),
     );
