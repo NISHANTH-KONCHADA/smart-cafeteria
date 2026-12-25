@@ -8,7 +8,8 @@
  * @module App
  */
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { LogOut } from 'lucide-react'
 import * as api from './api'
 import Sidebar from './components/Sidebar'
 import MenuManager from './components/MenuManager'
@@ -23,24 +24,49 @@ import KitchenView from './components/KitchenView'
 import AnalyticsDashboard from './components/AnalyticsDashboard'
 import './index.css'
 
+const TAB_LABELS: Record<string, string> = {
+  pending: 'Pending Orders',
+  prep: 'Kitchen View',
+  snacks: 'Snacks Station',
+  main: 'Main Station',
+  bev: 'Drinks Station',
+  served: 'Served History',
+  scanner: 'QR Scanner',
+  walkin: 'Walk-in POS',
+  analytics: 'Analytics',
+  menu: 'Menu Manager',
+  slots: 'Slot Manager',
+}
+
 /**
  * Main application component with authentication and role-based routing.
  *
  * Renders the Login page when unauthenticated. Once logged in, displays
- * a sidebar with navigation tabs and the corresponding content panel.
+ * a slim top bar, collapsible minimal sidebar rail, and the active panel.
  *
  * @returns {JSX.Element} The rendered application.
  */
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(!!localStorage.getItem('admin_token'))
   const [role, setRole] = useState(localStorage.getItem('admin_role'))
-  const [activeTab, setActiveTab] = useState('pending') // Changed default
+  const [activeTab, setActiveTab] = useState('pending')
+  const [liveCount, setLiveCount] = useState<number | null>(null)
+  const username = localStorage.getItem('admin_user') || 'Staff'
 
-  // ... (Keep generic auth effects) ...
-  // But strictly speaking, the generic "status" fetch in App.tsx was for the sidebar count.
-  // Sidebar handles its own polling now, so we can remove status logic from App.tsx or keep it minimal.
-  // Sidebar component uses api.getQueueStatus() internally now (updated in Step 1067).
-  // So we can clean up App.tsx state significantly.
+  useEffect(() => {
+    if (!isAuthenticated) return
+    const fetchCount = async () => {
+      try {
+        const status = await api.getQueueStatus()
+        setLiveCount(status.total_in_queue)
+      } catch (e) {
+        console.error('Status fetch failed', e)
+      }
+    }
+    fetchCount()
+    const interval = setInterval(fetchCount, 15000)
+    return () => clearInterval(interval)
+  }, [isAuthenticated])
 
   const handleLoginSuccess = (userRole: string) => {
     setIsAuthenticated(true)
@@ -101,16 +127,50 @@ function App() {
   }
 
   return (
-    <div className="dashboard-container">
-      <Sidebar
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        onLogout={handleLogout}
-      />
+    <div className="app-shell">
+      <header className="topbar">
+        <div className="topbar-left">
+          <div className="topbar-brand" title="Smart Cafeteria Admin">
+            <div className="topbar-logo">SC</div>
+          </div>
+          <div className="topbar-breadcrumb">
+            <span className="crumb-root">Smart Cafeteria</span>
+            <span className="crumb-sep">/</span>
+            <span className="crumb-current">{TAB_LABELS[activeTab] || 'Dashboard'}</span>
+          </div>
+        </div>
 
-      <main className="main-content">
-        {renderContent()}
-      </main>
+        <div className="topbar-right">
+          <div className="topbar-live" title="Students currently in queue">
+            <span className="topbar-live-dot" />
+            <span>{liveCount !== null ? `${liveCount} waiting` : 'Live'}</span>
+          </div>
+          <span className="topbar-divider" />
+          <div className="topbar-user" title={`${username} (${role || 'STAFF'})`}>
+            <span className="topbar-avatar">{username.charAt(0).toUpperCase()}</span>
+            <span className="topbar-username">{username}</span>
+          </div>
+          <button
+            className="topbar-icon-btn"
+            onClick={handleLogout}
+            title="Logout"
+            aria-label="Logout"
+          >
+            <LogOut size={16} strokeWidth={1.75} />
+          </button>
+        </div>
+      </header>
+
+      <div className="dashboard-container">
+        <Sidebar
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+        />
+
+        <main className="main-content">
+          {renderContent()}
+        </main>
+      </div>
     </div>
   )
 }

@@ -87,19 +87,18 @@ const KitchenSummary: React.FC<KitchenSummaryProps> = ({ tokens }) => {
 
             <style>{`
                 .kitchen-summary-box {
-                    margin-top: 2rem;
-                    border-top: 4px solid var(--warning);
+                    margin-top: 1.5rem;
                     background: var(--surface);
                     border: 1px solid var(--surface-border);
-                    border-radius: 16px;
-                    padding: 1.5rem;
+                    border-radius: var(--radius-lg);
+                    padding: 1.25rem 1.5rem;
                 }
                 .summary-header {
                     display: flex;
                     align-items: center;
-                    gap: 12px;
-                    margin-bottom: 1.5rem;
-                    padding-bottom: 1rem;
+                    gap: 10px;
+                    margin-bottom: 1.25rem;
+                    padding-bottom: 0.9rem;
                     border-bottom: 1px solid var(--surface-border);
                 }
                 .summary-columns {
@@ -108,11 +107,13 @@ const KitchenSummary: React.FC<KitchenSummaryProps> = ({ tokens }) => {
                     gap: 2rem;
                 }
                 .column-title {
-                    margin-bottom: 1rem;
+                    margin-bottom: 0.75rem;
                     color: var(--text-muted);
-                    font-size: 0.9rem;
-                    text-transform: uppercase;
-                    letter-spacing: 1px;
+                    font-size: 0.78rem;
+                    font-weight: 500;
+                    letter-spacing: 0.02em;
+                    padding-bottom: 0.5rem;
+                    border-bottom: 1px solid var(--surface-border);
                 }
                 .summary-grid {
                     display: grid;

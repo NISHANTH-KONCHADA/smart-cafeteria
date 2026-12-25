@@ -1,4 +1,4 @@
-/// Design tokens for the Smart Canteen app — light, minimal, Amrita brand.
+/// Design tokens for the Smart Cafeteria app — light, minimal, Amrita brand.
 ///
 /// Single source of truth for colors, spacing, radii and text styles.
 /// Screens must use these tokens instead of hardcoded colors.

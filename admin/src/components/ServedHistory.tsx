@@ -27,25 +27,25 @@ const ServedHistory: React.FC = () => {
                 <p>Recently completed orders</p>
             </div>
 
-            <div className="history-list">
+            <div className="history-list minimal-list">
                 {history.map(token => (
                     <div
                         key={token.id}
-                        className="glass-card history-item"
-                        style={{ marginBottom: '1rem', opacity: 0.8, cursor: 'pointer' }}
+                        className="minimal-list-row history-item"
+                        style={{ cursor: 'pointer' }}
                         onClick={() => setSelectedToken(token)}
                     >
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <div>
-                                <h4 style={{ margin: 0, textDecoration: 'line-through', color: '#aaa' }}>Token {token.token_number}</h4>
-                                <span style={{ fontSize: '0.8rem', color: '#888' }}>
-                                    Served at {new Date(token.served_time).toLocaleTimeString()}
-                                </span>
-                            </div>
-                            <div style={{ textAlign: 'right', display: 'flex', alignItems: 'center', gap: '15px' }}>
-                                <Eye size={16} color="#aaa" />
-                                <span className="status-pill available">SERVED</span>
-                            </div>
+                        <div>
+                            <h4 style={{ margin: 0, fontSize: '0.92rem', fontWeight: 500, color: 'var(--text)' }}>
+                                {token.token_number}
+                            </h4>
+                            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                                Served at {new Date(token.served_time).toLocaleTimeString()}
+                            </span>
+                        </div>
+                        <div style={{ textAlign: 'right', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                            <span className="status-pill available">Served</span>
+                            <Eye size={15} strokeWidth={1.65} color="var(--text-faint)" />
                         </div>
                     </div>
                 ))}

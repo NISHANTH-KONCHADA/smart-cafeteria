@@ -139,7 +139,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                         const SizedBox(height: AppSpacing.md),
-                        Text('Smart Canteen', style: AppTextStyles.display),
+                        Text('Smart Cafeteria', style: AppTextStyles.display),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
                           'Welcome back! Please login to your account.',

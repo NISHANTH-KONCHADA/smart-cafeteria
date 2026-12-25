@@ -1,7 +1,7 @@
 /// Home screen — the primary dashboard after successful login.
 ///
 /// Displays a clean header with the student/faculty profile, a live
-/// canteen occupancy card with real-time crowd data from the
+/// cafeteria occupancy card with real-time crowd data from the
 /// [WebSocketService], and quick-action cards for slot booking and
 /// menu browsing. Hosts a bottom navigation bar that switches between
 /// the home feed, order history, and profile tabs.
@@ -531,7 +531,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Canteen Occupancy', style: AppTextStyles.heading),
+                  Text('Cafeteria Occupancy', style: AppTextStyles.heading),
                   const SizedBox(height: 2),
                   Row(
                     children: [

@@ -161,7 +161,7 @@ class _MenuScreenState extends State<MenuScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Amrita Canteen'),
+        title: const Text('Smart Cafeteria'),
         actions: [
           if (!isViewOnly)
             IconButton(

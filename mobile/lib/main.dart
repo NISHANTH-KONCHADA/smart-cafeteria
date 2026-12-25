@@ -1,4 +1,4 @@
-/// Flutter application entry point for Smart Canteen.
+/// Flutter application entry point for Smart Cafeteria.
 ///
 /// Initializes the Supabase client for profile image storage
 /// and launches the app with the [SplashScreen] as the initial route.
@@ -36,7 +36,7 @@ Future<void> main() async {
   runApp(const MyApp());
 }
 
-/// Root widget for the Smart Canteen application.
+/// Root widget for the Smart Cafeteria application.
 ///
 /// Configures the global [MaterialApp] with:
 /// - Amrita brand colors (primary: #8B0037)
@@ -52,7 +52,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Smart Canteen',
+      title: 'Smart Cafeteria',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,

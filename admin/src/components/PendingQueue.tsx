@@ -97,48 +97,43 @@ const PendingQueue: React.FC = () => {
                 <div>
                     <h4 style={{
                         margin: 0,
-                        fontSize: '1.4rem',
-                        fontWeight: 900,
-                        color: 'var(--primary)',
-                        textShadow: '0 0 10px rgba(139, 0, 55, 0.3)'
+                        fontSize: '1.15rem',
+                        fontWeight: 700,
+                        color: 'var(--text)',
+                        letterSpacing: '-0.02em',
                     }}>{token.token_number}</h4>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px' }}>
-                        <span style={{ fontSize: '0.75rem', opacity: 0.6, fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                            {token.order?.slot?.start_time ? token.order.slot.start_time.substring(0, 5) : 'Any'} -
-                            {token.order?.slot?.end_time ? token.order.slot.end_time.substring(0, 5) : 'Time'}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '3px' }}>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 500, letterSpacing: '0.02em' }}>
+                            {token.order?.slot?.start_time ? token.order.slot.start_time.substring(0, 5) : 'Any'} – {token.order?.slot?.end_time ? token.order.slot.end_time.substring(0, 5) : 'Time'}
                         </span>
                     </div>
                 </div>
                 <button
                     className="btn btn-primary"
                     style={{
-                        background: 'var(--primary)',
-                        padding: '0.5rem 1rem',
+                        padding: '0.4rem 0.8rem',
                         fontSize: '0.75rem',
-                        fontWeight: 'bold',
-                        borderRadius: '8px',
-                        boxShadow: '0 4px 12px rgba(139, 0, 55, 0.2)'
+                        fontWeight: 600,
+                        borderRadius: '6px',
                     }}
                     onClick={(e) => handleArrive(e, token.id)}
                 >
-                    MARK ARRIVED
+                    Mark arrived
                 </button>
             </div>
 
             <div className="items-preview" style={{
-                fontSize: '0.85rem',
-                marginTop: '0.5rem',
-                background: 'var(--surface-alt)',
-                padding: '10px 12px',
-                borderRadius: '8px',
-                border: '1px solid var(--surface-border)'
+                fontSize: '0.84rem',
+                marginTop: '0.35rem',
+                paddingTop: '0.65rem',
+                borderTop: '1px solid var(--surface-border)'
             }}>
                 {(token.order?.order_items || token.order?.items || []).map((item: any) => (
                     <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px', gap: '8px' }}>
-                        <span style={{ fontWeight: 500, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <span style={{ fontWeight: 400, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {item.quantity}× {item.menu_item?.name || item.menu_item_name}
                         </span>
-                        <span style={{ fontWeight: 700, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                        <span style={{ fontWeight: 500, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                             ₹{(Number(item.price_at_order || 0) * item.quantity).toFixed(0)}
                         </span>
                     </div>
@@ -147,8 +142,8 @@ const PendingQueue: React.FC = () => {
                     <div style={{
                         display: 'flex', justifyContent: 'space-between',
                         marginTop: '6px', paddingTop: '6px',
-                        borderTop: '1px dashed var(--surface-border-strong)',
-                        fontWeight: 800, color: 'var(--primary)'
+                        borderTop: '1px solid var(--surface-border)',
+                        fontWeight: 600, color: 'var(--text)'
                     }}>
                         <span>Total</span>
                         <span>₹{Number(token.order.total_amount).toFixed(0)}</span>
@@ -159,17 +154,17 @@ const PendingQueue: React.FC = () => {
     );
 
     return (
-        <div className="queue-container animate-fade-in" style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
+        <div className="queue-container animate-fade-in" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
             <div className="queue-header">
                 <h2>Pending Orders</h2>
-                <p>Waiting for students to arrive/scan QR</p>
+                <p>Waiting for students to arrive or scan QR</p>
             </div>
 
             {loading ? (
-                <p>Loading...</p>
+                <p style={{ color: 'var(--text-muted)' }}>Loading...</p>
             ) : tokens.length === 0 ? (
                 <div className="empty-state">
-                    <CheckCircle size={48} className="text-secondary" />
+                    <CheckCircle size={32} strokeWidth={1.5} />
                     <p>No pending orders.</p>
                 </div>
             ) : (
@@ -177,48 +172,40 @@ const PendingQueue: React.FC = () => {
 
                     {/* TODAY COLUMN */}
                     <div className="column-today" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-                        <h3 style={{
-                            fontSize: '1.2rem',
-                            borderBottom: '2px solid #22c55e',
-                            paddingBottom: '0.5rem',
-                            marginBottom: '1rem',
-                            display: 'flex',
-                            justifyContent: 'space-between'
-                        }}>
-                            <span>TODAY ({today.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })})</span>
-                            <span style={{ fontSize: '0.9rem', background: 'var(--success-soft)', color: 'var(--success)', padding: '2px 8px', borderRadius: '12px' }}>
+                        <h3 className="column-heading">
+                            <span className="column-heading-label">
+                                <span className="status-dot success" />
+                                Today · {today.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}
+                            </span>
+                            <span className="count-badge">
                                 {todayTokens.length}
                             </span>
                         </h3>
-                        <div className="scroll-area" style={{ flex: 1, overflowY: 'auto', paddingRight: '0.5rem' }}>
+                        <div className="scroll-area" style={{ flex: 1, overflowY: 'auto', paddingRight: '0.25rem' }}>
                             {todayTokens.length > 0 ? (
                                 todayTokens.map(renderTokenCard)
                             ) : (
-                                <p style={{ opacity: 0.5, textAlign: 'center', marginTop: '2rem' }}>No orders for today</p>
+                                <p style={{ color: 'var(--text-faint)', textAlign: 'center', marginTop: '2rem', fontSize: '0.88rem' }}>No orders for today</p>
                             )}
                         </div>
                     </div>
 
                     {/* TOMORROW COLUMN */}
                     <div className="column-tomorrow" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-                        <h3 style={{
-                            fontSize: '1.2rem',
-                            borderBottom: '2px solid #f59e0b',
-                            paddingBottom: '0.5rem',
-                            marginBottom: '1rem',
-                            display: 'flex',
-                            justifyContent: 'space-between'
-                        }}>
-                            <span>TOMORROW ({tomorrow.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })})</span>
-                            <span style={{ fontSize: '0.9rem', background: 'var(--warning-soft)', color: 'var(--warning)', padding: '2px 8px', borderRadius: '12px' }}>
+                        <h3 className="column-heading">
+                            <span className="column-heading-label">
+                                <span className="status-dot warning" />
+                                Tomorrow · {tomorrow.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}
+                            </span>
+                            <span className="count-badge">
                                 {tomorrowTokens.length}
                             </span>
                         </h3>
-                        <div className="scroll-area" style={{ flex: 1, overflowY: 'auto', paddingRight: '0.5rem' }}>
+                        <div className="scroll-area" style={{ flex: 1, overflowY: 'auto', paddingRight: '0.25rem' }}>
                             {tomorrowTokens.length > 0 ? (
                                 tomorrowTokens.map(renderTokenCard)
                             ) : (
-                                <p style={{ opacity: 0.5, textAlign: 'center', marginTop: '2rem' }}>No orders for tomorrow</p>
+                                <p style={{ color: 'var(--text-faint)', textAlign: 'center', marginTop: '2rem', fontSize: '0.88rem' }}>No orders for tomorrow</p>
                             )}
                         </div>
                     </div>

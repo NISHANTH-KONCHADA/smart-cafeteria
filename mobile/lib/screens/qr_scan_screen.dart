@@ -3,7 +3,7 @@
 /// Opens the device camera via [MobileScanner] and returns the first
 /// detected barcode value to the calling screen. Prevents duplicate
 /// scans with a `_hasScanned` flag. Currently used for quick student
-/// identification at the canteen counter.
+/// identification at the cafeteria counter.
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 

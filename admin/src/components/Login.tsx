@@ -41,7 +41,7 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
             <div className="glass-card login-card">
                 <div className="login-header">
                     <div className="login-logo">SC</div>
-                    <h2>Canteen Management</h2>
+                    <h2>Smart Cafeteria</h2>
                     <p>Enter your credentials to access the console</p>
                 </div>
 
@@ -82,7 +82,7 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                 </form>
 
                 <div className="login-footer">
-                    <p>© 2026 Smart Canteen System</p>
+                    <p>© 2026 Smart Cafeteria</p>
                 </div>
             </div>
         </div>

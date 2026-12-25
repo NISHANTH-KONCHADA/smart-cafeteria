@@ -1,4 +1,4 @@
-/// Reusable UI components for the Smart Canteen app.
+/// Reusable UI components for the Smart Cafeteria app.
 library;
 
 import 'package:flutter/material.dart';

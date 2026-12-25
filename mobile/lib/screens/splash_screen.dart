@@ -1,6 +1,6 @@
 /// Splash / bootstrap screen shown on app launch.
 ///
-/// Displays the "Smart Canteen" branding while checking for a stored JWT
+/// Displays the "Smart Cafeteria" branding while checking for a stored JWT
 /// token in [SharedPreferences]. Redirects to [HomeScreen] if a valid
 /// token exists, otherwise navigates to [LoginScreen].
 import 'package:flutter/material.dart';
@@ -70,7 +70,7 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            Text('Smart Canteen', style: AppTextStyles.display),
+            Text('Smart Cafeteria', style: AppTextStyles.display),
             const SizedBox(height: AppSpacing.sm),
             Text('Amrita University', style: AppTextStyles.caption),
             const SizedBox(height: AppSpacing.xl),
