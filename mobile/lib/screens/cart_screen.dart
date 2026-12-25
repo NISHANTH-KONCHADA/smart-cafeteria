@@ -4,11 +4,13 @@
 /// amount, and integrates Razorpay for payment processing. On successful
 /// payment, creates the order via [ApiService] and navigates to
 /// [TokenScreen] to display the generated pickup token.
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_widgets.dart';
 import '../services/api_service.dart';
+import '../services/razorpay_checkout.dart';
 import 'token_screen.dart';
 import '../utils/cart_calculations.dart';
 
@@ -25,7 +27,7 @@ class CartScreen extends StatefulWidget {
 }
 
 class _CartScreenState extends State<CartScreen> {
-  late Razorpay _razorpay;
+  Razorpay? _razorpay; // null on web — checkout.js is used instead
   bool isOrdering = false;
   int? _currentOrderId; // Store locally for callback
   String? _razorpayOrderId; // Razorpay order ID for signature verification
@@ -33,15 +35,17 @@ class _CartScreenState extends State<CartScreen> {
   @override
   void initState() {
     super.initState();
-    _razorpay = Razorpay();
-    _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
-    _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError);
-    _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, _handleExternalWallet);
+    if (!kIsWeb) {
+      _razorpay = Razorpay();
+      _razorpay!.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
+      _razorpay!.on(Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError);
+      _razorpay!.on(Razorpay.EVENT_EXTERNAL_WALLET, _handleExternalWallet);
+    }
   }
 
   @override
   void dispose() {
-    _razorpay.clear();
+    _razorpay?.clear();
     super.dispose();
   }
 
@@ -88,7 +92,12 @@ class _CartScreenState extends State<CartScreen> {
         }
       };
 
-      _razorpay.open(options);
+      // Open Razorpay — checkout.js modal on web, native sheet on mobile
+      if (kIsWeb) {
+        await _openWebCheckout(options);
+      } else {
+        _razorpay!.open(options);
+      }
 
     } catch (e) {
       if (e.toString().contains("active order")) {
@@ -119,6 +128,51 @@ class _CartScreenState extends State<CartScreen> {
     }
   }
 
+  /// Sends the verified payment triple to the backend and navigates to
+  /// the token screen. Shared by the mobile plugin callback and the web
+  /// checkout result.
+  Future<void> _confirmPayment(
+      String paymentId, String razorpayOrderId, String signature) async {
+    await ApiService.payOrder(_currentOrderId!, paymentId, razorpayOrderId,
+        signature);
+
+    if (mounted) {
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+            builder: (_) => TokenScreen(orderId: _currentOrderId!)),
+        (route) => route.isFirst,
+      );
+    }
+  }
+
+  /// Web-only checkout via Razorpay checkout.js.
+  Future<void> _openWebCheckout(Map<String, dynamic> options) async {
+    final result = await openRazorpayCheckout(options);
+    if (!mounted) return;
+
+    if (result.isSuccess) {
+      try {
+        await _confirmPayment(
+            result.paymentId!, result.orderId!, result.signature!);
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("Payment Confirmation Failed: $e")));
+        setState(() => isOrdering = false);
+      }
+      return;
+    }
+
+    // Cancelled or failed — release the pending order's stock/slot
+    if (_currentOrderId != null) {
+      await ApiService.cancelOrder(_currentOrderId!);
+      _currentOrderId = null;
+    }
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(result.error ?? 'Payment cancelled')));
+    setState(() => isOrdering = false);
+  }
+
   // 2. Success Handler
   void _handlePaymentSuccess(PaymentSuccessResponse response) async {
     try {
@@ -129,15 +183,7 @@ class _CartScreenState extends State<CartScreen> {
         throw Exception("Payment response missing order details");
       }
 
-      await ApiService.payOrder(_currentOrderId!, paymentId!, razorpayOrderId, signature);
-
-      if (mounted) {
-         Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (_) => TokenScreen(orderId: _currentOrderId!)),
-          (route) => route.isFirst,
-        );
-      }
+      await _confirmPayment(paymentId!, razorpayOrderId, signature);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Payment Confirmation Failed: $e")));
