@@ -31,6 +31,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+/// Thrown when the backend rejects a request with HTTP 401 (expired/invalid JWT).
+class SessionExpiredException implements Exception {
+  const SessionExpiredException([this.message = 'Session expired. Please sign in again.']);
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 /// Centralized API service for all backend HTTP communication.
 ///
 /// All methods are static — no instantiation needed. Auth tokens are
@@ -199,6 +208,9 @@ class ApiService {
 
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
+    }
+    if (response.statusCode == 401) {
+      throw const SessionExpiredException();
     }
     throw Exception('Failed to load profile: ${response.body}');
   }
@@ -411,6 +423,50 @@ class ApiService {
     _authToken = prefs.getString('auth_token');
   }
 
+  /// Checks whether the stored JWT exists, is not expired locally, and is
+  /// still accepted by `/auth/me`. Clears local session if expired or 401.
+  /// Returns `true` on transient network errors so offline users stay signed in.
+  static Future<bool> validateSession() async {
+    await loadToken();
+    final token = _authToken;
+    if (token == null || token.isEmpty) return false;
+
+    // Fast local JWT exp check (no network call needed for expired tokens).
+    try {
+      final parts = token.split('.');
+      if (parts.length == 3) {
+        final normalized = base64Url.normalize(parts[1]);
+        final payload = jsonDecode(utf8.decode(base64Url.decode(normalized)));
+        final exp = payload is Map ? payload['exp'] : null;
+        if (exp is num) {
+          final expiresAt =
+              DateTime.fromMillisecondsSinceEpoch(exp.toInt() * 1000, isUtc: true);
+          if (DateTime.now().toUtc().isAfter(expiresAt)) {
+            await logout();
+            return false;
+          }
+        }
+      }
+    } catch (_) {
+      // Malformed token — clear and force re-login.
+      await logout();
+      return false;
+    }
+
+    // Confirm with backend; keep session on network/5xx errors.
+    try {
+      final response = await http
+          .get(Uri.parse('$baseUrl/auth/me'), headers: _headers)
+          .timeout(const Duration(seconds: 6));
+      if (response.statusCode == 401) {
+        await logout();
+        return false;
+      }
+    } catch (_) {}
+
+    return true;
+  }
+
   /// HTTP headers with JSON content type and Bearer auth token.
   static Map<String, String> get _headers => {
     'Content-Type': 'application/json',
@@ -496,6 +552,9 @@ class ApiService {
     if (response.statusCode == 201) {
       return jsonDecode(response.body);
     }
+    if (response.statusCode == 401) {
+      throw const SessionExpiredException();
+    }
     throw Exception('Failed to create order: ${response.body}');
   }
 
@@ -509,6 +568,9 @@ class ApiService {
       headers: _headers,
     );
 
+    if (response.statusCode == 401) {
+      throw const SessionExpiredException();
+    }
     if (response.statusCode != 200) {
       throw Exception('Failed to cancel order');
     }
@@ -526,6 +588,9 @@ class ApiService {
 
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
+    }
+    if (response.statusCode == 401) {
+      throw const SessionExpiredException();
     }
     throw Exception('Failed to create payment order: ${response.body}');
   }
@@ -548,6 +613,9 @@ class ApiService {
 
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
+    }
+    if (response.statusCode == 401) {
+      throw const SessionExpiredException();
     }
     throw Exception('Payment failed: ${response.body}');
   }

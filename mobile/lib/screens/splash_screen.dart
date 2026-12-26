@@ -4,7 +4,6 @@
 /// token in [SharedPreferences]. Redirects to [HomeScreen] if a valid
 /// token exists, otherwise navigates to [LoginScreen].
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../theme/app_theme.dart';
 import 'home_screen.dart';
 import 'login_screen.dart';
@@ -25,17 +24,16 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   void _checkLogin() async {
-    await Future.delayed(const Duration(milliseconds: 1500));
+    await Future.delayed(const Duration(milliseconds: 1200));
 
-    await ApiService.loadToken();
-    final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('auth_token');
+    final hasValidSession = await ApiService.validateSession();
 
     if (!mounted) return;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (_) => token != null ? const HomeScreen() : const LoginScreen(),
+        builder: (_) =>
+            hasValidSession ? const HomeScreen() : const LoginScreen(),
       ),
     );
   }

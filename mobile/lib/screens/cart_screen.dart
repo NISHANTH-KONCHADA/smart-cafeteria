@@ -11,6 +11,7 @@ import '../theme/app_theme.dart';
 import '../widgets/app_widgets.dart';
 import '../services/api_service.dart';
 import '../services/razorpay_checkout.dart';
+import 'login_screen.dart';
 import 'token_screen.dart';
 import '../utils/cart_calculations.dart';
 
@@ -99,6 +100,18 @@ class _CartScreenState extends State<CartScreen> {
         _razorpay!.open(options);
       }
 
+    } on SessionExpiredException catch (e) {
+      await ApiService.logout();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
+      );
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        (route) => false,
+      );
+      return;
     } catch (e) {
       if (e.toString().contains("active order")) {
         showDialog(
@@ -122,7 +135,8 @@ class _CartScreenState extends State<CartScreen> {
           ),
         );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Error: $e")));
+        final msg = e.toString().replaceFirst('Exception: ', '');
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
       }
       setState(() => isOrdering = false);
     }
