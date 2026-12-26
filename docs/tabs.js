@@ -1,30 +1,74 @@
-function showTab(tabId, el) {
-    // Hide all tabs
-    document.querySelectorAll('.tab-panel').forEach(tab => {
-        tab.classList.remove('active');
-    });
+const SUBNAVS = {
+    overview: [],
+    api: [
+        ['Authentication', 's-auth'],
+        ['Menu', 's-menu'],
+        ['Slots', 's-slots'],
+        ['Orders', 's-orders'],
+        ['Tokens', 's-tokens'],
+        ['Queue', 's-queue'],
+        ['WebSockets', 's-ws'],
+    ],
+    user: [
+        ['Student', 'u-student'],
+        ['Staff', 'u-staff'],
+        ['Admin', 'u-admin'],
+        ['Flow', 'u-flow'],
+    ],
+    dev: [
+        ['Backend', 'd-backend'],
+        ['Flutter App', 'd-flutter'],
+        ['Admin Panel', 'd-admin'],
+        ['Cloud Stack', 'd-cloud'],
+        ['Diagrams', 'd-diagrams'],
+    ],
+    report: [
+        ['Abstract', 'r-abstract'],
+        ['Objectives', 'r-objectives'],
+        ['Architecture', 'r-architecture'],
+        ['Features', 'r-features'],
+        ['Tech Stack', 'r-stack'],
+    ],
+};
 
-    // Show selected tab
-    document.getElementById(tabId).classList.add('active');
+let currentTab = 'overview';
 
-    // Update sidebar active state for main tabs
-    if (el) {
-        document.querySelectorAll('.sidebar-link.active').forEach(link => {
-            link.classList.remove('active');
-        });
-        el.classList.add('active');
+function renderSubnav(tabId) {
+    const bar = document.getElementById('subnav');
+    const linksWrap = document.getElementById('subnav-links');
+    const search = document.getElementById('search-input');
+    const items = SUBNAVS[tabId] || [];
+
+    if (items.length === 0) {
+        bar.style.display = 'none';
+        return;
     }
 
-    // Toggle sub-navigation sections based on active tab
-    document.getElementById('api-nav').style.display = tabId === 'api' ? 'block' : 'none';
-    document.getElementById('user-nav').style.display = tabId === 'user' ? 'block' : 'none';
-    document.getElementById('dev-nav').style.display = tabId === 'dev' ? 'block' : 'none';
-    document.getElementById('report-nav').style.display = tabId === 'report' ? 'block' : 'none';
+    bar.style.display = 'flex';
+    linksWrap.innerHTML = items
+        .map(([label, id]) => `<a class="subnav-link" onclick="scrollToId('${id}')">${label}</a>`)
+        .join('');
+    if (search) search.value = '';
+}
 
+function showTab(tabId, el) {
+    currentTab = tabId;
+    document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.remove('active');
+    });
+
+    const target = document.getElementById(tabId);
+    if (target) target.classList.add('active');
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.classList.toggle('active', el ? btn === el : btn.dataset.tab === tabId);
+    });
+
+    renderSubnav(tabId);
     window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
-function scrollTo(id) {
+function scrollToId(id) {
     const el = document.getElementById(id);
     if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -33,27 +77,38 @@ function scrollTo(id) {
 
 function toggle(headerEl) {
     const bodyEl = headerEl.nextElementSibling;
-    bodyEl.classList.toggle('open');
+    if (bodyEl) bodyEl.classList.toggle('open');
 }
 
-function filterSidebar(query) {
-    const lowered = query.toLowerCase();
-    const activeNavId =
-        document.getElementById('api-nav').style.display === 'block' ? 'api-nav' :
-            document.getElementById('user-nav').style.display === 'block' ? 'user-nav' :
-                document.getElementById('dev-nav').style.display === 'block' ? 'dev-nav' :
-                    document.getElementById('report-nav').style.display === 'block' ? 'report-nav' : null;
+function filterDocs(query) {
+    const q = query.trim().toLowerCase();
+    const panel = document.getElementById(currentTab);
+    if (!panel) return;
 
-    if (!activeNavId) return;
+    panel.querySelectorAll('.endpoint-card').forEach((card) => {
+        card.style.display = !q || card.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
 
-    const links = document.getElementById(activeNavId).querySelectorAll('.sidebar-link');
-
-    links.forEach(link => {
-        const text = link.textContent.toLowerCase();
-        if (text.includes(lowered)) {
-            link.style.display = 'flex';
-        } else {
-            link.style.display = 'none';
-        }
+    document.querySelectorAll('#subnav-links .subnav-link').forEach((link) => {
+        link.style.display = !q || link.textContent.toLowerCase().includes(q) ? '' : 'none';
     });
 }
+
+function toggleTheme() {
+    const isDark = document.documentElement.classList.toggle('dark');
+    try {
+        localStorage.setItem('sc-docs-theme', isDark ? 'dark' : 'light');
+    } catch (_) {}
+    updateThemeIcon(isDark);
+}
+
+function updateThemeIcon(isDark) {
+    const btn = document.getElementById('theme-toggle');
+    if (btn) btn.textContent = isDark ? '☀' : '☾';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const isDark = document.documentElement.classList.contains('dark');
+    updateThemeIcon(isDark);
+    renderSubnav('overview');
+});

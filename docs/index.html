@@ -1,181 +1,230 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart Cafeteria — Documentation</title>
+    <meta name="description" content="Documentation, live demo links, API reference, and architecture for Smart Cafeteria.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <script>
+        try {
+            if (localStorage.getItem('sc-docs-theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+        } catch (e) {}
+    </script>
     <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
+    <div class="page-frame">
+        <!-- Sticky minimal header -->
+        <header class="site-header">
+            <div class="header-left">
+                <a class="brand" href="#overview" onclick="showTab('overview', document.querySelector('[data-tab=overview]')); return false;">
+                    <img class="brand-mark" src="favicon.svg" alt="SC">
+                    <span>Smart Cafeteria</span>
+                </a>
+                <span class="brand-slash">/</span>
+                <span class="brand-sub">docs</span>
+            </div>
 
-    <header>
-        <a class="header-logo" href="#">
-            <div class="logo-icon">☕</div>
-            <div>
-                <div class="logo-name">Smart Cafeteria</div>
-                <div class="logo-tag">Documentation Portal</div>
-            </div>
-        </a>
-        <span class="header-badge">Docs</span>
-    </header>
+            <nav class="header-tabs" aria-label="Documentation sections">
+                <button type="button" class="tab-btn active" data-tab="overview" onclick="showTab('overview', this)">Overview</button>
+                <button type="button" class="tab-btn" data-tab="api" onclick="showTab('api', this)">API</button>
+                <button type="button" class="tab-btn" data-tab="user" onclick="showTab('user', this)">Guides</button>
+                <button type="button" class="tab-btn" data-tab="dev" onclick="showTab('dev', this)">Developer</button>
+                <button type="button" class="tab-btn" data-tab="report" onclick="showTab('report', this)">Report</button>
+            </nav>
 
-    <div class="layout">
-        <aside class="sidebar">
-            <div class="search-wrap">
-                <input class="search-input" placeholder="Search docs…" oninput="filterSidebar(this.value)">
+            <div class="header-right">
+                <button type="button" id="theme-toggle" class="icon-btn" onclick="toggleTheme()" title="Toggle light/dark theme" aria-label="Toggle theme">☾</button>
             </div>
-            <div class="sidebar-section">
-                <div class="sidebar-section-title">Documentation</div>
-                <a class="sidebar-link active" onclick="showTab('api',this)"><span class="link-icon">📡</span>API
-                    Reference</a>
-                <a class="sidebar-link" onclick="showTab('user',this)"><span class="link-icon">👤</span>User Guide</a>
-                <a class="sidebar-link" onclick="showTab('dev',this)"><span class="link-icon">🛠️</span>Developer
-                    Docs</a>
-                <a class="sidebar-link" onclick="showTab('report',this)"><span class="link-icon">📄</span>Project
-                    Report</a>
-            </div>
-            <div class="sidebar-divider"></div>
-            <div class="sidebar-section" id="api-nav">
-                <div class="sidebar-section-title">API Sections</div>
-                <a class="sidebar-link" onclick="showTab('api',null);scrollToId('s-auth')"><span
-                        class="link-icon">🔐</span>Authentication</a>
-                <a class="sidebar-link" onclick="showTab('api',null);scrollToId('s-menu')"><span
-                        class="link-icon">🍽️</span>Menu</a>
-                <a class="sidebar-link" onclick="showTab('api',null);scrollToId('s-slots')"><span
-                        class="link-icon">📅</span>Slots</a>
-                <a class="sidebar-link" onclick="showTab('api',null);scrollToId('s-orders')"><span
-                        class="link-icon">🛒</span>Orders</a>
-                <a class="sidebar-link" onclick="showTab('api',null);scrollToId('s-tokens')"><span
-                        class="link-icon">🏷️</span>Tokens</a>
-                <a class="sidebar-link" onclick="showTab('api',null);scrollToId('s-queue')"><span
-                        class="link-icon">🚶</span>Queue</a>
-                <a class="sidebar-link" onclick="showTab('api',null);scrollToId('s-ws')"><span
-                        class="link-icon">🌐</span>WebSockets</a>
-            </div>
-            <div class="sidebar-section" id="user-nav" style="display:none">
-                <div class="sidebar-section-title">User Sections</div>
-                <a class="sidebar-link" onclick="scrollToId('u-student')"><span class="link-icon">🎓</span>Student
-                    Guide</a>
-                <a class="sidebar-link" onclick="scrollToId('u-staff')"><span class="link-icon">👨‍🍳</span>Kitchen
-                    Staff</a>
-                <a class="sidebar-link" onclick="scrollToId('u-admin')"><span class="link-icon">🛠️</span>Admin
-                    Guide</a>
-                <a class="sidebar-link" onclick="scrollToId('u-flow')"><span class="link-icon">🔄</span>End-to-End
-                    Flow</a>
-            </div>
-            <div class="sidebar-section" id="dev-nav" style="display:none">
-                <div class="sidebar-section-title">Dev Sections</div>
-                <a class="sidebar-link" onclick="scrollToId('d-backend')"><span class="link-icon">⚙️</span>Backend</a>
-                <a class="sidebar-link" onclick="scrollToId('d-flutter')"><span class="link-icon">📱</span>Flutter
-                    App</a>
-                <a class="sidebar-link" onclick="scrollToId('d-admin')"><span class="link-icon">🖥️</span>Admin
-                    Panel</a>
-                <a class="sidebar-link" onclick="scrollToId('d-cloud')"><span class="link-icon">☁️</span>Cloud
-                    Architecture</a>
-                <a class="sidebar-link" onclick="scrollToId('d-diagrams')"><span class="link-icon">📊</span>System
-                    Diagrams</a>
-            </div>
-            <div class="sidebar-section" id="report-nav" style="display:none">
-                <div class="sidebar-section-title">Report Sections</div>
-                <a class="sidebar-link" onclick="scrollToId('r-abstract')"><span class="link-icon">📝</span>Abstract</a>
-                <a class="sidebar-link" onclick="scrollToId('r-objectives')"><span class="link-icon">🎯</span>Core
-                    Objectives</a>
-                <a class="sidebar-link" onclick="scrollToId('r-architecture')"><span class="link-icon">🏗️</span>System
-                    Architecture</a>
-                <a class="sidebar-link" onclick="scrollToId('r-features')"><span class="link-icon">✨</span>Key
-                    Features</a>
-                <a class="sidebar-link" onclick="scrollToId('r-stack')"><span class="link-icon">💻</span>Tech Stack</a>
-            </div>
-        </aside>
+        </header>
+
+        <!-- Dynamic section sub-navigation + filter -->
+        <div class="subnav" id="subnav" style="display:none">
+            <div class="subnav-links" id="subnav-links"></div>
+            <input id="search-input" class="search-input" type="search" placeholder="Filter this tab…" oninput="filterDocs(this.value)">
+        </div>
 
         <main>
-
-            <!-- ===== API TAB ===== -->
-            <div id="api" class="tab-panel active">
-                <div class="doc-hero">
-                    <div class="doc-hero-eyebrow">📡 REST API + WebSockets</div>
-                    <h1>API Reference</h1>
-                    <p>Complete endpoint reference for the Smart Cafeteria backend. Base URL:
-                        <code><a href="https://api.nkbuilds.live" target="_blank" style="color: inherit; text-decoration: none;">https://api.nkbuilds.live</a></code>
-                    </p>
-                    <div class="hero-pills">
-                        <span class="pill">🔒 JWT Auth</span><span class="pill">FastAPI</span><span
-                            class="pill">PostgreSQL</span><span class="pill">WebSockets</span><span class="pill">OpenAPI
-                            /docs</span>
+            <!-- ===== OVERVIEW TAB ===== -->
+            <section id="overview" class="tab-panel active">
+                <div class="hero">
+                    <div class="eyebrow"><span class="eyebrow-dot"></span>Live &amp; Demo-ready</div>
+                    <h1>Smart Cafeteria</h1>
+                    <p>Slot-based cafeteria pre-ordering platform for Amrita University. Students book time slots and track QR pickup tokens in Flutter; staff and admins run live queues, a walk-in POS, a 16:9 menu monitor display, and on-demand ML forecasting on React; FastAPI powers the backend over REST and WebSockets.</p>
+                    <div class="pill-row">
+                        <a class="pill primary" href="https://smart-cafeteria-app.web.app" target="_blank" rel="noopener noreferrer">Try Student Demo</a>
+                        <a class="pill" href="https://smart-cafeteria-admin.web.app" target="_blank" rel="noopener noreferrer">Try Admin Demo</a>
+                        <a class="pill" href="https://smart-cafeteria-admin.web.app/?view=menu-display" target="_blank" rel="noopener noreferrer">Monitor Display</a>
+                        <a class="pill" href="https://api.nkbuilds.live/docs" target="_blank" rel="noopener noreferrer">OpenAPI /docs</a>
                     </div>
                 </div>
 
-                <div class="info-box note"><span class="info-box-icon">ℹ️</span>
-                    <div>All <strong>🔒 protected</strong> endpoints require
-                        <code>Authorization: Bearer &lt;token&gt;</code> header. Get a token from
-                        <code>POST /auth/login</code>.
+                <div class="section">
+                    <div class="section-header">
+                        <h2>Try it live (no account needed)</h2>
+                        <span class="section-tag">read-only demo mode</span>
                     </div>
+                    <div class="grid-2">
+                        <a class="card" href="https://smart-cafeteria-app.web.app" target="_blank" rel="noopener noreferrer">
+                            <div class="card-top">
+                                <span class="card-title">Student App (Flutter Web)</span>
+                                <span class="card-meta">demo</span>
+                            </div>
+                            <p>Tap <strong>Try Demo</strong> on the login screen. Browse the real live menu, slots, and occupancy, inspect sample active pass <code>TKN-DEMO42</code>, and preview order history. Renders inside a centered iPhone frame on laptop/desktop.</p>
+                            <span class="card-link-hint">smart-cafeteria-app.web.app →</span>
+                        </a>
+
+                        <a class="card" href="https://smart-cafeteria-admin.web.app" target="_blank" rel="noopener noreferrer">
+                            <div class="card-top">
+                                <span class="card-title">Admin Panel (React + Vite)</span>
+                                <span class="card-meta">read-only</span>
+                            </div>
+                            <p>Click <strong>Try Demo (Read-only)</strong> on sign-in. Explore the collapsible hover-to-expand rail, live queues, walk-in POS, Menu/Slot managers, and on-demand ML analytics with sample datasets. All write actions stay safely blocked.</p>
+                            <span class="card-link-hint">smart-cafeteria-admin.web.app →</span>
+                        </a>
+
+                        <a class="card" href="https://smart-cafeteria-admin.web.app/?view=menu-display" target="_blank" rel="noopener noreferrer">
+                            <div class="card-top">
+                                <span class="card-title">Monitor Menu Display</span>
+                                <span class="card-meta">16:9 tv</span>
+                            </div>
+                            <p>Public digital signage board (also linked via <strong>Preview Menu</strong> in Menu Management). Includes Breakfast/Lunch/Dinner filter, Dark/Light board theme, sold-out toggle, Fullscreen mode, and 10s live auto-refresh.</p>
+                            <span class="card-link-hint">?view=menu-display →</span>
+                        </a>
+
+                        <a class="card" href="https://api.nkbuilds.live" target="_blank" rel="noopener noreferrer">
+                            <div class="card-top">
+                                <span class="card-title">Backend API (FastAPI)</span>
+                                <span class="card-meta">live</span>
+                            </div>
+                            <p>Hosted on Render behind Cloudflare DNS. Serves REST endpoints, WebSocket channels (<code>/ws/queue</code>, <code>/ws/menu</code>), Razorpay signature verification, and APScheduler background slot creation &amp; expiry jobs.</p>
+                            <span class="card-link-hint">api.nkbuilds.live →</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-header">
+                        <h2>Recent updates &amp; highlights</h2>
+                        <span class="section-tag">latest</span>
+                    </div>
+                    <div class="list">
+                        <div class="list-row">
+                            <div>
+                                <div class="list-row-title">Read-only Visitor Demo Mode on both apps</div>
+                                <div class="list-row-desc">Zero credentials required. Combines live public menu, slots, and occupancy with safe client-side sample passes, history, and analytics.</div>
+                            </div>
+                            <span class="list-row-tag">demo</span>
+                        </div>
+                        <div class="list-row">
+                            <div>
+                                <div class="list-row-title">Minimal admin shell &amp; responsive layouts</div>
+                                <div class="list-row-desc">Pure-white hairline aesthetic with hover-to-expand rail on desktop, slide-over drawer on mobile, and a centered iPhone preview for Flutter Web on desktop.</div>
+                            </div>
+                            <span class="list-row-tag">ui</span>
+                        </div>
+                        <div class="list-row">
+                            <div>
+                                <div class="list-row-title">Monitor Menu Display &amp; on-demand Analytics</div>
+                                <div class="list-row-desc">Standalone 16:9 canteen monitor preview in a new tab; Analytics tabs now load only when clicking <strong>Get Analytics</strong>, <strong>Get Planning</strong>, or <strong>Get Report</strong>.</div>
+                            </div>
+                            <span class="list-row-tag">features</span>
+                        </div>
+                        <div class="list-row">
+                            <div>
+                                <div class="list-row-title">Unified branding &amp; typography</div>
+                                <div class="list-row-desc">Renamed to <strong>Smart Cafeteria</strong> across Web, Android, iOS, and Admin, bundled self-hosted <strong>Helvetica Neue</strong> with system <code>₹</code> fallback, and switched to the circular monoline <code>SC</code> mark.</div>
+                            </div>
+                            <span class="list-row-tag">brand</span>
+                        </div>
+                        <div class="list-row">
+                            <div>
+                                <div class="list-row-title">Auth, payment &amp; stability hardening</div>
+                                <div class="list-row-desc">Enforced env-only <code>SECRET_KEY</code>, explicit <code>JWTError</code> handling, row-locked <code>PENDING</code>-only <code>confirm_payment</code>, automatic <code>401</code> expiry redirect on both clients, and fixed polling/WebSocket timer leaks.</div>
+                            </div>
+                            <span class="list-row-tag">security</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== API TAB ===== -->
+            <section id="api" class="tab-panel">
+                <div class="hero">
+                    <div class="eyebrow">REST API + WebSockets</div>
+                    <h1>API Reference</h1>
+                    <p>Complete endpoint reference for the Smart Cafeteria backend. Base URL:
+                        <code><a href="https://api.nkbuilds.live" target="_blank" rel="noopener noreferrer">https://api.nkbuilds.live</a></code>
+                    </p>
+                    <div class="pill-row">
+                        <span class="pill accent">JWT Bearer Auth</span>
+                        <span class="pill">FastAPI</span>
+                        <span class="pill">PostgreSQL</span>
+                        <span class="pill">WebSockets</span>
+                        <a class="pill" href="https://api.nkbuilds.live/docs" target="_blank" rel="noopener noreferrer">OpenAPI /docs</a>
+                    </div>
+                </div>
+
+                <div class="callout accent">
+                    All protected endpoints require <code>Authorization: Bearer &lt;token&gt;</code>. Student JWTs expire after 24 hours; both web clients validate expiry locally and redirect to sign-in on <code>401</code>.
                 </div>
 
                 <!-- AUTH -->
                 <div class="section" id="s-auth">
                     <div class="section-header">
-                        <div class="section-icon">🔐</div>
                         <h2>Authentication <code>/auth</code></h2>
-                        <span class="section-tag">9 endpoints</span>
+                        <span class="section-tag">10 endpoints</span>
                     </div>
 
                     <div class="endpoint-card">
                         <div class="endpoint-header" onclick="toggle(this)">
-                            <span class="method-badge method-post">POST</span>
+                            <span class="method post">POST</span>
                             <span class="endpoint-path">/auth/send-otp</span>
-                            <span class="endpoint-desc">Send OTP to college email</span>
+                            <span class="endpoint-desc">Send 6-digit OTP to college email</span>
                         </div>
                         <div class="endpoint-body">
-                            <div class="endpoint-section-label">Request Body</div>
-                            <pre><code><span class="json-key">"email"</span>: <span class="json-str">"cb.sc.u4cse23001@cb.students.amrita.edu"</span>,
-<span class="json-key">"purpose"</span>: <span class="json-str">"REGISTER"</span>  <span class="cmt">// or "RESET_PASSWORD"</span></code></pre>
-                            <div class="endpoint-section-label">Response</div>
+                            <div class="label">Request Body</div>
+                            <pre><code>{ <span class="json-key">"email"</span>: <span class="json-str">"cb.sc.u4cse23001@cb.students.amrita.edu"</span>, <span class="json-key">"purpose"</span>: <span class="json-str">"REGISTER"</span> }</code></pre>
+                            <div class="label">Response</div>
                             <pre><code>{ <span class="json-key">"message"</span>: <span class="json-str">"OTP sent successfully"</span> }</code></pre>
                         </div>
                     </div>
 
                     <div class="endpoint-card">
                         <div class="endpoint-header" onclick="toggle(this)">
-                            <span class="method-badge method-post">POST</span>
+                            <span class="method post">POST</span>
                             <span class="endpoint-path">/auth/verify-otp</span>
-                            <span class="endpoint-desc">Verify a 6-digit OTP</span>
+                            <span class="endpoint-desc">Verify 6-digit OTP</span>
                         </div>
                         <div class="endpoint-body">
-                            <div class="endpoint-section-label">Request Body</div>
                             <pre><code>{ <span class="json-key">"email"</span>: <span class="json-str">"..."</span>, <span class="json-key">"otp"</span>: <span class="json-str">"482910"</span> }</code></pre>
-                            <div class="endpoint-section-label">Response</div>
-                            <pre><code>{ <span class="json-key">"message"</span>: <span class="json-str">"OTP verified"</span> }</code></pre>
                         </div>
                     </div>
 
                     <div class="endpoint-card">
                         <div class="endpoint-header" onclick="toggle(this)">
-                            <span class="method-badge method-post">POST</span>
+                            <span class="method post">POST</span>
                             <span class="endpoint-path">/auth/register/complete</span>
                             <span class="endpoint-desc">Complete student registration</span>
                         </div>
                         <div class="endpoint-body">
-                            <div class="endpoint-section-label">Request Body</div>
                             <pre><code>{ <span class="json-key">"email"</span>: <span class="json-str">"..."</span>, <span class="json-key">"otp"</span>: <span class="json-str">"482910"</span>, <span class="json-key">"name"</span>: <span class="json-str">"Arjun Kumar"</span>,
-  <span class="json-key">"password"</span>: <span class="json-str">"securePass123"</span>, <span class="json-key">"confirm_password"</span>: <span class="json-str">"securePass123"</span> }</code></pre>
-                            <div class="endpoint-section-label">Response</div>
-                            <pre><code>{ <span class="json-key">"message"</span>: <span class="json-str">"Registration successful. Please login."</span> }</code></pre>
+  <span class="json-key">"password"</span>: <span class="json-str">"..."</span>, <span class="json-key">"confirm_password"</span>: <span class="json-str">"..."</span> }</code></pre>
                         </div>
                     </div>
 
                     <div class="endpoint-card">
                         <div class="endpoint-header" onclick="toggle(this)">
-                            <span class="method-badge method-post">POST</span>
+                            <span class="method post">POST</span>
                             <span class="endpoint-path">/auth/login</span>
-                            <span class="endpoint-desc">Login — returns JWT token</span>
+                            <span class="endpoint-desc">Student / faculty login (returns JWT)</span>
                         </div>
                         <div class="endpoint-body">
-                            <div class="endpoint-section-label">Request Body</div>
-                            <pre><code>{ <span class="json-key">"email"</span>: <span class="json-str">"cb.sc.u4cse23001@cb.students.amrita.edu"</span>, <span class="json-key">"password"</span>: <span class="json-str">"securePass123"</span> }</code></pre>
-                            <div class="endpoint-section-label">Response</div>
                             <pre><code>{ <span class="json-key">"access_token"</span>: <span class="json-str">"eyJhbGci..."</span>, <span class="json-key">"token_type"</span>: <span class="json-str">"bearer"</span>,
   <span class="json-key">"student_name"</span>: <span class="json-str">"Arjun Kumar"</span>, <span class="json-key">"register_no"</span>: <span class="json-str">"u4cse23001"</span>,
   <span class="json-key">"email"</span>: <span class="json-str">"..."</span>, <span class="json-key">"role"</span>: <span class="json-str">"student"</span> }</code></pre>
@@ -184,74 +233,77 @@
 
                     <div class="endpoint-card">
                         <div class="endpoint-header" onclick="toggle(this)">
-                            <span class="method-badge method-post">POST</span>
+                            <span class="method post">POST</span>
                             <span class="endpoint-path">/auth/admin/login</span>
-                            <span class="endpoint-desc">Admin / Staff login</span>
+                            <span class="endpoint-desc">Admin / staff JWT login</span>
                         </div>
                         <div class="endpoint-body">
-                            <div class="info-box warn"><span class="info-box-icon">⚠️</span>
-                                <div>Use <code>admin@amrita.edu / admin123</code> for admin ·
-                                    <code>staff@amrita.edu / staff123</code> for kitchen staff
-                                </div>
+                            <div class="callout warn">
+                                Credentials are configured exclusively via backend environment variables (<code>ADMIN_EMAIL</code>, <code>ADMIN_PASSWORD</code>, <code>STAFF_EMAIL</code>, <code>STAFF_PASSWORD</code>). Never commit real credentials to docs or source.
                             </div>
-                            <div class="endpoint-section-label">Response</div>
                             <pre><code>{ <span class="json-key">"access_token"</span>: <span class="json-str">"eyJ..."</span>, <span class="json-key">"role"</span>: <span class="json-str">"admin"</span>, <span class="json-key">"username"</span>: <span class="json-str">"Administrator"</span> }</code></pre>
                         </div>
                     </div>
 
                     <div class="endpoint-card">
                         <div class="endpoint-header" onclick="toggle(this)">
-                            <span class="method-badge method-post">POST</span>
+                            <span class="method post">POST</span>
                             <span class="endpoint-path">/auth/qr-login</span>
-                            <span class="endpoint-desc">Login via Amrita ID Card QR scan</span>
+                            <span class="endpoint-desc">Login via Amrita ID card QR scan</span>
                         </div>
                         <div class="endpoint-body">
-                            <div class="endpoint-section-label">Request Body</div>
                             <pre><code>{ <span class="json-key">"qr_code"</span>: <span class="json-str">"CB.SC.U4CSE23523"</span> }</code></pre>
-                            <div class="endpoint-section-label">Response (existing user)</div>
-                            <pre><code>{ <span class="json-key">"status"</span>: <span class="json-str">"LOGIN_SUCCESS"</span>, <span class="json-key">"access_token"</span>: <span class="json-str">"eyJ..."</span>, <span class="json-key">"role"</span>: <span class="json-str">"student"</span> }</code></pre>
-                            <div class="endpoint-section-label">Response (new user)</div>
-                            <pre><code>{ <span class="json-key">"status"</span>: <span class="json-str">"OTP_SENT"</span>, <span class="json-key">"message"</span>: <span class="json-str">"OTP sent to email to register."</span> }</code></pre>
                         </div>
                     </div>
 
                     <div class="endpoint-card">
                         <div class="endpoint-header" onclick="toggle(this)">
-                            <span class="method-badge method-get">GET</span>
+                            <span class="method get">GET</span>
                             <span class="endpoint-path">/auth/me</span>
+                            <span class="auth-tag">Auth</span>
                             <span class="endpoint-desc">Get logged-in student profile</span>
-                            <span class="auth-badge">🔒 Auth</span>
                         </div>
                         <div class="endpoint-body">
                             <pre><code>{ <span class="json-key">"id"</span>: <span class="json-num">1</span>, <span class="json-key">"name"</span>: <span class="json-str">"Arjun Kumar"</span>, <span class="json-key">"email"</span>: <span class="json-str">"..."</span>,
-  <span class="json-key">"register_no"</span>: <span class="json-str">"u4cse23001"</span>, <span class="json-key">"phone"</span>: <span class="json-str">"9876543210"</span>,
-  <span class="json-key">"course"</span>: <span class="json-str">"B.Tech CSE"</span>, <span class="json-key">"batch"</span>: <span class="json-str">"2023-2027"</span>, <span class="json-key">"role"</span>: <span class="json-str">"student"</span> }</code></pre>
+  <span class="json-key">"register_no"</span>: <span class="json-str">"u4cse23001"</span>, <span class="json-key">"course"</span>: <span class="json-str">"B.Tech CSE"</span>, <span class="json-key">"batch"</span>: <span class="json-str">"2023-2027"</span> }</code></pre>
                         </div>
                     </div>
 
                     <div class="endpoint-card">
                         <div class="endpoint-header" onclick="toggle(this)">
-                            <span class="method-badge method-put">PUT</span>
+                            <span class="method put">PUT</span>
                             <span class="endpoint-path">/auth/profile</span>
-                            <span class="endpoint-desc">Update student profile</span>
-                            <span class="auth-badge">🔒 Auth</span>
+                            <span class="auth-tag">Auth</span>
+                            <span class="endpoint-desc">Update profile &amp; Supabase avatar URL</span>
                         </div>
                         <div class="endpoint-body">
                             <pre><code>{ <span class="json-key">"name"</span>: <span class="json-str">"Arjun K."</span>, <span class="json-key">"phone"</span>: <span class="json-str">"9876543210"</span>,
   <span class="json-key">"course"</span>: <span class="json-str">"B.Tech CSE"</span>, <span class="json-key">"batch"</span>: <span class="json-str">"2023-2027"</span>,
-  <span class="json-key">"profile_image"</span>: <span class="json-str">"https://blob.core.windows.net/..."</span> }</code></pre>
+  <span class="json-key">"profile_image"</span>: <span class="json-str">"https://&lt;project&gt;.supabase.co/storage/v1/object/public/profile-images/..."</span> }</code></pre>
                         </div>
                     </div>
 
                     <div class="endpoint-card">
                         <div class="endpoint-header" onclick="toggle(this)">
-                            <span class="method-badge method-post">POST</span>
+                            <span class="method post">POST</span>
+                            <span class="endpoint-path">/auth/contact</span>
+                            <span class="auth-tag">Auth</span>
+                            <span class="endpoint-desc">Submit student support query</span>
+                        </div>
+                        <div class="endpoint-body">
+                            <pre><code>{ <span class="json-key">"query_text"</span>: <span class="json-str">"Need help with order refund"</span> }</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="endpoint-card">
+                        <div class="endpoint-header" onclick="toggle(this)">
+                            <span class="method post">POST</span>
                             <span class="endpoint-path">/auth/reset-password/complete</span>
                             <span class="endpoint-desc">Reset password via OTP</span>
                         </div>
                         <div class="endpoint-body">
                             <pre><code>{ <span class="json-key">"email"</span>: <span class="json-str">"..."</span>, <span class="json-key">"otp"</span>: <span class="json-str">"293847"</span>,
-  <span class="json-key">"new_password"</span>: <span class="json-str">"newPass456"</span>, <span class="json-key">"confirm_password"</span>: <span class="json-str">"newPass456"</span> }</code></pre>
+  <span class="json-key">"new_password"</span>: <span class="json-str">"..."</span>, <span class="json-key">"confirm_password"</span>: <span class="json-str">"..."</span> }</code></pre>
                         </div>
                     </div>
                 </div>
@@ -259,247 +311,98 @@
                 <!-- MENU -->
                 <div class="section" id="s-menu">
                     <div class="section-header">
-                        <div class="section-icon">🍽️</div>
                         <h2>Menu <code>/menu</code></h2>
                         <span class="section-tag">4 endpoints</span>
                     </div>
                     <div class="table-wrap">
                         <table>
-                            <thead>
-                                <tr>
-                                    <th>Method</th>
-                                    <th>Path</th>
-                                    <th>Description</th>
-                                </tr>
-                            </thead>
+                            <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
                             <tbody>
-                                <tr>
-                                    <td><span class="method-badge method-get">GET</span></td>
-                                    <td><code>/menu</code></td>
-                                    <td>Fetch menu items. Filter by <code>slot_time=HH:MM</code> (auto-selects
-                                        Breakfast/Lunch/Dinner items)</td>
-                                </tr>
-                                <tr>
-                                    <td><span class="method-badge method-post">POST</span></td>
-                                    <td><code>/menu</code></td>
-                                    <td>Create a new menu item (Admin)</td>
-                                </tr>
-                                <tr>
-                                    <td><span class="method-badge method-put">PUT</span></td>
-                                    <td><code>/menu/{id}</code></td>
-                                    <td>Update menu item (Admin)</td>
-                                </tr>
-                                <tr>
-                                    <td><span class="method-badge method-del">DEL</span></td>
-                                    <td><code>/menu/{id}</code></td>
-                                    <td>Delete menu item (Admin)</td>
-                                </tr>
+                                <tr><td><span class="method get">GET</span></td><td><code>/menu</code></td><td>Public menu list. Supports <code>available_only</code> and <code>slot_time=HH:MM</code> meal filtering.</td></tr>
+                                <tr><td><span class="method post">POST</span></td><td><code>/menu</code></td><td>Create menu item (Admin)</td></tr>
+                                <tr><td><span class="method put">PUT</span></td><td><code>/menu/{id}</code></td><td>Update menu item (Admin)</td></tr>
+                                <tr><td><span class="method del">DEL</span></td><td><code>/menu/{id}</code></td><td>Delete menu item (Admin)</td></tr>
                             </tbody>
                         </table>
                     </div>
-                    <div class="endpoint-section-label" style="margin-top:14px">GET /menu Response</div>
-                    <pre><code>[{ <span class="json-key">"id"</span>: <span class="json-num">1</span>, <span class="json-key">"name"</span>: <span class="json-str">"Samosa"</span>, <span class="json-key">"price"</span>: <span class="json-num">15.0</span>, <span class="json-key">"category"</span>: <span class="json-str">"SNACKS"</span>,
-   <span class="json-key">"meal_types"</span>: [<span class="json-str">"ALL_DAY"</span>], <span class="json-key">"is_available"</span>: <span class="json-bool">true</span>, <span class="json-key">"quantity"</span>: <span class="json-num">50</span> }]</code></pre>
                 </div>
 
                 <!-- SLOTS -->
                 <div class="section" id="s-slots">
                     <div class="section-header">
-                        <div class="section-icon">📅</div>
                         <h2>Slots <code>/slots</code></h2>
                         <span class="section-tag">4 endpoints</span>
                     </div>
                     <div class="table-wrap">
                         <table>
-                            <thead>
-                                <tr>
-                                    <th>Method</th>
-                                    <th>Path</th>
-                                    <th>Description</th>
-                                </tr>
-                            </thead>
+                            <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
                             <tbody>
-                                <tr>
-                                    <td><span class="method-badge method-get">GET</span></td>
-                                    <td><code>/slots/available?target_date=YYYY-MM-DD</code></td>
-                                    <td>Get available slots with remaining capacity</td>
-                                </tr>
-                                <tr>
-                                    <td><span class="method-badge method-post">POST</span></td>
-                                    <td><code>/slots</code></td>
-                                    <td>Create time slot (Admin)</td>
-                                </tr>
-                                <tr>
-                                    <td><span class="method-badge method-put">PUT</span></td>
-                                    <td><code>/slots/{id}</code></td>
-                                    <td>Update slot</td>
-                                </tr>
-                                <tr>
-                                    <td><span class="method-badge method-del">DEL</span></td>
-                                    <td><code>/slots/{id}</code></td>
-                                    <td>Delete slot</td>
-                                </tr>
+                                <tr><td><span class="method get">GET</span></td><td><code>/slots/available?target_date=YYYY-MM-DD</code></td><td>Public available time slots with remaining capacity</td></tr>
+                                <tr><td><span class="method post">POST</span></td><td><code>/slots</code></td><td>Create time slot (Admin)</td></tr>
+                                <tr><td><span class="method put">PUT</span></td><td><code>/slots/{id}</code></td><td>Update slot (Admin)</td></tr>
+                                <tr><td><span class="method del">DEL</span></td><td><code>/slots/{id}</code></td><td>Delete slot (Admin)</td></tr>
                             </tbody>
                         </table>
                     </div>
-                    <pre><code><span class="cmt">// GET /slots/available?target_date=2025-03-10</span>
-[{ <span class="json-key">"id"</span>: <span class="json-num">1</span>, <span class="json-key">"start_time"</span>: <span class="json-str">"12:00"</span>, <span class="json-key">"end_time"</span>: <span class="json-str">"12:30"</span>,
-   <span class="json-key">"capacity"</span>: <span class="json-num">50</span>, <span class="json-key">"remaining_capacity"</span>: <span class="json-num">23</span>, <span class="json-key">"date"</span>: <span class="json-str">"2025-03-10"</span> }]</code></pre>
                 </div>
 
                 <!-- ORDERS -->
                 <div class="section" id="s-orders">
                     <div class="section-header">
-                        <div class="section-icon">🛒</div>
                         <h2>Orders <code>/orders</code></h2>
-                        <span class="section-tag">6 endpoints</span>
+                        <span class="section-tag">7 endpoints</span>
                     </div>
                     <div class="table-wrap">
                         <table>
-                            <thead>
-                                <tr>
-                                    <th>Method</th>
-                                    <th>Path</th>
-                                    <th>Auth</th>
-                                    <th>Description</th>
-                                </tr>
-                            </thead>
+                            <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Description</th></tr></thead>
                             <tbody>
-                                <tr>
-                                    <td><span class="method-badge method-post">POST</span></td>
-                                    <td><code>/orders</code></td>
-                                    <td>🔒</td>
-                                    <td>Create pre-order (slot + items)</td>
-                                </tr>
-                                <tr>
-                                    <td><span class="method-badge method-post">POST</span></td>
-                                    <td><code>/orders/walk-in</code></td>
-                                    <td>—</td>
-                                    <td>Walk-in order for admin/staff counter</td>
-                                </tr>
-                                <tr>
-                                    <td><span class="method-badge method-get">GET</span></td>
-                                    <td><code>/orders/my</code></td>
-                                    <td>🔒</td>
-                                    <td>All orders for logged-in student</td>
-                                </tr>
-                                <tr>
-                                    <td><span class="method-badge method-get">GET</span></td>
-                                    <td><code>/orders/{id}</code></td>
-                                    <td>🔒</td>
-                                    <td>Specific order details</td>
-                                </tr>
-                                <tr>
-                                    <td><span class="method-badge method-post">POST</span></td>
-                                    <td><code>/orders/{id}/pay</code></td>
-                                    <td>🔒</td>
-                                    <td>Confirm Razorpay payment</td>
-                                </tr>
-                                <tr>
-                                    <td><span class="method-badge method-del">DEL</span></td>
-                                    <td><code>/orders/{id}/cancel</code></td>
-                                    <td>🔒</td>
-                                    <td>Cancel order</td>
-                                </tr>
+                                <tr><td><span class="method post">POST</span></td><td><code>/orders</code></td><td>Student</td><td>Create pre-order with row-locked stock/capacity checks</td></tr>
+                                <tr><td><span class="method post">POST</span></td><td><code>/orders/{id}/razorpay-order</code></td><td>Student</td><td>Create server-side Razorpay order ID for signature verification</td></tr>
+                                <tr><td><span class="method post">POST</span></td><td><code>/orders/{id}/pay</code></td><td>Student</td><td>Verify HMAC-SHA256 Razorpay signature (row-locked, <code>PENDING</code> only) &amp; issue token</td></tr>
+                                <tr><td><span class="method post">POST</span></td><td><code>/orders/walk-in</code></td><td>Admin</td><td>Create walk-in counter order and generate <code>W-xxx</code> token</td></tr>
+                                <tr><td><span class="method get">GET</span></td><td><code>/orders/my</code></td><td>Student</td><td>List orders for logged-in student</td></tr>
+                                <tr><td><span class="method get">GET</span></td><td><code>/orders/{id}</code></td><td>Student</td><td>Order details (owner-scoped)</td></tr>
+                                <tr><td><span class="method del">DEL</span></td><td><code>/orders/{id}/cancel</code></td><td>Student</td><td>Cancel <code>PENDING</code> order and restore stock/capacity</td></tr>
                             </tbody>
                         </table>
                     </div>
-                    <div class="endpoint-section-label" style="margin-top:14px">POST /orders Request</div>
-                    <pre><code>{ <span class="json-key">"slot_id"</span>: <span class="json-num">1</span>, <span class="json-key">"items"</span>: [{ <span class="json-key">"menu_item_id"</span>: <span class="json-num">1</span>, <span class="json-key">"quantity"</span>: <span class="json-num">2</span> }] }</code></pre>
                 </div>
 
                 <!-- TOKENS -->
                 <div class="section" id="s-tokens">
                     <div class="section-header">
-                        <div class="section-icon">🏷️</div>
                         <h2>Tokens <code>/tokens</code></h2>
                         <span class="section-tag">5 endpoints</span>
                     </div>
                     <div class="table-wrap">
                         <table>
-                            <thead>
-                                <tr>
-                                    <th>Method</th>
-                                    <th>Path</th>
-                                    <th>Description</th>
-                                </tr>
-                            </thead>
+                            <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
                             <tbody>
-                                <tr>
-                                    <td><span class="method-badge method-get">GET</span></td>
-                                    <td><code>/tokens/{id}</code></td>
-                                    <td>Token details + queue position + wait time</td>
-                                </tr>
-                                <tr>
-                                    <td><span class="method-badge method-get">GET</span></td>
-                                    <td><code>/tokens/order/{order_id}</code></td>
-                                    <td>Token linked to an order</td>
-                                </tr>
-                                <tr>
-                                    <td><span class="method-badge method-get">GET</span></td>
-                                    <td><code>/tokens/pending/all</code></td>
-                                    <td>All pending tokens</td>
-                                </tr>
-                                <tr>
-                                    <td><span class="method-badge method-post">POST</span></td>
-                                    <td><code>/tokens/{id}/arrive</code></td>
-                                    <td>Mark token as ARRIVED (QR scanned)</td>
-                                </tr>
-                                <tr>
-                                    <td><span class="method-badge method-post">POST</span></td>
-                                    <td><code>/tokens/arrive-by-number</code></td>
-                                    <td>Mark arrived by token number string</td>
-                                </tr>
+                                <tr><td><span class="method get">GET</span></td><td><code>/tokens/{id}</code></td><td>Token details, queue position, and estimated wait</td></tr>
+                                <tr><td><span class="method get">GET</span></td><td><code>/tokens/order/{order_id}</code></td><td>Token linked to an order</td></tr>
+                                <tr><td><span class="method get">GET</span></td><td><code>/tokens/pending/all</code></td><td>All pending tokens</td></tr>
+                                <tr><td><span class="method post">POST</span></td><td><code>/tokens/{id}/arrive</code></td><td>Mark token <code>ARRIVED</code></td></tr>
+                                <tr><td><span class="method post">POST</span></td><td><code>/tokens/arrive-by-number</code></td><td>Mark arrived by token string (QR scanner)</td></tr>
                             </tbody>
                         </table>
                     </div>
-                    <pre><code><span class="cmt">// GET /tokens/18</span>
-{ <span class="json-key">"id"</span>: <span class="json-num">18</span>, <span class="json-key">"token_number"</span>: <span class="json-str">"T-204"</span>, <span class="json-key">"status"</span>: <span class="json-str">"ARRIVED"</span>,
-  <span class="json-key">"position_in_queue"</span>: <span class="json-num">3</span>, <span class="json-key">"estimated_wait_minutes"</span>: <span class="json-num">6</span> }</code></pre>
                 </div>
 
                 <!-- QUEUE -->
                 <div class="section" id="s-queue">
                     <div class="section-header">
-                        <div class="section-icon">🚶</div>
                         <h2>Queue <code>/queue</code></h2>
                         <span class="section-tag">5 endpoints</span>
                     </div>
                     <div class="table-wrap">
                         <table>
-                            <thead>
-                                <tr>
-                                    <th>Method</th>
-                                    <th>Path</th>
-                                    <th>Description</th>
-                                </tr>
-                            </thead>
+                            <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
                             <tbody>
-                                <tr>
-                                    <td><span class="method-badge method-get">GET</span></td>
-                                    <td><code>/queue/status</code></td>
-                                    <td>Queue count + wait + active tokens list</td>
-                                </tr>
-                                <tr>
-                                    <td><span class="method-badge method-get">GET</span></td>
-                                    <td><code>/queue/pending</code></td>
-                                    <td>Tokens awaiting student arrival</td>
-                                </tr>
-                                <tr>
-                                    <td><span class="method-badge method-get">GET</span></td>
-                                    <td><code>/queue/arrived?category=SNACKS</code></td>
-                                    <td>Active tokens (optional category filter)</td>
-                                </tr>
-                                <tr>
-                                    <td><span class="method-badge method-get">GET</span></td>
-                                    <td><code>/queue/served</code></td>
-                                    <td>Last 50 served tokens</td>
-                                </tr>
-                                <tr>
-                                    <td><span class="method-badge method-post">POST</span></td>
-                                    <td><code>/queue/serve/{token_id}?category=</code></td>
-                                    <td>Mark items served (partial or full)</td>
-                                </tr>
+                                <tr><td><span class="method get">GET</span></td><td><code>/queue/status</code></td><td>Public live queue count &amp; wait estimate</td></tr>
+                                <tr><td><span class="method get">GET</span></td><td><code>/queue/pending</code></td><td>Paid tokens awaiting student arrival</td></tr>
+                                <tr><td><span class="method get">GET</span></td><td><code>/queue/arrived?category=</code></td><td>Active tokens (optional station filter)</td></tr>
+                                <tr><td><span class="method get">GET</span></td><td><code>/queue/served</code></td><td>Recently served tokens</td></tr>
+                                <tr><td><span class="method post">POST</span></td><td><code>/queue/serve/{token_id}?category=</code></td><td>Mark items served (partial or full)</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -508,607 +411,258 @@
                 <!-- WEBSOCKETS -->
                 <div class="section" id="s-ws">
                     <div class="section-header">
-                        <div class="section-icon">🌐</div>
                         <h2>WebSockets <code>/ws</code></h2>
+                        <span class="section-tag">2 channels</span>
                     </div>
-                    <div class="info-box tip"><span class="info-box-icon">💡</span>
-                        <div>Connect to <code>wss://…/ws/queue</code> or <code>wss://…/ws/menu</code> for real-time
-                            events. No auth required.</div>
-                    </div>
+                    <div class="callout">Connect to <code>wss://api.nkbuilds.live/ws/queue</code> or <code>wss://api.nkbuilds.live/ws/menu</code> for live updates. The backend runs a single instance with in-process WebSocket state.</div>
                     <div class="table-wrap">
                         <table>
-                            <thead>
-                                <tr>
-                                    <th>Event Type</th>
-                                    <th>Channel</th>
-                                    <th>Trigger</th>
-                                </tr>
-                            </thead>
+                            <thead><tr><th>Event</th><th>Channel</th><th>Trigger</th></tr></thead>
                             <tbody>
-                                <tr>
-                                    <td><code>queue_update</code></td>
-                                    <td>queue</td>
-                                    <td>New pre-order placed</td>
-                                </tr>
-                                <tr>
-                                    <td><code>token_arrived</code></td>
-                                    <td>queue</td>
-                                    <td>Student scanned QR at counter</td>
-                                </tr>
-                                <tr>
-                                    <td><code>token_served</code></td>
-                                    <td>queue</td>
-                                    <td>Token fully served</td>
-                                </tr>
-                                <tr>
-                                    <td><code>menu_update</code></td>
-                                    <td>menu</td>
-                                    <td>Stock quantity changed</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="endpoint-section-label" style="margin-top:14px">Error Codes</div>
-                    <div class="table-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Code</th>
-                                    <th>Meaning</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td><code>400</code></td>
-                                    <td>Bad Request — invalid input</td>
-                                </tr>
-                                <tr>
-                                    <td><code>401</code></td>
-                                    <td>Unauthorized — invalid / expired token</td>
-                                </tr>
-                                <tr>
-                                    <td><code>403</code></td>
-                                    <td>Forbidden — inactive account or wrong role</td>
-                                </tr>
-                                <tr>
-                                    <td><code>404</code></td>
-                                    <td>Resource not found</td>
-                                </tr>
-                                <tr>
-                                    <td><code>409</code></td>
-                                    <td>Conflict — e.g. deleting item linked to orders</td>
-                                </tr>
-                                <tr>
-                                    <td><code>422</code></td>
-                                    <td>Validation Error — wrong field types or missing fields</td>
-                                </tr>
+                                <tr><td><code>queue_update</code></td><td>queue</td><td>Order or queue state changed</td></tr>
+                                <tr><td><code>token_arrived</code></td><td>queue</td><td>Student checked in via QR scanner</td></tr>
+                                <tr><td><code>token_served</code></td><td>queue</td><td>Token served at station</td></tr>
+                                <tr><td><code>menu_update</code></td><td>menu</td><td>Stock or menu item updated</td></tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
-            </div>
-            <!-- END API TAB -->
+            </section>
 
-            <!-- ===== USER TAB ===== -->
-            <div id="user" class="tab-panel">
-                <div class="doc-hero">
-                    <div class="doc-hero-eyebrow">👤 App & Web Guides</div>
-                    <h1>User Documentation</h1>
-                    <p>Role-based instructions for students, kitchen staff, and cafeteria administrators.</p>
+            <!-- ===== USER GUIDES TAB ===== -->
+            <section id="user" class="tab-panel">
+                <div class="hero">
+                    <div class="eyebrow">User Guides</div>
+                    <h1>Role-Based Guides</h1>
+                    <p>Step-by-step workflows for students, visitors, kitchen staff, and administrators.</p>
                 </div>
 
-                <div class="role-cards">
-                    <div class="role-card student" onclick="scrollToId('u-student')">
-                        <div class="role-card-icon">🎓</div>
-                        <h3>Student</h3>
-                        <p>Mobile app flow: Register, login via QR, pre-order food, track queue position, and collect
-                            orders.</p>
-                    </div>
-                    <div class="role-card staff" onclick="scrollToId('u-staff')">
-                        <div class="role-card-icon">👨‍🍳</div>
-                        <h3>Kitchen Staff</h3>
-                        <p>Admin panel counter view: Scan ID cards, process walk-in orders, and serve food at stations.
-                        </p>
-                    </div>
-                    <div class="role-card admin" onclick="scrollToId('u-admin')">
-                        <div class="role-card-icon">🛠️</div>
-                        <h3>Administrator</h3>
-                        <p>Total platform control: Menu & slot management, ML demand analytics, and viewing contact
-                            queries.</p>
-                    </div>
+                <div class="grid-3" style="margin-bottom: 32px;">
+                    <a class="card" onclick="scrollToId('u-student')">
+                        <div class="card-title">Student &amp; Visitor</div>
+                        <p style="margin-top:6px;">Browse menu, try Demo Mode, book pickup slots, pay via Razorpay, and track your QR token.</p>
+                    </a>
+                    <a class="card" onclick="scrollToId('u-staff')">
+                        <div class="card-title">Kitchen Staff</div>
+                        <p style="margin-top:6px;">Scan arrival QR codes, process walk-in POS orders, and serve tokens per station.</p>
+                    </a>
+                    <a class="card" onclick="scrollToId('u-admin')">
+                        <div class="card-title">Administrator</div>
+                        <p style="margin-top:6px;">Manage menu &amp; slots, launch the 16:9 monitor display, and run on-demand ML analytics.</p>
+                    </a>
                 </div>
 
                 <div class="section" id="u-student">
-                    <div class="section-header">
-                        <h2>🎓 Student Guide (Flutter Mobile App)</h2>
-                    </div>
-                    <div class="endpoint-section-label">1. Registration & Login</div>
+                    <div class="section-header"><h2>Student Guide (Flutter Mobile &amp; Web)</h2></div>
                     <ul class="steps">
-                        <li><span class="step-num">1</span>Open the Smart Cafeteria app and register with your Amrita
-                            college email.</li>
-                        <li><span class="step-num">2</span>Verify the 6-digit OTP sent to your email and set a password.
-                        </li>
-                        <li><span class="step-num">3</span>Login manually or use "Scan ID Card QR" for instant login.
-                        </li>
-                    </ul>
-
-                    <div class="endpoint-section-label" style="margin-top:24px">2. Ordering Food & Tracking</div>
-                    <ul class="steps">
-                        <li><span class="step-num">1</span>Tap "Order Now" to select an available time slot for your
-                            meal.</li>
-                        <li><span class="step-num">2</span>Browse items (Breakfast/Lunch/Dinner filter automatically
-                            applies) and build cart.</li>
-                        <li><span class="step-num">3</span>Confirm order & pay via digital gateway. See status change to
-                            PAID.</li>
-                        <li><span class="step-num">4</span>App generates your Token number + QR code showing live queue
-                            position & wait time.</li>
-                        <li><span class="step-num">5</span>Show your QR at the counter to mark ARRIVED and move into the
-                            active queue.</li>
-                        <li><span class="step-num">6</span>Collect your food when notified token is SERVED.</li>
+                        <li><span class="step-num">1</span><strong>Sign in or Try Demo:</strong> Register with your Amrita email + 6-digit OTP, sign in normally, or tap <strong>Try Demo</strong> to explore with live menu/slots and sample orders (<code>TKN-DEMO42</code>).</li>
+                        <li><span class="step-num">2</span><strong>Home Dashboard:</strong> Check live cafeteria occupancy, jump to <strong>Choose Slot</strong> or <strong>View Menu</strong>, and track your soonest upcoming pass right inside the <strong>Active Pass</strong> card.</li>
+                        <li><span class="step-num">3</span><strong>View Menu vs. Slot Ordering:</strong> Opening Menu without a slot shows a <em>Choose a slot to add items</em> banner. Once a slot is picked, add items and tap the top AppBar cart icon with badge count.</li>
+                        <li><span class="step-num">4</span><strong>Checkout &amp; Payment:</strong> Confirm your order and pay via Razorpay (native sheet on mobile, checkout.js modal on web). Payment signatures are verified server-side before issuing a token.</li>
+                        <li><span class="step-num">5</span><strong>Pickup Token:</strong> Present your <code>TKN-...</code> QR code at the counter to mark <code>ARRIVED</code> and watch live updates until <code>SERVED</code>.</li>
                     </ul>
                 </div>
 
                 <div class="section" id="u-staff">
-                    <div class="section-header">
-                        <h2>👨‍🍳 Kitchen Staff Guide (Counter Panel)</h2>
-                    </div>
+                    <div class="section-header"><h2>Kitchen Staff Guide</h2></div>
                     <ul class="steps">
-                        <li><span class="step-num">1</span>Login to the web panel using <code>staff@amrita.edu</code>.
-                        </li>
-                        <li><span class="step-num">2</span><strong>Scan Student QR:</strong> Click QR Scanner to mark
-                            pre-orders as arrived.</li>
-                        <li><span class="step-num">3</span><strong>Walk-In Orders:</strong> Generate a W-xxx token
-                            instantly for students with no pre-order.</li>
-                        <li><span class="step-num">4</span><strong>Station Serving:</strong> Use station filters
-                            (Snacks/Beverages/Main) and click 'Serve' when food is handed over.</li>
+                        <li><span class="step-num">1</span><strong>Navigation:</strong> Hover the slim left icon rail on desktop (or click the bottom pin icon) to show labels; on phones/tablets tap the top-left menu button.</li>
+                        <li><span class="step-num">2</span><strong>Pending Orders &amp; Kitchen View:</strong> View Today vs. Tomorrow pre-orders and aggregated item preparation quantities.</li>
+                        <li><span class="step-num">3</span><strong>QR Scanner &amp; Walk-in POS:</strong> Scan student tokens to check them in, or ring up walk-in orders with instant printable bills and <code>W-xxx</code> tokens.</li>
+                        <li><span class="step-num">4</span><strong>Stations &amp; Served History:</strong> Filter arrived orders by Snacks, Main Course, or Beverages and mark items served.</li>
                     </ul>
                 </div>
 
                 <div class="section" id="u-admin">
-                    <div class="section-header">
-                        <h2>🛠️ Admin Guide (Management Panel)</h2>
-                    </div>
+                    <div class="section-header"><h2>Administrator Guide</h2></div>
                     <ul class="steps">
-                        <li><span class="step-num">1</span>Login to the web panel using <code>admin@amrita.edu</code>.
-                        </li>
-                        <li><span class="step-num">2</span><strong>Menu Manager:</strong> Add, edit, or toggle items
-                            out-of-stock instantly.</li>
-                        <li><span class="step-num">3</span><strong>Slot Manager:</strong> Create and manage daily
-                            cafeteria time slots with capacity.</li>
-                        <li><span class="step-num">4</span><strong>Analytics Dashboard:</strong> View XGBoost ML demand
-                            predictions, top items, peak hour graphs, and weather correlations for planning.</li>
+                        <li><span class="step-num">1</span><strong>Menu Management:</strong> Add/edit items, stock counts, and multi-select meal types (Breakfast, Lunch, Dinner, All Day).</li>
+                        <li><span class="step-num">2</span><strong>Preview Menu (Monitor Display):</strong> Click <strong>Preview Menu</strong> to open the standalone 16:9 canteen signage board in a new tab (also accessible directly at <code>/?view=menu-display</code>).</li>
+                        <li><span class="step-num">3</span><strong>Slot Management:</strong> Configure daily pickup windows and capacity limits.</li>
+                        <li><span class="step-num">4</span><strong>On-Demand Analytics:</strong> Tabs never auto-fetch heavy ML queries—click <strong>Get Analytics</strong>, <strong>Get Planning</strong>, or <strong>Get Report</strong> whenever you want fresh insights.</li>
                     </ul>
                 </div>
 
                 <div class="section" id="u-flow">
-                    <div class="section-header">
-                        <h2>🔄 End-to-End Flow Summary</h2>
-                    </div>
-                    <pre><code>Student (App)                  Backend (API)              Staff/Admin (Web Panel)
-─────────────────────────────────────────────────────────────────────────────────
-Register → OTP Verify     →   Create Account              
-Login                     →   Get JWT Token               
-Select Slot + Build Cart  →   Check Availability          Admin: Create Slots
-Place Order + Pay         →   Create Order + Token         
-                          →   WebSocket: queue_update  →  Admin receives update
-Arrive at Cafeteria       →                           ←   Staff: Scan QR Code
-                          →   Mark ARRIVED + Queue         
-                          →   WebSocket: token_arrived     
-Wait for token number     →                           ←   Staff: Mark Served
-                          →   Token status = SERVED        
-                          →   WebSocket: token_served  →  Student: notified</code></pre>
+                    <div class="section-header"><h2>End-to-End Flow</h2></div>
+                    <pre><code>Student (Flutter App)          Backend (FastAPI)          Staff / Admin (React)
+──────────────────────────────────────────────────────────────────────────────────
+Login / Try Demo          →    JWT (24h) / Read-only
+Choose Slot + Build Cart  →    Check Stock + Capacity     Admin: Manage Menu/Slots
+Create Order + Pay        →    Razorpay HMAC Verify       Monitor: /?view=menu-display
+                          →    WS: queue_update       →   Pending Orders updates
+Arrive &amp; Show QR          →                           ←   Staff: Scan QR / Mark Arrived
+                          →    WS: token_arrived
+Collect at Station        →                           ←   Staff: Mark Served
+                          →    WS: token_served       →   Student notified</code></pre>
                 </div>
-            </div>
-            <!-- END USER TAB -->
+            </section>
 
-            <!-- ===== DEV TAB ===== -->
-            <div id="dev" class="tab-panel">
-                <div class="doc-hero">
-                    <div class="doc-hero-eyebrow">🛠️ Architecture & Setup</div>
+            <!-- ===== DEVELOPER TAB ===== -->
+            <section id="dev" class="tab-panel">
+                <div class="hero">
+                    <div class="eyebrow">Architecture &amp; Setup</div>
                     <h1>Developer Documentation</h1>
-                    <p>Project stack details, cloud deployment, and codebase structure.</p>
+                    <p>Repository structure, production cloud stack, design tokens, and system diagrams.</p>
                 </div>
 
                 <div class="section" id="d-backend">
-                    <div class="section-header">
-                        <h2>⚙️ Backend — FastAPI (Python 3.11+)</h2>
-                    </div>
-                    <div class="tech-grid">
-                        <div class="tech-card"><span class="tech-card-icon">🐍</span>
-                            <div>
-                                <div class="tech-card-label">Framework</div>
-                                <div class="tech-card-value">FastAPI Async</div>
-                            </div>
-                        </div>
-                        <div class="tech-card"><span class="tech-card-icon">🐘</span>
-                            <div>
-                                <div class="tech-card-label">Database</div>
-                                <div class="tech-card-value">PostgreSQL + SQLAlchemy</div>
-                            </div>
-                        </div>
-                        <div class="tech-card"><span class="tech-card-icon">🔑</span>
-                            <div>
-                                <div class="tech-card-label">Auth</div>
-                                <div class="tech-card-value">JWT Bearer + bcrypt</div>
-                            </div>
-                        </div>
-                        <div class="tech-card"><span class="tech-card-icon">🧠</span>
-                            <div>
-                                <div class="tech-card-label">ML</div>
-                                <div class="tech-card-value">XGBoost API Models</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="endpoint-section-label" style="margin-top:20px">Key Data Models</div>
-                    <div class="table-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Model</th>
-                                    <th>Key Fields</th>
-                                    <th>Description</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td><code>Student</code></td>
-                                    <td>id, email, register_no, hashed_password, course</td>
-                                    <td>Student account data</td>
-                                </tr>
-                                <tr>
-                                    <td><code>Order</code></td>
-                                    <td>id, student_id, slot_id, status, type</td>
-                                    <td>Main order container (PRE_ORDER/WALK_IN)</td>
-                                </tr>
-                                <tr>
-                                    <td><code>Token</code></td>
-                                    <td>id, order_id, token_number, status, position</td>
-                                    <td>Queue ticket</td>
-                                </tr>
-                                <tr>
-                                    <td><code>Slot</code></td>
-                                    <td>id, start_time, end_time, capacity, date</td>
-                                    <td>Menu/Capacity grouping</td>
-                                </tr>
-                                <tr>
-                                    <td><code>MenuItem</code></td>
-                                    <td>id, name, price, category, meal_types, stock</td>
-                                    <td>Master food item list</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="section-header"><h2>Backend — FastAPI (Python 3.11+)</h2></div>
+                    <div class="tree">
+                        <div><span class="dir">backend/app/</span></div>
+                        <div>├── <span class="file">main.py</span> <span class="cmt"># FastAPI app, CORS, idempotent migrations, scheduler</span></div>
+                        <div>├── <span class="file">config.py</span> <span class="cmt"># Pydantic Settings loaded from .env</span></div>
+                        <div>├── <span class="dir">dependencies/</span> <span class="file">auth.py</span> <span class="cmt"># JWT Bearer guards (JWTError)</span></div>
+                        <div>├── <span class="dir">utils/</span> <span class="file">security.py</span> <span class="cmt"># env-only SECRET_KEY, bcrypt, UTC JWT exp</span></div>
+                        <div>├── <span class="dir">crud/</span> <span class="file">orders.py</span> <span class="cmt"># row-locked create_order &amp; confirm_payment</span></div>
+                        <div>├── <span class="dir">routers/</span> <span class="cmt"># auth, menu, slots, orders, tokens, queue, ws, analytics</span></div>
+                        <div>└── <span class="dir">ml/</span> <span class="cmt"># XGBoost/scikit-learn forecasting models</span></div>
                     </div>
                 </div>
 
                 <div class="section" id="d-flutter">
-                    <div class="section-header">
-                        <h2>📱 Frontend — Flutter 3.x (Student App)</h2>
-                    </div>
-                    <p style="color:var(--text-secondary);font-size:14px;line-height:1.6;margin-bottom:16px;">State
-                        managed by `setState` + `SharedPreferences` for token storage. HTTP calls handled by global API
-                        service wrapping endpoints. Navigation pushes screens via named routes and pop contexts.</p>
+                    <div class="section-header"><h2>Student App — Flutter (Web + Android + iOS)</h2></div>
                     <div class="tree">
-                        <div><span class="dir">lib/</span></div>
-                        <div>├── <span class="file">main.dart</span> <span class="cmt"># Material app root &
-                                routing</span></div>
-                        <div>├── <span class="dir">screens/</span></div>
-                        <div>│ ├── <span class="file">home_screen.dart</span> <span class="cmt"># Profile headers &
-                                quick actions</span></div>
-                        <div>│ ├── <span class="file">slot_selection_screen.dart</span></div>
-                        <div>│ ├── <span class="file">menu_screen.dart</span> <span class="cmt"># Auto-filters by slot
-                                meal type</span></div>
-                        <div>│ ├── <span class="file">cart_screen.dart</span> <span class="cmt"># Order creation +
-                                Razorpay</span></div>
-                        <div>│ └── <span class="file">token_screen.dart</span> <span class="cmt"># Live WebSocket wait
-                                time reading</span></div>
-                        <div>└── <span class="dir">services/</span></div>
-                        <div> └── <span class="file">api_service.dart</span> <span class="cmt"># All HTTP wrapping
-                                logic</span></div>
+                        <div><span class="dir">mobile/lib/</span></div>
+                        <div>├── <span class="file">main.dart</span> <span class="cmt"># ThemeData (HelveticaNeue), PhoneFrame builder</span></div>
+                        <div>├── <span class="dir">theme/</span> <span class="file">app_theme.dart</span> <span class="cmt"># AppColors, AppSpacing, AppRadii, AppTextStyles</span></div>
+                        <div>├── <span class="dir">widgets/</span></div>
+                        <div>│   ├── <span class="file">app_widgets.dart</span> <span class="cmt"># AppButton, AppCard, StatusChip, EmptyState</span></div>
+                        <div>│   └── <span class="file">phone_frame.dart</span> <span class="cmt"># Centered iPhone frame on web (&ge; 600px)</span></div>
+                        <div>├── <span class="dir">services/</span></div>
+                        <div>│   ├── <span class="file">api_service.dart</span> <span class="cmt"># REST, validateSession, DemoModeException</span></div>
+                        <div>│   ├── <span class="file">websocket_service.dart</span> <span class="cmt"># Live queue stream + guarded reconnect</span></div>
+                        <div>│   └── <span class="file">razorpay_checkout*.dart</span> <span class="cmt"># Conditional web/mobile checkout</span></div>
+                        <div>└── <span class="dir">screens/</span> <span class="cmt"># splash, login, home, slot_selection, menu, cart, token, history, profile</span></div>
                     </div>
                 </div>
 
                 <div class="section" id="d-admin">
-                    <div class="section-header">
-                        <h2>🖥️ Admin — React 18 + Vite</h2>
+                    <div class="section-header"><h2>Admin Panel — React 19 + TypeScript + Vite</h2></div>
+                    <div class="tree">
+                        <div><span class="dir">admin/src/</span></div>
+                        <div>├── <span class="file">App.tsx</span> <span class="cmt"># Slim topbar, mobile drawer, ?view=menu-display route</span></div>
+                        <div>├── <span class="file">api.ts</span> <span class="cmt"># Axios + 401 expiry interceptor + demo write guards</span></div>
+                        <div>├── <span class="file">demoData.ts</span> <span class="cmt"># Sample analytics datasets for read-only Demo Mode</span></div>
+                        <div>├── <span class="file">index.css</span> <span class="cmt"># HelveticaNeue @font-face, hairline tokens, breakpoints</span></div>
+                        <div>└── <span class="dir">components/</span> <span class="cmt"># Sidebar, PendingQueue, KitchenView, StationQueue, ServedHistory, QRScanner, WalkInOrder, MenuManager, MenuDisplayPreview, SlotManager, AnalyticsDashboard</span></div>
                     </div>
-                    <div class="tech-grid" style="margin-bottom:16px">
-                        <div class="tech-card"><span class="tech-card-icon">⚛️</span>
-                            <div>
-                                <div class="tech-card-label">Core</div>
-                                <div class="tech-card-value">React 18 + TS</div>
-                            </div>
-                        </div>
-                        <div class="tech-card"><span class="tech-card-icon">🎨</span>
-                            <div>
-                                <div class="tech-card-label">Styling</div>
-                                <div class="tech-card-value">Custom CSS Modules</div>
-                            </div>
-                        </div>
-                        <div class="tech-card"><span class="tech-card-icon">⚡</span>
-                            <div>
-                                <div class="tech-card-label">API</div>
-                                <div class="tech-card-value">Axios + Native WS</div>
-                            </div>
-                        </div>
-                    </div>
-                    <p style="color:var(--text-secondary);font-size:14px;line-height:1.6">Role-based sidebar limits
-                        staff to Counter/Kitchen views while Admins see fully analytics and structural control. Live
-                        tracking uses explicit WebSocket connections merging with Axios hooks.</p>
                 </div>
 
                 <div class="section" id="d-cloud">
-                    <div class="section-header">
-                        <h2>☁️ Cloud Architecture</h2>
-                    </div>
-
-                    <div class="arch-flow">
-                        <div class="arch-layer">
-                            <div class="arch-box">📱 Flutter App</div>
-                            <div class="arch-arrow">→</div>
-                            <div class="arch-box" style="border-color:#fbbf24;color:#fbbf24">🚀 Render
-                                (FastAPI)</div>
-                            <div class="arch-arrow">→</div>
-                            <div class="arch-box" style="border-color:#60a5fa;color:#60a5fa">🐘 Supabase
-                                (PostgreSQL)</div>
-                        </div>
-                        <div class="arch-layer" style="margin-top:16px">
-                            <div class="arch-box">🖥️ React Admin Web</div>
-                            <div class="arch-arrow">→</div>
-                            <div class="arch-box" style="border-color:#fbbf24;color:#fbbf24">🚀 Render
-                                (FastAPI)</div>
-                            <div class="arch-arrow">→</div>
-                            <div class="arch-box" style="border-color:#10b981;color:#10b981">🔥 Firebase
-                                Hosting</div>
-                        </div>
-                    </div>
-
+                    <div class="section-header"><h2>Production Cloud Stack</h2></div>
                     <div class="table-wrap">
                         <table>
-                            <thead>
-                                <tr>
-                                    <th>Service</th>
-                                    <th>Usage Role</th>
-                                </tr>
-                            </thead>
+                            <thead><tr><th>Service</th><th>Role</th></tr></thead>
                             <tbody>
-                                <tr>
-                                    <td>Render (free web service)</td>
-                                    <td>Hosts the Python FastAPI backend + WebSockets (single instance)</td>
-                                </tr>
-                                <tr>
-                                    <td>Supabase PostgreSQL</td>
-                                    <td>Primary relational database (orders, slots, tokens, students)</td>
-                                </tr>
-                                <tr>
-                                    <td>Supabase Storage</td>
-                                    <td>Student profile avatars</td>
-                                </tr>
-                                <tr>
-                                    <td>Firebase Hosting</td>
-                                    <td>Hosts the React Admin application</td>
-                                </tr>
-                                <tr>
-                                    <td>Cloudflare DNS</td>
-                                    <td><code>api.nkbuilds.live</code> custom domain (DNS-only CNAME)</td>
-                                </tr>
-                                <tr>
-                                    <td>UptimeRobot</td>
-                                    <td>5-min health pings — keeps Render awake + downtime alerts</td>
-                                </tr>
-                                <tr>
-                                    <td>Gmail SMTP / Razorpay / OpenWeather</td>
-                                    <td>OTP email / payments (test mode) / demand-forecast weather data</td>
-                                </tr>
+                                <tr><td><strong>Firebase Hosting</strong></td><td>Serves both Flutter Web (<code>smart-cafeteria-app.web.app</code>) and React Admin (<code>smart-cafeteria-admin.web.app</code>)</td></tr>
+                                <tr><td><strong>Render</strong></td><td>Single-instance Python FastAPI backend + WebSockets + APScheduler</td></tr>
+                                <tr><td><strong>Cloudflare DNS</strong></td><td>Custom domain <code>api.nkbuilds.live</code> (DNS-only CNAME)</td></tr>
+                                <tr><td><strong>Supabase (ap-south-1)</strong></td><td>PostgreSQL database and profile image Storage bucket</td></tr>
+                                <tr><td><strong>Razorpay</strong></td><td>Test-mode payment orders with HMAC-SHA256 signature verification</td></tr>
+                                <tr><td><strong>Gmail SMTP / OpenWeather</strong></td><td>OTP emails and weather features for ML demand forecasting</td></tr>
+                                <tr><td><strong>UptimeRobot</strong></td><td>5-minute health pings to <code>/</code> (DB check) keeping Render awake</td></tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
 
                 <div class="section" id="d-diagrams">
-                    <div class="section-header">
-                        <h2>📊 System Diagrams</h2>
-                    </div>
-                    <p style="color:var(--text-secondary);font-size:14px;line-height:1.6;margin-bottom:24px;">Complete
-                        architectural, structural, and behavioral diagrams for the Smart Cafeteria project.</p>
-
-                    <div class="endpoint-section-label">Architecture Diagram</div>
-                    <div class="diagram-wrapper"><img src="architecture.png" alt="Architecture Diagram"
-                            class="diagram-img"></div>
-
-                    <div class="endpoint-section-label">Use Case Diagram</div>
-                    <div class="diagram-wrapper"><img src="use_case.png" alt="Use Case Diagram" class="diagram-img">
-                    </div>
-
-                    <div class="endpoint-section-label">Class Diagram</div>
-                    <div class="diagram-wrapper"><img src="class.png" alt="Class Diagram" class="diagram-img"></div>
-
-                    <div class="endpoint-section-label">Activity Diagram</div>
-                    <div class="diagram-wrapper"><img src="activity_diagramm.png" alt="Activity Diagram"
-                            class="diagram-img"></div>
-
-                    <div class="endpoint-section-label">Sequence Diagram</div>
-                    <div class="diagram-wrapper"><img src="sequence_dig.png" alt="Sequence Diagram" class="diagram-img">
-                    </div>
-
-                    <div class="endpoint-section-label">Entity Relationship (ER) Diagram</div>
-                    <div class="diagram-wrapper"><img src="er.png" alt="ER Diagram" class="diagram-img"></div>
+                    <div class="section-header"><h2>System Diagrams</h2></div>
+                    <div class="label">Architecture Diagram</div>
+                    <div class="diagram-wrap"><img src="architecture.png" alt="Architecture Diagram"></div>
+                    <div class="label">Use Case Diagram</div>
+                    <div class="diagram-wrap"><img src="use_case.png" alt="Use Case Diagram"></div>
+                    <div class="label">Class Diagram</div>
+                    <div class="diagram-wrap"><img src="class.png" alt="Class Diagram"></div>
+                    <div class="label">Activity Diagram</div>
+                    <div class="diagram-wrap"><img src="activity_diagramm.png" alt="Activity Diagram"></div>
+                    <div class="label">Sequence Diagram</div>
+                    <div class="diagram-wrap"><img src="sequence_dig.png" alt="Sequence Diagram"></div>
+                    <div class="label">Entity Relationship (ER) Diagram</div>
+                    <div class="diagram-wrap"><img src="er.png" alt="ER Diagram"></div>
                 </div>
-
-            </div>
-            <!-- END DEV TAB -->
+            </section>
 
             <!-- ===== REPORT TAB ===== -->
-            <div id="report" class="tab-panel">
-                <div class="doc-hero">
-                    <div class="doc-hero-eyebrow">📄 Executive Summary</div>
+            <section id="report" class="tab-panel">
+                <div class="hero">
+                    <div class="eyebrow">Executive Summary</div>
                     <h1>Project Report</h1>
-                    <p>A comprehensive overview of the Smart Cafeteria Demand Forecasting and Token-Based Queue
-                        Optimization System.</p>
-                    <div style="margin-top: 20px;">
-                        <a href="Smart_cafeteria_report.pdf" download class="pill"
-                            style="text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; background-color: rgba(255, 126, 64, 0.1); border: 1px solid rgba(255, 126, 64, 0.4); color: #FF7E40;">
-                            <span style="margin-right: 8px;">📥</span> Download Executive PDF Report
-                        </a>
+                    <p>Overview of the Smart Cafeteria Demand Forecasting and Token-Based Queue Optimization System.</p>
+                    <div class="pill-row">
+                        <a href="Smart_cafeteria_report.pdf" download class="pill primary">Download Executive PDF Report</a>
                     </div>
-
-                    <div class="section" id="r-abstract">
-                        <div class="section-header">
-                            <h2>📝 1. Abstract</h2>
-                        </div>
-                        <p style="color:var(--text-secondary);font-size:15px;line-height:1.7;margin-bottom:16px;">
-                            The Smart Cafeteria system is an intelligent demand forecasting and token-based pre-ordering
-                            platform built to optimize college cafeteria operations. By combining a mobile app for
-                            students
-                            with a real-time ML-powered web panel for staff and administrators, the system eliminates
-                            traditional queuing, predicts daily food demand to minimize waste, and streamlines digital
-                            payments.
-                        </p>
-                    </div>
-
-                    <div class="section" id="r-objectives">
-                        <div class="section-header">
-                            <h2>🎯 2. Core Objectives</h2>
-                        </div>
-                        <ul class="steps">
-                            <li><span class="step-num">1</span><strong>Reduce Wait Times:</strong> Eliminate physical
-                                queues
-                                through a slot-based pre-ordering system and live wait-time tracking.</li>
-                            <li><span class="step-num">2</span><strong>Minimize Food Waste:</strong> Utilize Machine
-                                Learning (XGBoost) to predict food demand based on historical data, weather, and
-                                day-of-week
-                                trends.</li>
-                            <li><span class="step-num">3</span><strong>Digitize Payments:</strong> Provide seamless
-                                digital
-                                checkout integrated with Razorpay for secure student transactions.</li>
-                            <li><span class="step-num">4</span><strong>Real-time Counter Operations:</strong> Equip
-                                kitchen
-                                staff with instant QR scanning, walk-in management, and live order tracking via
-                                WebSockets.
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div class="section" id="r-architecture">
-                        <div class="section-header">
-                            <h2>🏗️ 3. System Architecture</h2>
-                        </div>
-                        <p style="color:var(--text-secondary);font-size:15px;line-height:1.7;margin-bottom:16px;">
-                            The application leverages a robust <strong>4-Tier Cloud Architecture</strong> deployed on
-                            Azure:
-                        </p>
-                        <ul class="steps">
-                            <li><span class="step-num">🖥️</span><strong>Client Tier (Frontend):</strong> Flutter Mobile
-                                App
-                                for Students and a React (Vite) Admin Dashboard for Counter Staff & Administrators.</li>
-                            <li><span class="step-num">⚙️</span><strong>Backend/API Tier:</strong> Asynchronous Python
-                                <code>FastAPI</code> Engine serving RESTful endpoints and WebSocket streams.
-                            </li>
-                            <li><span class="step-num">🐘</span><strong>Data Tier:</strong> <code>PostgreSQL</code>
-                                (hosted
-                                on Supabase/Azure) for relational data and Azure Blob Storage for media assets.</li>
-                            <li><span class="step-num">🧠</span><strong>Intelligence Tier:</strong> Integrated
-                                <code>XGBoost</code> ML Models for historical demand forecasting and queue duration
-                                estimation.
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div class="section" id="r-features">
-                        <div class="section-header">
-                            <h2>✨ 4. Key Features Implemented</h2>
-                        </div>
-
-                        <div class="endpoint-section-label"
-                            style="margin-top:20px; font-size:14px; color:var(--text-primary);">For Students:</div>
-                        <ul class="steps" style="margin-bottom:24px;">
-                            <li><span class="step-num"
-                                    style="background:var(--bg-elevated);border-color:var(--border-bright);">🎓</span><strong>Amrita
-                                    ID Integration:</strong> Sign up and login instantly using institutional email ID or
-                                ID
-                                Card QR Code.</li>
-                            <li><span class="step-num"
-                                    style="background:var(--bg-elevated);border-color:var(--border-bright);">⏰</span><strong>Slot
-                                    Selection:</strong> Pick available time intervals (e.g., Lunch 12:30-1:00 PM) to
-                                manage
-                                crowd flow.</li>
-                            <li><span class="step-num"
-                                    style="background:var(--bg-elevated);border-color:var(--border-bright);">📍</span><strong>Live
-                                    Queue Tracking:</strong> View live queue position and estimated wait time directly
-                                from
-                                the app.</li>
-                        </ul>
-
-                        <div class="endpoint-section-label" style="font-size:14px; color:var(--text-primary);">For
-                            Staff/Administrators:</div>
-                        <ul class="steps">
-                            <li><span class="step-num"
-                                    style="background:var(--bg-elevated);border-color:var(--border-bright);">📷</span><strong>Rapid
-                                    QR Check-in:</strong> Instantly verify pre-orders via QR scanner at the counter.
-                            </li>
-                            <li><span class="step-num"
-                                    style="background:var(--bg-elevated);border-color:var(--border-bright);">🍔</span><strong>Dynamic
-                                    Menu Management:</strong> Toggle availability, update prices, or add categories
-                                instantly.</li>
-                            <li><span class="step-num"
-                                    style="background:var(--bg-elevated);border-color:var(--border-bright);">📊</span><strong>Demand
-                                    Forecasting Analytics:</strong> View projected item sales to prepare bulk
-                                ingredients
-                                efficiently.</li>
-                        </ul>
-                    </div>
-
-                    <div class="section" id="r-stack">
-                        <div class="section-header">
-                            <h2>💻 5. Technology Stack Summary</h2>
-                        </div>
-                        <div class="table-wrap">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Category</th>
-                                        <th>Technologies</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td><strong>Mobile App</strong></td>
-                                        <td>Flutter 3.x, Dart, Provider/SetState</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Web Admin</strong></td>
-                                        <td>React 18, Vite, TypeScript, Recharts, Axios</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Backend API</strong></td>
-                                        <td>Python 3.11+, FastAPI, SQLAlchemy, WebSockets</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Database</strong></td>
-                                        <td>PostgreSQL, Azure Blob Storage</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Machine Learning</strong></td>
-                                        <td>scikit-learn, XGBoost, Pandas</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Cloud & DevOps</strong></td>
-                                        <td>GitHub Actions, Azure App Services, Firebase Hosting</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>External Services</strong></td>
-                                        <td>Razorpay API, SMTP</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
                 </div>
-                <!-- END REPORT TAB -->
 
+                <div class="section" id="r-abstract">
+                    <div class="section-header"><h2>1. Abstract</h2></div>
+                    <p style="font-size:0.92rem;color:var(--text-secondary);">Smart Cafeteria combines a student pre-ordering app (Flutter Web + Android/iOS), a live kitchen &amp; management dashboard (React + Vite), a public 16:9 canteen menu monitor display, and an asynchronous FastAPI backend with ML demand forecasting. It reduces counter queues, improves food prep planning, and provides verified digital payments.</p>
+                </div>
+
+                <div class="section" id="r-objectives">
+                    <div class="section-header"><h2>2. Core Objectives</h2></div>
+                    <ul class="steps">
+                        <li><span class="step-num">1</span><strong>Reduce Wait Times:</strong> Slot-based pre-ordering with live WebSocket queue tracking.</li>
+                        <li><span class="step-num">2</span><strong>Minimize Food Waste:</strong> ML demand forecasts enriched with weather and historical order trends.</li>
+                        <li><span class="step-num">3</span><strong>Secure Digital Payments:</strong> Server-created Razorpay orders with HMAC-SHA256 verification and row-locked concurrency checks.</li>
+                        <li><span class="step-num">4</span><strong>Streamlined Operations:</strong> QR arrival scanning, walk-in POS with printable receipts, station-level serving, and live monitor signage.</li>
+                    </ul>
+                </div>
+
+                <div class="section" id="r-architecture">
+                    <div class="section-header"><h2>3. System Architecture</h2></div>
+                    <ul class="steps">
+                        <li><span class="step-num">1</span><strong>Client Tier:</strong> Flutter Web/Android/iOS student app (with desktop iPhone preview) and responsive React admin dashboard + monitor display.</li>
+                        <li><span class="step-num">2</span><strong>API Tier:</strong> Async FastAPI backend hosted on Render with REST endpoints, WebSockets, and APScheduler jobs.</li>
+                        <li><span class="step-num">3</span><strong>Data Tier:</strong> Supabase PostgreSQL database and Supabase Storage for profile images.</li>
+                        <li><span class="step-num">4</span><strong>Intelligence Tier:</strong> scikit-learn / XGBoost forecasting models exposed via on-demand analytics endpoints.</li>
+                    </ul>
+                </div>
+
+                <div class="section" id="r-features">
+                    <div class="section-header"><h2>4. Key Features</h2></div>
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-title" style="margin-bottom:8px;">For Students &amp; Visitors</div>
+                            <p>OTP &amp; ID-card QR sign-in, read-only Demo Mode, slot selection with crowd forecasts, live Active Pass summary, Razorpay checkout, and real-time pickup tokens.</p>
+                        </div>
+                        <div class="card">
+                            <div class="card-title" style="margin-bottom:8px;">For Staff &amp; Admins</div>
+                            <p>Read-only Demo Mode, hover-to-expand rail &amp; mobile drawer, QR check-in, walk-in POS, station queues, Menu/Slot CRUD, 16:9 Monitor Menu Display, and on-demand ML analytics.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section" id="r-stack">
+                    <div class="section-header"><h2>5. Technology Stack</h2></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Category</th><th>Technologies</th></tr></thead>
+                            <tbody>
+                                <tr><td><strong>Student App</strong></td><td>Flutter 3.x, Dart, WebSocketChannel, Razorpay, SharedPreferences</td></tr>
+                                <tr><td><strong>Admin Panel</strong></td><td>React 19, TypeScript, Vite, Recharts, Axios, Lucide Icons, Vitest</td></tr>
+                                <tr><td><strong>Backend API</strong></td><td>Python 3.11+, FastAPI, SQLAlchemy (async), APScheduler, python-jose, bcrypt</td></tr>
+                                <tr><td><strong>Data &amp; Storage</strong></td><td>Supabase PostgreSQL &amp; Supabase Storage</td></tr>
+                                <tr><td><strong>Machine Learning</strong></td><td>scikit-learn, XGBoost, Pandas</td></tr>
+                                <tr><td><strong>Hosting &amp; Infra</strong></td><td>Firebase Hosting, Render, Cloudflare DNS, UptimeRobot, GitHub Actions</td></tr>
+                                <tr><td><strong>Integrations</strong></td><td>Razorpay (test mode), Gmail SMTP, OpenWeatherMap API</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
         </main>
+
+        <footer class="site-footer">
+            <span>Smart Cafeteria · Amrita University</span>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;">
+                <a href="https://smart-cafeteria-app.web.app" target="_blank" rel="noopener noreferrer">Student App</a>
+                <a href="https://smart-cafeteria-admin.web.app" target="_blank" rel="noopener noreferrer">Admin Panel</a>
+                <a href="https://smart-cafeteria-admin.web.app/?view=menu-display" target="_blank" rel="noopener noreferrer">Monitor Display</a>
+                <a href="https://api.nkbuilds.live/docs" target="_blank" rel="noopener noreferrer">API Docs</a>
+            </div>
+        </footer>
     </div>
 
     <script src="tabs.js"></script>
