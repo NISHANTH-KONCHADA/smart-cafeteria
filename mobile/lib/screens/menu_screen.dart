@@ -7,6 +7,7 @@
 /// Polls the backend every 5 seconds for stock updates.
 ///
 /// Navigates to [CartScreen] when the user proceeds to checkout.
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_widgets.dart';
@@ -42,6 +43,7 @@ class _MenuScreenState extends State<MenuScreen> {
   String selectedCategory = "Snacks"; // Default category
 
   final List<String> categories = ["Snacks", "Main", "Beverages"];
+  Timer? _pollingTimer;
 
   bool get isViewOnly => widget.slotId == null;
 
@@ -49,12 +51,15 @@ class _MenuScreenState extends State<MenuScreen> {
   void initState() {
     super.initState();
     _fetchMenu();
-    // Poll for updates
-    Future.delayed(Duration.zero, () {
-      Stream.periodic(const Duration(seconds: 5)).listen((_) {
-        if (mounted) _fetchMenu(silent: true);
-      });
+    _pollingTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (mounted) _fetchMenu(silent: true);
     });
+  }
+
+  @override
+  void dispose() {
+    _pollingTimer?.cancel();
+    super.dispose();
   }
 
   Future<void> _fetchMenu({bool silent = false}) async {
@@ -332,7 +337,13 @@ class _MenuScreenState extends State<MenuScreen> {
   }
 
   Widget _buildItemCard(dynamic item) {
-    final price = (item['price'] is String) ? double.tryParse(item['price']) : item['price'].toDouble();
+    final rawPrice = item['price'];
+    final price = rawPrice is num
+        ? rawPrice.toDouble()
+        : double.tryParse(rawPrice?.toString() ?? '') ?? 0.0;
+    final priceLabel = price == price.roundToDouble()
+        ? '₹${price.toInt()}'
+        : '₹${price.toStringAsFixed(2)}';
     final qty = cart[item['id']] ?? 0;
     final isAvailable = (item['quantity'] ?? 0) > 0;
 
@@ -397,7 +408,7 @@ class _MenuScreenState extends State<MenuScreen> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '₹$price',
+                          priceLabel,
                           style: AppTextStyles.heading.copyWith(
                             color: AppColors.primary,
                           ),

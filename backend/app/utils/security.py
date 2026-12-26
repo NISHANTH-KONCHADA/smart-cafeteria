@@ -1,11 +1,14 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 from jose import jwt, JWTError
 from passlib.context import CryptContext
+from app.config import settings
 
-# Config
-SECRET_KEY = "SUPER_SECRET_KEY_CHANGE_ME"
-ALGORITHM = "HS256"
+# Config — loaded from environment / .env (never hardcoded)
+SECRET_KEY = settings.SECRET_KEY
+if not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY environment variable must be set")
+ALGORITHM = settings.ALGORITHM
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 1 day
 
 import bcrypt
@@ -57,9 +60,9 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
     to_encode = data.copy()
     # Calculate token expiration based on provided delta or default policy
     if expires_delta:
-        expire = datetime.utcnow() + expires_delta
+        expire = datetime.now(timezone.utc) + expires_delta
     else:
-        expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+        expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     to_encode.update({"exp": expire})
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt

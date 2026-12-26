@@ -2,7 +2,7 @@
 
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from jose import jwt
+from jose import JWTError, jwt
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
@@ -21,7 +21,9 @@ async def get_current_student(
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         student_id = payload.get("student_id")
-    except:
+        if student_id is None:
+            raise HTTPException(status_code=401, detail="Invalid token")
+    except JWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
     result = await db.execute(
@@ -44,5 +46,5 @@ async def get_current_admin_user(
         if role not in ["admin", "staff"]:
              raise HTTPException(status_code=403, detail="Not authorized")
         return payload
-    except:
+    except JWTError:
         raise HTTPException(status_code=401, detail="Invalid token")

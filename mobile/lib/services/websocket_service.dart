@@ -24,12 +24,16 @@ class WebSocketService {
   static String get _wsUrl => ApiService.wsUrl;
   
   WebSocketChannel? _channel;
+  Timer? _reconnectTimer;
+  bool _disposed = false;
   final StreamController<Map<String, dynamic>> _streamController = StreamController.broadcast();
 
   Stream<Map<String, dynamic>> get messages => _streamController.stream;
 
   void connect() {
-    if (_channel != null) return;
+    if (_disposed || _channel != null) return;
+    _reconnectTimer?.cancel();
+    _reconnectTimer = null;
 
     try {
       _channel = WebSocketChannel.connect(Uri.parse(_wsUrl));
@@ -38,7 +42,9 @@ class WebSocketService {
         (message) {
           try {
             final decoded = jsonDecode(message);
-            _streamController.add(decoded);
+            if (!_streamController.isClosed) {
+              _streamController.add(decoded);
+            }
 
             // Trigger local push notifications based on event type
             _handleNotification(decoded);
@@ -79,10 +85,17 @@ class WebSocketService {
 
   void _reconnect() {
     _channel = null;
-    Future.delayed(const Duration(seconds: 5), () => connect());
+    if (_disposed || _reconnectTimer != null) return;
+    _reconnectTimer = Timer(const Duration(seconds: 5), () {
+      _reconnectTimer = null;
+      connect();
+    });
   }
 
   void dispose() {
+    _disposed = true;
+    _reconnectTimer?.cancel();
+    _reconnectTimer = null;
     _channel?.sink.close();
     _streamController.close();
   }

@@ -17,7 +17,10 @@ const ServedHistory: React.FC = () => {
     const [selectedToken, setSelectedToken] = useState<any | null>(null);
 
     useEffect(() => {
-        api.getServedTokens().then(setHistory).catch(console.error);
+        const load = () => api.getServedTokens().then(setHistory).catch(console.error);
+        load();
+        const interval = setInterval(load, 10000);
+        return () => clearInterval(interval);
     }, []);
 
     return (

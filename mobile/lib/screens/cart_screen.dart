@@ -74,7 +74,10 @@ class _CartScreenState extends State<CartScreen> {
       // signature-verified by the backend.
       final paymentOrder = await ApiService.createPaymentOrder(orderId);
       _razorpayOrderId = paymentOrder['id'] as String;
-      final razorpayKey = paymentOrder['key'] as String? ?? 'rzp_test_SKLgphdsr3mz1t';
+      final razorpayKey = paymentOrder['key'] as String?;
+      if (razorpayKey == null || razorpayKey.isEmpty) {
+        throw Exception('Payment gateway is not configured.');
+      }
 
       // Open Razorpay
       var options = {

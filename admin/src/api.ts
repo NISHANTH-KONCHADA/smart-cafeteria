@@ -29,6 +29,43 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
+/**
+ * Axios response interceptor that clears expired/invalid admin sessions on 401
+ * and notifies App.tsx to return to the login screen.
+ */
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        const status = error?.response?.status;
+        const url: string = error?.config?.url || '';
+        const isLoginRequest = url.includes('/auth/admin/login');
+        if (status === 401 && !isLoginRequest && localStorage.getItem('admin_token')) {
+            logout();
+            window.dispatchEvent(new Event('admin-session-expired'));
+        }
+        return Promise.reject(error);
+    }
+);
+
+/** Check whether the stored admin JWT exists and has not expired locally. */
+export const hasValidAdminToken = (): boolean => {
+    const token = localStorage.getItem('admin_token');
+    if (!token) return false;
+    try {
+        const parts = token.split('.');
+        if (parts.length !== 3) return false;
+        const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+        if (typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()) {
+            logout();
+            return false;
+        }
+        return true;
+    } catch {
+        logout();
+        return false;
+    }
+};
+
 
 /**
  * Authenticate an admin user and store credentials in localStorage.

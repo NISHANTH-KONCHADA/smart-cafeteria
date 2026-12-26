@@ -7,7 +7,7 @@
  *
  * @module SlotManager
  */
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Plus, Trash2, Calendar as CalendarIcon, Clock, Users as UsersIcon } from 'lucide-react';
 import * as api from '../api';
 
@@ -24,11 +24,7 @@ const SlotManager: React.FC = () => {
 
     const [editingSlot, setEditingSlot] = useState<any | null>(null);
 
-    useEffect(() => {
-        fetchSlots();
-    }, [targetDate]);
-
-    const fetchSlots = async () => {
+    const fetchSlots = useCallback(async () => {
         try {
             setLoading(true);
             const data = await api.getSlots(targetDate);
@@ -38,7 +34,11 @@ const SlotManager: React.FC = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [targetDate]);
+
+    useEffect(() => {
+        fetchSlots();
+    }, [fetchSlots]);
 
     const handleCreate = async () => {
         try {

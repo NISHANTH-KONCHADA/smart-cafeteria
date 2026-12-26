@@ -206,12 +206,14 @@ async def confirm_payment(
     Raises:
         HTTPException: If order is not found or already paid.
     """
-    # 1️⃣ Get order — scoped to the owning student
+    # 1️⃣ Get order with row lock — scoped to the owning student
     result = await db.execute(
-        select(Order).where(
+        select(Order)
+        .where(
             Order.id == order_id,
             Order.student_id == student_id,
         )
+        .with_for_update()
     )
     order = result.scalar_one_or_none()
 
@@ -220,6 +222,12 @@ async def confirm_payment(
 
     if order.status == OrderStatus.PAID:
         raise HTTPException(status_code=400, detail="Order already paid")
+
+    if order.status != OrderStatus.PENDING:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Order cannot be paid in status {order.status.value}",
+        )
 
     # 2️⃣ Verify the Razorpay signature — proves the payment really happened.
     # Signature = HMAC_SHA256("{razorpay_order_id}|{payment_id}", key_secret)

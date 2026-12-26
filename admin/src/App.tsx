@@ -48,12 +48,21 @@ const TAB_LABELS: Record<string, string> = {
  * @returns {JSX.Element} The rendered application.
  */
 function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(!!localStorage.getItem('admin_token'))
+  const [isAuthenticated, setIsAuthenticated] = useState(() => api.hasValidAdminToken())
   const [role, setRole] = useState(localStorage.getItem('admin_role'))
   const [activeTab, setActiveTab] = useState('pending')
   const [liveCount, setLiveCount] = useState<number | null>(null)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const username = localStorage.getItem('admin_user') || 'Staff'
+
+  useEffect(() => {
+    const onExpired = () => {
+      setIsAuthenticated(false)
+      setRole(null)
+    }
+    window.addEventListener('admin-session-expired', onExpired)
+    return () => window.removeEventListener('admin-session-expired', onExpired)
+  }, [])
 
   useEffect(() => {
     if (!isAuthenticated) return

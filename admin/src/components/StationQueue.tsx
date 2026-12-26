@@ -8,7 +8,7 @@
  *
  * @module StationQueue
  */
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { CheckCircle, ChevronDown, ChevronUp, Eye } from 'lucide-react';
 import * as api from '../api';
 import TokenDetailModal from './TokenDetailModal';
@@ -24,7 +24,7 @@ const StationQueue: React.FC<StationQueueProps> = ({ category, title }) => {
     const [expandedTokenId, setExpandedTokenId] = useState<number | null>(null);
     const [selectedToken, setSelectedToken] = useState<any | null>(null);
 
-    const fetchQueue = async () => {
+    const fetchQueue = useCallback(async () => {
         try {
             const data = await api.getArrivedTokens(category);
             setTokens(data);
@@ -33,13 +33,13 @@ const StationQueue: React.FC<StationQueueProps> = ({ category, title }) => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [category]);
 
     useEffect(() => {
         fetchQueue();
         const interval = setInterval(fetchQueue, 5000); // Poll every 5s
         return () => clearInterval(interval);
-    }, [category]);
+    }, [fetchQueue]);
 
     const handleServe = async (e: React.MouseEvent, tokenId: number) => {
         e.stopPropagation(); // Prevent toggling accordion
