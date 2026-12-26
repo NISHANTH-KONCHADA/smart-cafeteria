@@ -1,0 +1,13 @@
+{
+  "hosting": {
+    "site": "smart-cafeteria-docs",
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "*.md",
+      "*.docx",
+      "*.pen"
+    ]
+  }
+}
