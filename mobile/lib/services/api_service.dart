@@ -40,6 +40,17 @@ class SessionExpiredException implements Exception {
   String toString() => message;
 }
 
+/// Thrown when a visitor tries a write action (order, payment, profile edit) in Demo Mode.
+class DemoModeException implements Exception {
+  const DemoModeException([
+    this.message = 'Sign in with a student account to place orders or save changes.',
+  ]);
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 /// Centralized API service for all backend HTTP communication.
 ///
 /// All methods are static — no instantiation needed. Auth tokens are
@@ -88,8 +99,78 @@ class ApiService {
   /// Cached JWT authentication token for the current session.
   static String? _authToken;
 
+  /// Whether the app is currently running in read-only visitor Demo Mode.
+  static bool _isDemoMode = false;
+  static bool get isDemoMode => _isDemoMode;
+
   /// Cached student ID for local reference.
   static int? _studentId;
+
+  /// Starts a local read-only demo session so visitors can preview the app
+  /// with real live menu/slots/occupancy and safe sample orders.
+  static Future<void> enterDemoMode() async {
+    _authToken = null;
+    _isDemoMode = true;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.clear();
+    await prefs.setBool('is_demo_mode', true);
+    await prefs.setString('student_name', 'Alex Demo');
+    await prefs.setString('register_no', 'cb.sc.u4cse00000');
+    await prefs.setString('email', 'demo@smartcafeteria.app');
+    await prefs.setString('user_role', 'student');
+    await prefs.setString('student_course', 'B.Tech CSE');
+    await prefs.setString('student_batch', '2023 - 2027');
+    await prefs.setString('student_phone', '+91 98765 43210');
+    await prefs.setString('profile_image', '');
+  }
+
+  static List<Map<String, dynamic>> _demoOrders() {
+    final now = DateTime.now();
+    String fmtDate(DateTime d) =>
+        '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+    final today = fmtDate(now);
+    final yesterday = fmtDate(now.subtract(const Duration(days: 1)));
+
+    return [
+      {
+        'id': 9001,
+        'status': 'PAID',
+        'total_amount': 110.0,
+        'number_of_people': 1,
+        'created_at': now.subtract(const Duration(minutes: 18)).toIso8601String(),
+        'slot': {
+          'id': 1,
+          'date': today,
+          'start_time': '12:30:00',
+          'end_time': '23:59:00',
+          'capacity': 60,
+        },
+        'order_items': [
+          {'id': 1, 'menu_item_name': 'Masala Dosa', 'quantity': 1, 'price_at_order': 60.0},
+          {'id': 2, 'menu_item_name': 'Filter Coffee', 'quantity': 2, 'price_at_order': 25.0},
+        ],
+      },
+      {
+        'id': 8942,
+        'status': 'COMPLETED',
+        'total_amount': 140.0,
+        'number_of_people': 2,
+        'created_at': now.subtract(const Duration(days: 1, hours: 2)).toIso8601String(),
+        'slot': {
+          'id': 2,
+          'date': yesterday,
+          'start_time': '13:00:00',
+          'end_time': '13:30:00',
+          'capacity': 60,
+        },
+        'order_items': [
+          {'id': 3, 'menu_item_name': 'Veg Biryani', 'quantity': 1, 'price_at_order': 100.0},
+          {'id': 4, 'menu_item_name': 'Samosa', 'quantity': 2, 'price_at_order': 20.0},
+        ],
+      },
+    ];
+  }
 
   // ─── AUTHENTICATION ─────────────────────────────────────────
 
@@ -117,15 +198,16 @@ class ApiService {
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         _authToken = data['access_token'];
+        _isDemoMode = false;
         
         // Persist token for session restoration
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.remove('is_demo_mode');
         if (_authToken != null) {
-          final prefs = await SharedPreferences.getInstance();
           await prefs.setString('auth_token', _authToken!);
         }
         
         // Save user details for profile display
-        final prefs = await SharedPreferences.getInstance();
         await prefs.setString('email', email);
         if (data['register_no'] != null) await prefs.setString('register_no', data['register_no']);
         if (data['student_name'] != null) await prefs.setString('student_name', data['student_name']);
@@ -164,6 +246,9 @@ class ApiService {
     String? course,
     String? batch,
   }) async {
+    if (_isDemoMode) {
+      throw const DemoModeException('Sign in with a student account to edit your profile.');
+    }
     final body = <String, dynamic>{};
     if (profileImage != null) body['profile_image'] = profileImage;
     if (name != null) body['name'] = name;
@@ -201,6 +286,19 @@ class ApiService {
   ///
   /// Throws [Exception] if the request fails.
   static Future<Map<String, dynamic>> getProfile() async {
+    if (_isDemoMode) {
+      return {
+        'id': 0,
+        'name': 'Alex Demo',
+        'email': 'demo@smartcafeteria.app',
+        'register_no': 'cb.sc.u4cse00000',
+        'profile_image': '',
+        'phone': '+91 98765 43210',
+        'course': 'B.Tech CSE',
+        'batch': '2023 - 2027',
+        'role': 'student',
+      };
+    }
     final response = await http.get(
       Uri.parse('$baseUrl/auth/me'),
       headers: _headers,
@@ -221,6 +319,9 @@ class ApiService {
   ///
   /// Throws [Exception] if the request fails.
   static Future<void> submitContactQuery(String queryText) async {
+    if (_isDemoMode) {
+      throw const DemoModeException('Sign in with a student account to submit a query.');
+    }
     final response = await http.post(
       Uri.parse('$baseUrl/auth/contact'),
       headers: _headers,
@@ -374,6 +475,7 @@ class ApiService {
   /// Log out the current student by clearing the auth token and all stored data.
   static Future<void> logout() async {
     _authToken = null;
+    _isDemoMode = false;
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
   }
@@ -420,6 +522,7 @@ class ApiService {
   /// Called on app startup to restore the previous session.
   static Future<void> loadToken() async {
     final prefs = await SharedPreferences.getInstance();
+    _isDemoMode = prefs.getBool('is_demo_mode') ?? false;
     _authToken = prefs.getString('auth_token');
   }
 
@@ -428,6 +531,7 @@ class ApiService {
   /// Returns `true` on transient network errors so offline users stay signed in.
   static Future<bool> validateSession() async {
     await loadToken();
+    if (_isDemoMode) return true;
     final token = _authToken;
     if (token == null || token.isEmpty) return false;
 
@@ -537,6 +641,11 @@ class ApiService {
   /// Returns the created order with token details.
   /// Throws [Exception] if creation fails.
   static Future<Map<String, dynamic>> createOrder(int slotId, List<Map<String, dynamic>> items, {int numberOfPeople = 1}) async {
+    if (_isDemoMode) {
+      throw const DemoModeException(
+        'You are exploring in Demo Mode. Sign in with a student account to place a real order and pay.',
+      );
+    }
     final body = {
       "slot_id": slotId,
       "items": items,
@@ -563,6 +672,9 @@ class ApiService {
   /// Only orders with PENDING status can be cancelled.
   /// Throws [Exception] if cancellation fails.
   static Future<void> cancelOrder(int orderId) async {
+    if (_isDemoMode) {
+      throw const DemoModeException();
+    }
     final response = await http.delete(
       Uri.parse('$baseUrl/orders/$orderId/cancel'),
       headers: _headers,
@@ -645,6 +757,23 @@ class ApiService {
   /// Returns token details including token_number, status, and queue position.
   /// Throws [Exception] if no token is found for the order.
   static Future<Map<String, dynamic>> getTokenByOrder(int orderId) async {
+    if (_isDemoMode) {
+      final orders = _demoOrders();
+      final order = orders.firstWhere(
+        (o) => o['id'] == orderId,
+        orElse: () => orders.first,
+      );
+      final isDone = order['status'] == 'COMPLETED';
+      return {
+        'id': orderId,
+        'token_number': isDone ? 'TKN-DM8942' : 'TKN-DEMO42',
+        'order_id': order['id'],
+        'status': isDone ? 'SERVED' : 'ARRIVED',
+        'estimated_wait_minutes': isDone ? 0 : 6,
+        'position_in_queue': isDone ? 0 : 3,
+        'order': order,
+      };
+    }
     final response = await http.get(
       Uri.parse('$baseUrl/tokens/order/$orderId'),
       headers: _headers,
@@ -673,6 +802,9 @@ class ApiService {
   /// Returns a list of order objects with items and status.
   /// Returns an empty list on failure (graceful degradation).
   static Future<List<dynamic>> getMyOrders() async {
+    if (_isDemoMode) {
+      return _demoOrders();
+    }
     try {
       final response = await http.get(
         Uri.parse('$baseUrl/orders/my'),

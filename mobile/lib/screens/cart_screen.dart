@@ -103,6 +103,44 @@ class _CartScreenState extends State<CartScreen> {
         _razorpay!.open(options);
       }
 
+    } on DemoModeException catch (e) {
+      if (!mounted) return;
+      setState(() => isOrdering = false);
+      showDialog(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          icon: const Icon(
+            Icons.explore_outlined,
+            color: AppColors.primary,
+            size: 36,
+          ),
+          title: const Text('Demo Mode'),
+          content: Text(e.message, textAlign: TextAlign.center),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Keep exploring'),
+            ),
+            TextButton(
+              onPressed: () async {
+                Navigator.pop(dialogContext);
+                await ApiService.logout();
+                if (!mounted) return;
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  (route) => false,
+                );
+              },
+              child: const Text('Sign in'),
+            ),
+          ],
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadii.lg),
+          ),
+        ),
+      );
+      return;
     } on SessionExpiredException catch (e) {
       await ApiService.logout();
       if (!mounted) return;

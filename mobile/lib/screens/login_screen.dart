@@ -40,6 +40,17 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  void _enterDemoMode() async {
+    setState(() => isLoading = true);
+    await ApiService.enterDemoMode();
+    if (!mounted) return;
+    setState(() => isLoading = false);
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const HomeScreen()),
+    );
+  }
+
   void _login() async {
     if (_emailController.text.isEmpty || _passwordController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -208,6 +219,21 @@ class _LoginScreenState extends State<LoginScreen> {
                     icon: Icons.login,
                     isLoading: isLoading,
                     onPressed: _login,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  AppButton(
+                    label: 'Try Demo',
+                    icon: Icons.explore_outlined,
+                    variant: AppButtonVariant.outline,
+                    onPressed: isLoading ? null : _enterDemoMode,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Center(
+                    child: Text(
+                      'Explore live menu & sample orders without signing in',
+                      style: AppTextStyles.caption,
+                      textAlign: TextAlign.center,
+                    ),
                   ),
 
                   const SizedBox(height: AppSpacing.xl),
