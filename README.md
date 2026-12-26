@@ -6,6 +6,19 @@ Students order food ahead of time through a Flutter app and pick it up
 with a QR token; kitchen staff run a live queue on a React dashboard;
 a FastAPI backend handles auth, orders, payments, and ML forecasting.
 
+## Try it live (Demo Mode — no account needed)
+
+Both web apps include a safe, read-only **Demo Mode** so you can explore
+every screen immediately without credentials or affecting real orders.
+
+| App | Live Link | How to try |
+|---|---|---|
+| **Student App** | [smart-cafeteria-app.web.app](https://smart-cafeteria-app.web.app) | Open the link and tap **Try Demo** on the login screen. Browse the **live** menu, time slots, and cafeteria occupancy, inspect the sample active pass (`TKN-DEMO42`) with QR token, view past order history, and add items to the cart (checkout stays read-only). On laptop/desktop it renders inside a centered iPhone preview. |
+| **Admin Panel** | [smart-cafeteria-admin.web.app](https://smart-cafeteria-admin.web.app) | Open the link and click **Try Demo (Read-only)** on the sign-in page. Hover the left rail (or tap the menu button on mobile) to switch across Pending Orders, Kitchen View, Stations, Served History, Walk-in POS, Menu Manager, Slot Manager, and on-demand Analytics (Overview, Preparation Planning, Accuracy Report). |
+| **Monitor Menu Display** | [smart-cafeteria-admin.web.app/?view=menu-display](https://smart-cafeteria-admin.web.app/?view=menu-display) | Public 16:9 canteen TV signage view (also reachable via **Preview Menu** inside **Menu Management**). Toggle **All / Breakfast / Lunch / Dinner**, **Dark / Light** board theme, sold-out visibility, or **Fullscreen**; auto-refreshes every 10 seconds. |
+
+> **Tip:** Tap **Sign in** (Student app) or the **Logout** icon in the top-right (Admin panel) anytime to leave Demo Mode.
+
 ## Architecture
 
 ```
@@ -72,10 +85,10 @@ flutter run --dart-define=USE_LOCAL_BACKEND=true     # talks to localhost:8000
 
 | Piece | URL / service |
 |---|---|
-| Student app (web) | `https://smart-cafeteria-app.web.app` (Firebase Hosting — Flutter web) |
-| Admin dashboard | `https://smart-cafeteria-admin.web.app` (Firebase Hosting) |
-| Menu monitor display | `https://smart-cafeteria-admin.web.app/?view=menu-display` (public 16:9 digital signage preview) |
-| API | `https://api.nkbuilds.live` (Render → CNAME in Cloudflare, DNS-only) |
+| Student app (web) | [smart-cafeteria-app.web.app](https://smart-cafeteria-app.web.app) (Firebase Hosting — Flutter web) |
+| Admin dashboard | [smart-cafeteria-admin.web.app](https://smart-cafeteria-admin.web.app) (Firebase Hosting) |
+| Menu monitor display | [smart-cafeteria-admin.web.app/?view=menu-display](https://smart-cafeteria-admin.web.app/?view=menu-display) (public 16:9 digital signage preview) |
+| API | [api.nkbuilds.live](https://api.nkbuilds.live) (Render → CNAME in Cloudflare, DNS-only) |
 | Database + file storage | Supabase (`ap-south-1`) |
 | Email (OTP) | Gmail SMTP |
 | Payments | Razorpay (test mode) |
