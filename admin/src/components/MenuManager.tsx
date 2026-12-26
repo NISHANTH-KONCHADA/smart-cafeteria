@@ -342,7 +342,7 @@ const MenuManager: React.FC = () => {
                     <p>No items found. Add your first menu item above!</p>
                 </div>
             ) : (
-                <div className="menu-columns" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem' }}>
+                <div className="menu-columns">
                     {CATEGORIES.map(category => (
                         <div key={category} className="menu-column">
                             <h3 style={{

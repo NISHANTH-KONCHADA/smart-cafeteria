@@ -9,7 +9,7 @@
  */
 
 import { useState, useEffect } from 'react'
-import { LogOut } from 'lucide-react'
+import { LogOut, Menu } from 'lucide-react'
 import * as api from './api'
 import Sidebar from './components/Sidebar'
 import MenuManager from './components/MenuManager'
@@ -52,6 +52,7 @@ function App() {
   const [role, setRole] = useState(localStorage.getItem('admin_role'))
   const [activeTab, setActiveTab] = useState('pending')
   const [liveCount, setLiveCount] = useState<number | null>(null)
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const username = localStorage.getItem('admin_user') || 'Staff'
 
   useEffect(() => {
@@ -138,6 +139,14 @@ function App() {
     <div className="app-shell">
       <header className="topbar">
         <div className="topbar-left">
+          <button
+            className="topbar-menu-btn"
+            onClick={() => setMobileNavOpen(prev => !prev)}
+            title="Toggle menu"
+            aria-label="Toggle menu"
+          >
+            <Menu size={18} strokeWidth={1.75} />
+          </button>
           <div className="topbar-brand" title="Smart Cafeteria Admin">
             <div className="topbar-logo">SC</div>
           </div>
@@ -173,6 +182,8 @@ function App() {
         <Sidebar
           activeTab={activeTab}
           setActiveTab={setActiveTab}
+          mobileOpen={mobileNavOpen}
+          onCloseMobile={() => setMobileNavOpen(false)}
         />
 
         <main className="main-content">

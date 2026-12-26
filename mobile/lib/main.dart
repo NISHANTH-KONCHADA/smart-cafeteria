@@ -14,6 +14,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'screens/splash_screen.dart';
 import 'services/notification_service.dart';
 import 'theme/app_theme.dart';
+import 'widgets/phone_frame.dart';
 
 /// Application entry point.
 ///
@@ -155,6 +156,8 @@ class MyApp extends StatelessWidget {
         ),
       ),
       home: const SplashScreen(),
+      builder: (context, child) =>
+          PhoneFrame(child: child ?? const SizedBox.shrink()),
     );
   }
 }

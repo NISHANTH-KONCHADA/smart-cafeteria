@@ -130,7 +130,7 @@ const OverviewTab: React.FC<{ summary: any; forecast: any }> = ({ summary, forec
                 ))}
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '20px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: '20px' }}>
                 <div className="glass-card" style={{ padding: '20px' }}>
                     <h4 style={{ marginBottom: '20px', opacity: 0.8 }}>Daily Sales Trend</h4>
                     <ResponsiveContainer width="100%" height={280}>
@@ -500,7 +500,7 @@ const AnalyticsDashboard: React.FC = () => {
             </div>
 
             {/* Minimal underline tab bar */}
-            <div style={{ display: 'flex', gap: '4px', borderBottom: '1px solid var(--surface-border)' }}>
+            <div className="analytics-tabs" style={{ display: 'flex', gap: '4px', borderBottom: '1px solid var(--surface-border)', overflowX: 'auto' }}>
                 {tabs.map(t => {
                     const active = activeTab === t.key;
                     return (
@@ -514,6 +514,8 @@ const AnalyticsDashboard: React.FC = () => {
                                 color: active ? 'var(--text)' : 'var(--text-muted)',
                                 borderBottom: active ? '2px solid var(--text)' : '2px solid transparent',
                                 marginBottom: '-1px',
+                                whiteSpace: 'nowrap',
+                                flexShrink: 0,
                                 transition: 'color 0.12s, border-color 0.12s',
                             }}
                         >

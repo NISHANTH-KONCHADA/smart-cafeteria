@@ -18,6 +18,8 @@ import * as api from '../api';
 interface SidebarProps {
     activeTab: string;
     setActiveTab: (tab: string) => void;
+    mobileOpen?: boolean;
+    onCloseMobile?: () => void;
 }
 
 interface NavItemDef {
@@ -27,7 +29,12 @@ interface NavItemDef {
     adminOnly?: boolean;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ activeTab: activeTabProp, setActiveTab }) => {
+const Sidebar: React.FC<SidebarProps> = ({
+    activeTab: activeTabProp,
+    setActiveTab,
+    mobileOpen = false,
+    onCloseMobile,
+}) => {
     const role = api.getRole();
     const isAdmin = role?.toUpperCase() === 'ADMIN';
 
@@ -44,6 +51,7 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab: activeTabProp, setActiveTa
     const handleTabClick = (id: string) => {
         setActiveTabInternal(id);
         setActiveTab(id);
+        onCloseMobile?.();
     };
 
     const navGroups: NavItemDef[][] = [
@@ -67,56 +75,75 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab: activeTabProp, setActiveTa
     ];
 
     return (
-        <div className={`sidebar-slot ${pinned ? 'pinned' : ''}`}>
-            <aside
-                className={`sidebar ${collapsed ? 'collapsed' : 'expanded'} ${hovered && !pinned ? 'hover-open' : ''}`}
-                onMouseEnter={() => setHovered(true)}
-                onMouseLeave={() => setHovered(false)}
-            >
-                <nav className="sidebar-nav">
-                    {navGroups.map((group, groupIdx) => {
-                        const visible = group.filter(item => !item.adminOnly || isAdmin);
-                        if (visible.length === 0) return null;
+        <>
+            {mobileOpen && (
+                <div
+                    className="sidebar-backdrop"
+                    onClick={onCloseMobile}
+                    aria-hidden="true"
+                />
+            )}
+            <div className={`sidebar-slot ${pinned ? 'pinned' : ''} ${mobileOpen ? 'mobile-open' : ''}`}>
+                <aside
+                    className={`sidebar ${collapsed && !mobileOpen ? 'collapsed' : 'expanded'} ${hovered && !pinned && !mobileOpen ? 'hover-open' : ''}`}
+                    onMouseEnter={() => setHovered(true)}
+                    onMouseLeave={() => setHovered(false)}
+                >
+                    <nav className="sidebar-nav">
+                        {navGroups.map((group, groupIdx) => {
+                            const visible = group.filter(item => !item.adminOnly || isAdmin);
+                            if (visible.length === 0) return null;
 
-                        return (
-                            <React.Fragment key={groupIdx}>
-                                {groupIdx > 0 && <div className="sidebar-divider" />}
-                                <div className="sidebar-group">
-                                    {visible.map(item => {
-                                        const isActive = activeTabInternal === item.id;
-                                        const Icon = item.icon;
-                                        return (
-                                            <button
-                                                key={item.id}
-                                                className={`nav-item ${isActive ? 'active' : ''}`}
-                                                onClick={() => handleTabClick(item.id)}
-                                                title={collapsed ? item.label : undefined}
-                                                aria-label={item.label}
-                                            >
-                                                <Icon size={18} strokeWidth={isActive ? 2 : 1.65} />
-                                                {!collapsed && <span className="nav-label">{item.label}</span>}
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                            </React.Fragment>
-                        );
-                    })}
-                </nav>
+                            return (
+                                <React.Fragment key={groupIdx}>
+                                    {groupIdx > 0 && <div className="sidebar-divider" />}
+                                    <div className="sidebar-group">
+                                        {visible.map(item => {
+                                            const isActive = activeTabInternal === item.id;
+                                            const Icon = item.icon;
+                                            return (
+                                                <button
+                                                    key={item.id}
+                                                    className={`nav-item ${isActive ? 'active' : ''}`}
+                                                    onClick={() => handleTabClick(item.id)}
+                                                    title={collapsed && !mobileOpen ? item.label : undefined}
+                                                    aria-label={item.label}
+                                                >
+                                                    <Icon size={18} strokeWidth={isActive ? 2 : 1.65} />
+                                                    {(!collapsed || mobileOpen) && <span className="nav-label">{item.label}</span>}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </React.Fragment>
+                            );
+                        })}
+                    </nav>
 
-                <div className="sidebar-footer">
-                    <button
-                        className={`nav-item sidebar-toggle ${pinned ? 'active' : ''}`}
-                        onClick={() => setPinned(prev => !prev)}
-                        title={pinned ? 'Unpin sidebar' : 'Pin sidebar open'}
-                        aria-label={pinned ? 'Unpin sidebar' : 'Pin sidebar open'}
-                    >
-                        <PanelLeft size={18} strokeWidth={1.65} />
-                        {!collapsed && <span className="nav-label">{pinned ? 'Unpin' : 'Pin open'}</span>}
-                    </button>
-                </div>
-            </aside>
-        </div>
+                    <div className="sidebar-footer">
+                        <button
+                            className={`nav-item sidebar-toggle ${pinned ? 'active' : ''}`}
+                            onClick={() => {
+                                if (mobileOpen) {
+                                    onCloseMobile?.();
+                                } else {
+                                    setPinned(prev => !prev);
+                                }
+                            }}
+                            title={mobileOpen ? 'Close menu' : pinned ? 'Unpin sidebar' : 'Pin sidebar open'}
+                            aria-label={mobileOpen ? 'Close menu' : pinned ? 'Unpin sidebar' : 'Pin sidebar open'}
+                        >
+                            <PanelLeft size={18} strokeWidth={1.65} />
+                            {(!collapsed || mobileOpen) && (
+                                <span className="nav-label">
+                                    {mobileOpen ? 'Close' : pinned ? 'Unpin' : 'Pin open'}
+                                </span>
+                            )}
+                        </button>
+                    </div>
+                </aside>
+            </div>
+        </>
     );
 };
 
