@@ -8,6 +8,12 @@
  */
 
 import axios from 'axios';
+import {
+    getDemoAnalyticsSummary,
+    getDemoForecasting,
+    getDemoDemandForecast,
+    getDemoAccuracyReport,
+} from './demoData';
 
 /** Base URL for the backend API, configurable via environment variable. */
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://api.nkbuilds.live';
@@ -47,8 +53,9 @@ api.interceptors.response.use(
     }
 );
 
-/** Check whether the stored admin JWT exists and has not expired locally. */
+/** Check whether the stored admin JWT exists and has not expired locally (or Demo Mode is active). */
 export const hasValidAdminToken = (): boolean => {
+    if (isDemoMode()) return true;
     const token = localStorage.getItem('admin_token');
     if (!token) return false;
     try {
@@ -75,6 +82,7 @@ export const hasValidAdminToken = (): boolean => {
 export const adminLogin = async (data: any) => {
     const response = await api.post('/auth/admin/login', data);
     const { access_token, role, username } = response.data;
+    localStorage.removeItem('admin_demo');
     localStorage.setItem('admin_token', access_token);
     localStorage.setItem('admin_role', role);
     localStorage.setItem('admin_user', username);
@@ -88,6 +96,32 @@ export const logout = () => {
     localStorage.removeItem('admin_token');
     localStorage.removeItem('admin_role');
     localStorage.removeItem('admin_user');
+    localStorage.removeItem('admin_demo');
+};
+
+/** Returns true if the admin panel is running in read-only visitor Demo Mode. */
+export const isDemoMode = () => localStorage.getItem('admin_demo') === 'true';
+
+/** Enters read-only Demo Mode without real credentials or backend writes. */
+export const enterDemoMode = () => {
+    localStorage.removeItem('admin_token');
+    localStorage.setItem('admin_demo', 'true');
+    localStorage.setItem('admin_role', 'ADMIN');
+    localStorage.setItem('admin_user', 'Demo Visitor');
+};
+
+const demoReadOnlyError = () => ({
+    response: {
+        data: {
+            detail: 'Demo mode is read-only. Sign in with an admin account to make changes.',
+        },
+    },
+});
+
+const assertNotDemo = () => {
+    if (isDemoMode()) {
+        throw demoReadOnlyError();
+    }
 };
 
 /** Retrieve the current admin's role from localStorage. */
@@ -102,6 +136,7 @@ export const getRole = () => localStorage.getItem('admin_role');
  * @returns {Promise<object>} Analytics summary including revenue, order counts, and trends.
  */
 export const getAnalyticsSummary = async (startDate?: string, endDate?: string) => {
+    if (isDemoMode()) return getDemoAnalyticsSummary();
     let url = '/analytics/summary';
     const params = [];
     if (startDate) params.push(`start_date=${startDate}`);
@@ -120,6 +155,7 @@ export const getAnalyticsSummary = async (startDate?: string, endDate?: string) 
  * @returns {Promise<object>} Forecasting predictions for upcoming days.
  */
 export const getForecasting = async () => {
+    if (isDemoMode()) return getDemoForecasting();
     const response = await api.get('/analytics/forecasting');
     return response.data;
 };
@@ -130,6 +166,7 @@ export const getForecasting = async () => {
  * @returns {Promise<object>} Predicted demand data.
  */
 export const getDemandForecast = async (targetDate?: string) => {
+    if (isDemoMode()) return getDemoDemandForecast(targetDate);
     const url = targetDate
         ? `/analytics/demand-forecast?target_date=${targetDate}`
         : '/analytics/demand-forecast';
@@ -143,6 +180,7 @@ export const getDemandForecast = async (targetDate?: string) => {
  * @returns {Promise<object>} Accuracy metrics for the ML models.
  */
 export const getAccuracyReport = async (days: number = 7) => {
+    if (isDemoMode()) return getDemoAccuracyReport(days);
     const response = await api.get(`/analytics/accuracy?days=${days}`);
     return response.data;
 };
@@ -177,6 +215,7 @@ export const getQueueStatus = async () => {
  * @returns {Promise<object>} Details of the served token.
  */
 export const serveNext = async () => {
+    assertNotDemo();
     const response = await api.post('/queue/serve-next');
     return response.data;
 };
@@ -188,6 +227,7 @@ export const serveNext = async () => {
  * @returns {Promise<object>} Updated token details.
  */
 export const serveToken = async (tokenId: number, category?: string) => {
+    assertNotDemo();
     const url = category ? `/queue/serve/${tokenId}?category=${category}` : `/queue/serve/${tokenId}`;
     const response = await api.post(url);
     return response.data;
@@ -201,6 +241,7 @@ export const serveToken = async (tokenId: number, category?: string) => {
  * @returns {Promise<object>} Updated token with arrival timestamp.
  */
 export const markArrived = async (tokenId: number) => {
+    assertNotDemo();
     const response = await api.post(`/tokens/${tokenId}/arrive`);
     return response.data;
 };
@@ -211,6 +252,7 @@ export const markArrived = async (tokenId: number) => {
  * @returns {Promise<object>} Updated token details.
  */
 export const markArrivedByNumber = async (tokenNumber: string) => {
+    assertNotDemo();
     const response = await api.post(`/tokens/arrive-by-number`, { token_number: tokenNumber });
     return response.data;
 };
@@ -276,6 +318,7 @@ export const getMenuForWalkIn = async () => {
  * @returns {Promise<object>} The created menu item.
  */
 export const createMenuItem = async (data: any) => {
+    assertNotDemo();
     const response = await api.post('/menu', data);
     return response.data;
 };
@@ -287,6 +330,7 @@ export const createMenuItem = async (data: any) => {
  * @returns {Promise<object>} The updated menu item.
  */
 export const updateMenuItem = async (id: number, data: any) => {
+    assertNotDemo();
     const response = await api.put(`/menu/${id}`, data);
     return response.data;
 };
@@ -297,6 +341,7 @@ export const updateMenuItem = async (id: number, data: any) => {
  * @returns {Promise<object>} Deletion confirmation.
  */
 export const deleteMenuItem = async (id: number) => {
+    assertNotDemo();
     const response = await api.delete(`/menu/${id}`);
     return response.data;
 };
@@ -319,6 +364,7 @@ export const getSlots = async (date: string) => {
  * @returns {Promise<object>} The created slot.
  */
 export const createSlot = async (data: any) => {
+    assertNotDemo();
     const response = await api.post('/slots', slot_data_fix(data));
     return response.data;
 };
@@ -330,6 +376,7 @@ export const createSlot = async (data: any) => {
  * @returns {Promise<object>} The updated slot.
  */
 export const updateSlot = async (id: number, data: any) => {
+    assertNotDemo();
     const response = await api.put(`/slots/${id}`, slot_data_fix(data));
     return response.data;
 };
@@ -340,6 +387,7 @@ export const updateSlot = async (id: number, data: any) => {
  * @returns {Promise<object>} Deletion confirmation.
  */
 export const deleteSlot = async (id: number) => {
+    assertNotDemo();
     const response = await api.delete(`/slots/${id}`);
     return response.data;
 };
@@ -366,6 +414,7 @@ const slot_data_fix = (data: any) => {
  * @returns {Promise<object>} The created order with token details.
  */
 export const createWalkInOrder = async (items: { menu_item_id: number, quantity: number }[]) => {
+    assertNotDemo();
     const response = await api.post('/orders/walk-in', { items });
     return response.data;
 };

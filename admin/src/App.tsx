@@ -167,6 +167,19 @@ function App() {
         </div>
 
         <div className="topbar-right">
+          {api.isDemoMode() && (
+            <span
+              className="topbar-live"
+              style={{
+                color: 'var(--primary)',
+                borderColor: 'rgba(139, 0, 55, 0.25)',
+                background: 'rgba(139, 0, 55, 0.06)',
+              }}
+              title="Read-only demo mode — sign out to use a real admin account"
+            >
+              Demo · Read-only
+            </span>
+          )}
           <div className="topbar-live" title="Students currently in queue">
             <span className="topbar-live-dot" />
             <span>{liveCount !== null ? `${liveCount} waiting` : 'Live'}</span>

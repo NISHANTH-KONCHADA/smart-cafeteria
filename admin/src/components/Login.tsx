@@ -79,10 +79,29 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                     >
                         {loading ? 'Authenticating...' : 'Sign In'}
                     </button>
+
+                    <button
+                        type="button"
+                        className="btn btn-secondary"
+                        disabled={loading}
+                        onClick={() => {
+                            api.enterDemoMode();
+                            onLoginSuccess('ADMIN');
+                        }}
+                        style={{
+                            width: '100%',
+                            justifyContent: 'center',
+                            marginTop: '0.65rem',
+                            padding: '0.75rem',
+                        }}
+                    >
+                        Try Demo (Read-only)
+                    </button>
                 </form>
 
                 <div className="login-footer">
-                    <p>© 2026 Smart Cafeteria</p>
+                    <p>Explore all admin tabs with live menu &amp; sample analytics</p>
+                    <p style={{ marginTop: '0.35rem' }}>© 2026 Smart Cafeteria</p>
                 </div>
             </div>
         </div>
